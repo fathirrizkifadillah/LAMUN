@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  --bg-canvas: #f4f4f0;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #ebeae4;
+  --border-hairline: #d6d3cd;
+  --text-primary: #111315;
+  --text-secondary: #4b5563;
+  --accent-signal: #c2410c;
+  --accent-signal-hover: #9a3412;
+  --ease-out-snappy: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+html,
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile press feedback following Emil Kowalski & touch-psychology */
+.tactile-btn {
+  transition: transform 150ms var(--ease-out-snappy),
+    background-color 150ms var(--ease-out-snappy),
+    border-color 150ms var(--ease-out-snappy);
+}
+
+.tactile-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Gentle entry animation (starts from 0.96, never scale(0)) */
+@keyframes panelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-panel-enter {
+  animation: panelEnter 220ms var(--ease-out-snappy) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tactile-btn {
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+  .tactile-btn:active:not(:disabled) {
+    transform: none;
+  }
+  .animate-panel-enter {
+    animation: none;
+  }
+}

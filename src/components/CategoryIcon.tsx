@@ -1,0 +1,40 @@
+import {
+  Flame,
+  HouseLine,
+  Mountains,
+  PawPrint,
+  RoadHorizon,
+  ShieldWarning,
+  Waves,
+  Wind,
+} from '@phosphor-icons/react';
+import type { CategoryIconKey } from '../types/lamun';
+
+interface CategoryIconProps {
+  name: CategoryIconKey;
+  size?: number;
+  className?: string;
+}
+
+export function CategoryIcon({ name, size = 22, className = '' }: CategoryIconProps) {
+  const props = { size, weight: 'bold' as const, className };
+
+  switch (name) {
+    case 'landslide':
+      return <Mountains {...props} />;
+    case 'flood':
+      return <Waves {...props} />;
+    case 'fire':
+      return <Flame {...props} />;
+    case 'wildlife':
+      return <PawPrint {...props} />;
+    case 'crime':
+      return <ShieldWarning {...props} />;
+    case 'domestic':
+      return <HouseLine {...props} />;
+    case 'storm':
+      return <Wind {...props} />;
+    case 'infrastructure':
+      return <RoadHorizon {...props} />;
+  }
+}
