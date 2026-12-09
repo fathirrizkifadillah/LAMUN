@@ -1,9 +1,8 @@
 import type { VillageConfig } from '../types/lamun';
 
 /**
- * Konfigurasi multi-desa dalam 1 codebase (branch main).
- * Di produksi, cukup pilih desa aktif lewat Environment Variable
- * (mis. VITE_VILLAGE_ID=muncang atau VITE_VILLAGE_ID=sukamaju).
+ * Konfigurasi multi-desa dalam 1 repositori (branch main).
+ * Pilih desa produksi via env: VITE_VILLAGE_ID=muncang atau VITE_VILLAGE_ID=sukamaju
  */
 export const VILLAGES: Record<string, VillageConfig> = {
   muncang: {
@@ -11,30 +10,30 @@ export const VILLAGES: Record<string, VillageConfig> = {
     appShortName: 'LAMUN',
     appFullName: 'Lapor Muncang',
     villageName: 'Desa Muncang',
-    districtInfo: 'Kec. Muncang · Kab. Lebak',
-    accentHex: '#C2410C',
+    districtInfo: 'Kec. Muncang, Kab. Lebak',
     defaultCoords: {
       lat: -6.54892,
       lng: 106.30841,
-      landmark: 'Sekitar Jalan Poros Muncang KM 3',
+      landmark: 'Jalan Poros Desa Muncang',
     },
-    driveFolderPath: '/LAMUN_ARSIP/2026-12',
-    sheetName: 'Log_Siaga_Desa_Muncang_2026',
-    telegramPublicGroup: 'Grup Siaga Desa Muncang (Kades, Damkar, Relawan)',
-    telegramPrivateChannel: 'Jalur Privat Kades & Bhabinkamtibmas Polsek Muncang',
-    fallbackWhatsappNumber: '6281234567890',
+    driveFolderPath: '/LAMUN_ARSIP',
+    sheetName: 'Log_Siaga_Desa_Muncang',
+    telegramPublicGroup: 'Grup Siaga Desa Muncang',
+    telegramPrivateChannel: 'Jalur Privat Kades & Bhabinkamtibmas',
+    fallbackWhatsappNumber:
+      (import.meta.env.VITE_WHATSAPP_NUMBER as string | undefined) || '6281234567890',
     fallbackWhatsappLabel: 'WhatsApp Piket Desa Muncang',
-    officialWebsiteUrl: 'https://desamuncang.example.id',
-    waGatewayUpgradeEnabled: false,
+    officialWebsiteUrl:
+      (import.meta.env.VITE_OFFICIAL_WEB_URL as string | undefined) || undefined,
     categories: [
       {
         id: 'longsor',
         label: 'Tanah Longsor',
-        shortHint: 'Tebing runtuh, jalan tertutup',
+        shortHint: 'Tebing runtuh, akses tertutup',
         icon: 'landslide',
         privacy: 'public_alert',
         recipients: ['Perangkat Desa', 'BPBD / Relawan', 'Polsek Muncang'],
-        quickTags: ['Jalan tertutup total', 'Mengancam rumah warga', 'Tiang listrik miring'],
+        quickTags: ['Jalan tertutup total', 'Mengancam rumah', 'Tiang listrik miring'],
       },
       {
         id: 'banjir',
@@ -43,7 +42,7 @@ export const VILLAGES: Record<string, VillageConfig> = {
         icon: 'flood',
         privacy: 'public_alert',
         recipients: ['Perangkat Desa', 'BPBD / Relawan', 'Posko Siaga'],
-        quickTags: ['Air masuk rumah', 'Jembatan terputus', 'Butuh perahu evakuasi'],
+        quickTags: ['Air masuk rumah', 'Jembatan terputus', 'Butuh evakuasi'],
       },
       {
         id: 'kebakaran',
@@ -52,34 +51,34 @@ export const VILLAGES: Record<string, VillageConfig> = {
         icon: 'fire',
         privacy: 'public_alert',
         recipients: ['Damkar Wilayah', 'Perangkat Desa', 'Polsek Muncang'],
-        quickTags: ['Api membesar cepat', 'Dekat pemukiman padat', 'Butuh mobil Damkar'],
+        quickTags: ['Api membesar cepat', 'Dekat pemukiman', 'Butuh Damkar'],
       },
       {
         id: 'hewan_buas',
         label: 'Hewan Buas',
-        shortHint: 'Ular berbisa, babi hutan, macan',
+        shortHint: 'Ular berbisa, babi hutan, dll.',
         icon: 'wildlife',
         privacy: 'public_alert',
-        recipients: ['Damkar Rescue', 'Perangkat Desa', 'BKSDA / Babinsa'],
-        quickTags: ['Masuk pekarangan rumah', 'Membahayakan anak-anak', 'Butuh tim evakuasi'],
+        recipients: ['Damkar Rescue', 'Perangkat Desa', 'Babinsa'],
+        quickTags: ['Masuk pekarangan', 'Membahayakan warga', 'Butuh evakuasi'],
       },
       {
         id: 'kriminal',
         label: 'Tindak Kriminal',
-        shortHint: 'Pencurian, perkelahian, ancaman',
+        shortHint: 'Pencurian, ancaman, perkelahian',
         icon: 'crime',
         privacy: 'private_restricted',
         recipients: ['Kepala Desa', 'Bhabinkamtibmas / Polsek'],
-        quickTags: ['Kejadian sedang berlangsung', 'Pelaku masih di sekitar', 'Butuh patroli segera'],
+        quickTags: ['Sedang berlangsung', 'Pelaku masih sekitar', 'Butuh patroli'],
       },
       {
         id: 'kdrt',
         label: 'Kekerasan / KDRT',
-        shortHint: 'Kirim rahasia, identitas terlindungi',
+        shortHint: 'Rahasia, identitas terlindungi',
         icon: 'domestic',
         privacy: 'private_restricted',
-        recipients: ['Kepala Desa (Privat)', 'Bhabinkamtibmas', 'Satgas Perlindungan'],
-        quickTags: ['Korban butuh perlindungan', 'Ada luka fisik', 'Harap hubungi secara rahasia'],
+        recipients: ['Kepala Desa', 'Bhabinkamtibmas', 'Satgas Perlindungan'],
+        quickTags: ['Butuh perlindungan', 'Ada luka fisik', 'Hubungi secara rahasia'],
       },
     ],
   },
@@ -88,74 +87,75 @@ export const VILLAGES: Record<string, VillageConfig> = {
     appShortName: 'LASU',
     appFullName: 'Lapor Sukamaju',
     villageName: 'Desa Sukamaju',
-    districtInfo: 'Kec. Cimarga · Desa Mitra KKN',
-    accentHex: '#0F766E',
+    districtInfo: 'Desa Mitra KKN',
     defaultCoords: {
       lat: -6.47318,
       lng: 106.26594,
-      landmark: 'Sekitar Dusun Sukamaju Tengah',
+      landmark: 'Dusun Sukamaju Tengah',
     },
-    driveFolderPath: '/LASU_ARSIP/2026-12',
-    sheetName: 'Log_Siaga_Desa_Sukamaju_2026',
-    telegramPublicGroup: 'Grup Siaga Desa Sukamaju (Kades, Babinsa, Damkar)',
-    telegramPrivateChannel: 'Jalur Privat Kades & Kanit Reskrim',
-    fallbackWhatsappNumber: '6281398765432',
+    driveFolderPath: '/LASU_ARSIP',
+    sheetName: 'Log_Siaga_Desa_Sukamaju',
+    telegramPublicGroup: 'Grup Siaga Desa Sukamaju',
+    telegramPrivateChannel: 'Jalur Privat Kades & Bhabinkamtibmas',
+    fallbackWhatsappNumber:
+      (import.meta.env.VITE_WHATSAPP_NUMBER as string | undefined) || '6281398765432',
     fallbackWhatsappLabel: 'WhatsApp Siaga Desa Sukamaju',
-    waGatewayUpgradeEnabled: false,
+    officialWebsiteUrl:
+      (import.meta.env.VITE_OFFICIAL_WEB_URL as string | undefined) || undefined,
     categories: [
       {
         id: 'angin',
         label: 'Puting Beliung',
-        shortHint: 'Pohon tumbang, atap rumah rusak',
+        shortHint: 'Pohon tumbang, atap rusak',
         icon: 'storm',
         privacy: 'public_alert',
         recipients: ['Perangkat Desa', 'Relawan Desa', 'PLN / BPBD'],
-        quickTags: ['Pohon menimpa kabel', 'Atap rumah terbawa angin', 'Akses jalan terhambat'],
+        quickTags: ['Pohon menimpa kabel', 'Atap rumah rusak', 'Jalan terhambat'],
       },
       {
         id: 'banjir',
         label: 'Banjir / Tanggul',
-        shortHint: 'Luapan irigasi atau tanggul jebol',
+        shortHint: 'Luapan irigasi, tanggul jebol',
         icon: 'flood',
         privacy: 'public_alert',
         recipients: ['Perangkat Desa', 'BPBD', 'Karang Taruna'],
-        quickTags: ['Tanggul retak/jebol', 'Sawah & rumah terendam', 'Butuh karung pasir'],
+        quickTags: ['Tanggul jebol', 'Rumah terendam', 'Butuh karung pasir'],
       },
       {
         id: 'kebakaran',
-        label: 'Kebakaran Hutan/Rumah',
-        shortHint: 'Titik api kebun atau bangunan',
+        label: 'Kebakaran',
+        shortHint: 'Titik api rumah atau lahan',
         icon: 'fire',
         privacy: 'public_alert',
         recipients: ['Damkar Wilayah', 'Perangkat Desa', 'Babinsa'],
-        quickTags: ['Api mendekati rumah', 'Asap tebal di kebun', 'Sumber air jauh'],
+        quickTags: ['Api mendekati rumah', 'Asap tebal', 'Sumber air jauh'],
       },
       {
         id: 'infrastruktur',
-        label: 'Jalan / Jembatan Putus',
-        shortHint: 'Akses vital warga terhambat',
+        label: 'Akses Putus',
+        shortHint: 'Jalan ambles, jembatan rusak',
         icon: 'infrastructure',
         privacy: 'public_alert',
         recipients: ['Perangkat Desa', 'PU / Kecamatan'],
-        quickTags: ['Jembatan gantung rusak', 'Gorong-gorong ambles', 'Motor tidak bisa lewat'],
+        quickTags: ['Jembatan rusak', 'Gorong-gorong ambles', 'Tidak bisa lewat'],
       },
       {
         id: 'kriminal',
-        label: 'Gangguan Keamanan',
-        shortHint: 'Pencurian ternak atau kendaraan',
+        label: 'Keamanan',
+        shortHint: 'Pencurian atau gangguan warga',
         icon: 'crime',
         privacy: 'private_restricted',
         recipients: ['Kepala Desa', 'Bhabinkamtibmas'],
-        quickTags: ['Kejadian baru saja terjadi', 'Butuh cek pos ronda'],
+        quickTags: ['Baru saja terjadi', 'Butuh cek pos ronda'],
       },
       {
         id: 'kdrt',
         label: 'Kekerasan / KDRT',
-        shortHint: 'Kirim rahasia, hanya ke pihak berwenang',
+        shortHint: 'Rahasia, hanya pihak berwenang',
         icon: 'domestic',
         privacy: 'private_restricted',
-        recipients: ['Kepala Desa (Privat)', 'Bhabinkamtibmas'],
-        quickTags: ['Butuh pendampingan segera', 'Jangan disebarkan ke warga'],
+        recipients: ['Kepala Desa', 'Bhabinkamtibmas'],
+        quickTags: ['Butuh pendampingan', 'Harap dirahasiakan'],
       },
     ],
   },
@@ -163,3 +163,6 @@ export const VILLAGES: Record<string, VillageConfig> = {
 
 export const DEFAULT_VILLAGE_ID =
   (import.meta.env.VITE_VILLAGE_ID as string | undefined) || 'muncang';
+
+export const API_ENDPOINT =
+  (import.meta.env.VITE_API_ENDPOINT as string | undefined)?.trim() || '';

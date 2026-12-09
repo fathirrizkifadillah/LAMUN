@@ -16,8 +16,8 @@ function estimateBase64Bytes(dataUrl: string): number {
 }
 
 /**
- * Mengompres foto kamera HP (~4–8 MB) menjadi JPEG ringan (~120–250 KB)
- * di browser warga sebelum dikirim, agar tembus sinyal lemah di pelosok.
+ * Kompres foto kamera HP (umumnya 3–8 MB) menjadi JPEG ringan (~120–240 KB)
+ * langsung di perangkat pelapor sebelum dikirim ke backend.
  */
 export async function compressImageFile(file: File): Promise<CompressionStats> {
   const objectUrl = URL.createObjectURL(file);
@@ -31,7 +31,7 @@ export async function compressImageFile(file: File): Promise<CompressionStats> {
     canvas.height = height;
     const ctx = canvas.getContext('2d');
     if (!ctx) {
-      throw new Error('Perangkat tidak mendukung pemrosesan kanvas.');
+      throw new Error('Browser tidak mendukung pemrosesan gambar.');
     }
 
     ctx.drawImage(img, 0, 0, width, height);
@@ -43,9 +43,10 @@ export async function compressImageFile(file: File): Promise<CompressionStats> {
       Math.round(((originalBytes - compressedBytes) / originalBytes) * 100)
     );
 
+    const safeBase = file.name.replace(/[^a-zA-Z0-9_-]/g, '_').replace(/_+$/, '') || 'bukti';
     return {
       dataUrl,
-      fileName: file.name.replace(/\.[^.]+$/, '') + '.jpg',
+      fileName: `${safeBase}.jpg`,
       originalBytes,
       compressedBytes,
       width,
@@ -58,108 +59,82 @@ export async function compressImageFile(file: File): Promise<CompressionStats> {
 }
 
 /**
- * Membuat foto uji lapangan sintetis resolusi tinggi di kanvas lalu mengompresnya
- * secara nyata — berguna saat demo di laptop tanpa kamera atau saat uji coba offline.
+ * Kartu uji teknis monokrom untuk pengujian alur di perangkat tanpa kamera.
+ * Hanya dipicu dari Panel Penguji (tidak ditampilkan sebagai gambar kartun ke warga).
  */
-export async function generateDemoFieldPhoto(
-  categoryLabel: string,
-  villageName: string
+export async function createDiagnosticTestPhoto(
+  villageName: string,
+  categoryLabel: string
 ): Promise<CompressionStats> {
-  const srcWidth = 1920;
-  const srcHeight = 1440;
-  const srcCanvas = document.createElement('canvas');
-  srcCanvas.width = srcWidth;
-  srcCanvas.height = srcHeight;
-  const ctx = srcCanvas.getContext('2d');
-  if (!ctx) {
-    throw new Error('Kanvas tidak tersedia.');
-  }
+  const width = 1200;
+  const height = 800;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Kanvas tidak tersedia.');
 
-  // Gambar ilustrasi foto lapangan realistis (awan mendung, bukit tanah, jalan desa, watermarks)
-  const sky = ctx.createLinearGradient(0, 0, 0, srcHeight * 0.55);
-  sky.addColorStop(0, '#52606D');
-  sky.addColorStop(1, '#9AA5B1');
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, srcWidth, srcHeight);
+  ctx.fillStyle = '#18181B';
+  ctx.fillRect(0, 0, width, height);
 
-  // Bukit hijau gelap di latar belakang
-  ctx.fillStyle = '#3B5249';
-  ctx.beginPath();
-  ctx.moveTo(0, 620);
-  ctx.quadraticCurveTo(480, 430, 980, 580);
-  ctx.quadraticCurveTo(1480, 480, 1920, 640);
-  ctx.lineTo(1920, 1440);
-  ctx.lineTo(0, 1440);
-  ctx.closePath();
-  ctx.fill();
-
-  // Jalan aspal desa
-  ctx.fillStyle = '#3E4348';
-  ctx.beginPath();
-  ctx.moveTo(0, 1080);
-  ctx.lineTo(1920, 920);
-  ctx.lineTo(1920, 1440);
-  ctx.lineTo(0, 1440);
-  ctx.closePath();
-  ctx.fill();
-
-  // Material longsoran / genangan tanah merah
-  ctx.fillStyle = '#7C4D34';
-  ctx.beginPath();
-  ctx.moveTo(160, 740);
-  ctx.quadraticCurveTo(640, 820, 1140, 1140);
-  ctx.quadraticCurveTo(720, 1280, 120, 1220);
-  ctx.closePath();
-  ctx.fill();
-
-  // Garis tekstur tanah & batu
-  ctx.fillStyle = '#5C3A28';
-  for (let i = 0; i < 45; i++) {
-    const x = 180 + ((i * 197) % 860);
-    const y = 840 + ((i * 89) % 340);
+  // Clean technical registration grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= width; x += 80) {
     ctx.beginPath();
-    ctx.arc(x, y, 10 + (i % 18), 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, height);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= height; y += 80) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(width, y);
+    ctx.stroke();
   }
 
-  // Pita penanda darurat oranye di lapangan
-  ctx.fillStyle = '#EA580C';
-  ctx.fillRect(1080, 960, 460, 26);
+  // Corner viewfinder marks
+  ctx.strokeStyle = '#E4E4E7';
+  ctx.lineWidth = 3;
+  const m = 48;
+  const s = 32;
+  const corners = [
+    [m, m, 1, 1],
+    [width - m, m, -1, 1],
+    [m, height - m, 1, -1],
+    [width - m, height - m, -1, -1],
+  ];
+  for (const [cx, cy, dx, dy] of corners) {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + dy * s);
+    ctx.lineTo(cx, cy);
+    ctx.lineTo(cx + dx * s, cy);
+    ctx.stroke();
+  }
 
-  // Stempel waktu & lokasi (seperti kamera open-camera lapangan)
-  ctx.fillStyle = 'rgba(17, 19, 21, 0.72)';
-  ctx.fillRect(48, srcHeight - 168, 920, 120);
-  ctx.fillStyle = '#F8FAFC';
-  ctx.font = 'bold 34px monospace';
-  ctx.fillText(`BUKTI UJI LAPANGAN · ${categoryLabel.toUpperCase()}`, 74, srcHeight - 114);
-  ctx.fillStyle = '#FDBA74';
+  ctx.fillStyle = '#B91C1C';
+  ctx.fillRect(88, 286, 10, 128);
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 44px sans-serif';
+  ctx.fillText(`LAMPIRAN UJI · ${categoryLabel.toUpperCase()}`, 122, 336);
+
+  ctx.fillStyle = '#A1A1AA';
   ctx.font = '26px monospace';
-  ctx.fillText(`${villageName} · Terkompresi Client-Side`, 74, srcHeight - 70);
+  ctx.fillText(`${villageName} · ${new Date().toLocaleString('id-ID')}`, 122, 392);
 
-  // Simulasikan ukuran mentah kamera HP (~2.9 MB) lalu kompres nyata ke JPEG
-  const simulatedRawBytes = 2_940_000;
-  const { width, height } = fitWithin(srcWidth, srcHeight, MAX_DIMENSION);
-  const outCanvas = document.createElement('canvas');
-  outCanvas.width = width;
-  outCanvas.height = height;
-  const outCtx = outCanvas.getContext('2d');
-  if (!outCtx) throw new Error('Gagal membuat kanvas kompresi.');
-  outCtx.drawImage(srcCanvas, 0, 0, width, height);
-
-  const compressedUrl = outCanvas.toDataURL('image/jpeg', JPEG_QUALITY);
-  const compressedBytes = estimateBase64Bytes(compressedUrl);
-  const savingsPercent = Math.round(
-    ((simulatedRawBytes - compressedBytes) / simulatedRawBytes) * 100
-  );
+  const dataUrl = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
+  const compressedBytes = estimateBase64Bytes(dataUrl);
+  const simulatedRaw = 2_450_000;
 
   return {
-    dataUrl: compressedUrl,
-    fileName: `foto-uji-${Date.now()}.jpg`,
-    originalBytes: simulatedRawBytes,
+    dataUrl,
+    fileName: `uji-${Date.now()}.jpg`,
+    originalBytes: simulatedRaw,
     compressedBytes,
     width,
     height,
-    savingsPercent,
+    savingsPercent: Math.round(((simulatedRaw - compressedBytes) / simulatedRaw) * 100),
   };
 }
 

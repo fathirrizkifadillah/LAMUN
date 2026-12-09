@@ -1,33 +1,30 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Outfit", system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
-  --bg-canvas: #f4f4f0;
-  --bg-surface: #ffffff;
-  --bg-surface-muted: #ebeae4;
-  --border-hairline: #d6d3cd;
-  --text-primary: #111315;
-  --text-secondary: #4b5563;
-  --accent-signal: #c2410c;
-  --accent-signal-hover: #9a3412;
-  --ease-out-snappy: cubic-bezier(0.23, 1, 0.32, 1);
+  --canvas: #f7f6f3;
+  --surface: #ffffff;
+  --surface-subtle: #efeee9;
+  --border: #dfddd6;
+  --border-strong: #c5c2b8;
+  --ink: #111111;
+  --ink-muted: #5c5b57;
+  --signal: #b91c1c;
+  --signal-hover: #991b1b;
+  --signal-tint: #fef2f2;
+  --ease-snappy: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 html,
 body {
   font-family: var(--font-sans);
-  background-color: var(--bg-canvas);
-  color: var(--text-primary);
+  background-color: var(--canvas);
+  color: var(--ink);
   -webkit-tap-highlight-color: transparent;
-}
-
-.font-display {
-  font-family: var(--font-display);
 }
 
 .font-mono-tabular {
@@ -35,41 +32,51 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Tactile press feedback following Emil Kowalski & touch-psychology */
-.tactile-btn {
-  transition: transform 150ms var(--ease-out-snappy),
-    background-color 150ms var(--ease-out-snappy),
-    border-color 150ms var(--ease-out-snappy);
+/* Tactile press feedback (Emil Kowalski / touch-psychology) */
+.pressable {
+  transition: transform 140ms var(--ease-snappy),
+    background-color 140ms var(--ease-snappy),
+    border-color 140ms var(--ease-snappy),
+    color 140ms var(--ease-snappy);
 }
 
-.tactile-btn:active:not(:disabled) {
-  transform: scale(0.97);
+.pressable:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
-/* Gentle entry animation (starts from 0.96, never scale(0)) */
-@keyframes panelEnter {
+/* Restraint entry motion: transform + opacity only, never scale(0) */
+@keyframes viewReveal {
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.98);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
-.animate-panel-enter {
-  animation: panelEnter 220ms var(--ease-out-snappy) forwards;
+.view-reveal {
+  animation: viewReveal 200ms var(--ease-snappy) forwards;
+}
+
+/* Focus ring strictly visible for keyboard navigation */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tactile-btn {
+  .pressable {
     transition: background-color 120ms ease, border-color 120ms ease;
   }
-  .tactile-btn:active:not(:disabled) {
+  .pressable:active:not(:disabled) {
     transform: none;
   }
-  .animate-panel-enter {
+  .view-reveal {
     animation: none;
   }
 }

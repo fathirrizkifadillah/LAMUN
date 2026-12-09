@@ -1,13 +1,9 @@
 import {
-  Camera,
-  CheckCircle,
-  DeviceMobile,
+  Check,
   DownloadSimple,
   Export,
-  MapPin,
-  PaperPlaneTilt,
-  QrCode,
-  ShieldCheck,
+  LockSimple,
+  SlidersHorizontal,
 } from '@phosphor-icons/react';
 import { isIosDevice, isStandaloneMode, type BeforeInstallPromptEvent } from '../lib/pwa';
 import type { VillageConfig } from '../types/lamun';
@@ -16,171 +12,153 @@ interface GuidebookViewProps {
   village: VillageConfig;
   installPrompt: BeforeInstallPromptEvent | null;
   onTriggerInstall: () => void;
+  onOpenOperator: () => void;
 }
 
 export function GuidebookView({
   village,
   installPrompt,
   onTriggerInstall,
+  onOpenOperator,
 }: GuidebookViewProps) {
   const standalone = isStandaloneMode();
   const ios = isIosDevice();
 
   return (
-    <div className="animate-panel-enter space-y-6 pb-28">
-      {/* PWA Install Card */}
-      <section className="rounded-2xl border-2 border-[#C2410C] bg-white p-4 space-y-3">
-        <div className="flex items-start gap-3">
-          <span className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#FFF7ED] border border-[#FDBA74] text-[#C2410C] shrink-0">
-            <DeviceMobile size={24} weight="bold" />
-          </span>
-          <div>
-            <span className="font-mono-tabular text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">
-              Pasang di Layar Utama HP (PWA)
-            </span>
-            <h2 className="font-display text-base font-extrabold text-[#111315] mt-0.5">
-              Jadikan {village.appShortName} Seperti Aplikasi Biasa
-            </h2>
-            <p className="text-xs text-[#4B5563] mt-1 leading-relaxed">
-              Supaya saat kejadian darurat tidak perlu mencari-cari link di WhatsApp, pasang
-              ikon {village.appShortName} langsung di layar depan HP Anda.
-            </p>
+    <div className="view-reveal pb-28 lg:pb-12 space-y-6">
+      {/* PWA Install Section */}
+      <section className="border border-[#DFDDD6] rounded-md bg-white p-4 sm:p-5 space-y-3.5">
+        <div className="space-y-1">
+          <div className="font-mono-tabular text-[11px] font-semibold uppercase tracking-wider text-[#5C5B57]">
+            Pasang di Layar Utama
           </div>
+          <h2 className="text-base font-extrabold tracking-tight text-[#111111]">
+            Buka {village.appShortName} Seperti Aplikasi HP
+          </h2>
+          <p className="text-xs text-[#5C5B57] leading-relaxed">
+            Pasang sekali di layar depan HP agar saat darurat cukup menekan ikon{' '}
+            {village.appShortName} tanpa perlu mencari tautan.
+          </p>
         </div>
 
         {standalone ? (
-          <div className="rounded-xl bg-[#F0FDF4] border border-[#86EFAC] p-3 flex items-center gap-2 text-xs font-bold text-[#15803D]">
-            <CheckCircle size={18} weight="bold" />
-            Aplikasi {village.appShortName} sudah terpasang di layar utama perangkat ini.
+          <div className="rounded-md bg-[#F7F6F3] border border-[#DFDDD6] px-3.5 py-2.5 text-xs font-semibold text-[#111111] flex items-center gap-2">
+            <Check size={16} weight="bold" />
+            Sudah terpasang di layar utama perangkat ini.
           </div>
         ) : installPrompt ? (
           <button
             type="button"
             onClick={onTriggerInstall}
-            className="tactile-btn cursor-pointer w-full min-h-[52px] rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white px-4 py-3 flex items-center justify-center gap-2 font-display text-sm font-extrabold"
+            className="pressable cursor-pointer w-full min-h-[48px] rounded-md bg-[#111111] hover:bg-[#2B2B2B] text-white px-4 py-2.5 text-xs font-bold inline-flex items-center justify-center gap-2"
           >
-            <DownloadSimple size={20} weight="bold" />
-            Pasang Aplikasi {village.appShortName} Sekarang
+            <DownloadSimple size={17} weight="bold" />
+            Pasang Aplikasi {village.appShortName}
           </button>
         ) : ios ? (
-          <div className="rounded-xl bg-[#FAFAF8] border border-[#D6D3CD] p-3.5 space-y-2 text-xs text-[#111315]">
-            <div className="font-bold">Cara Pasang di iPhone / iPad (Safari):</div>
-            <ol className="list-decimal list-inside space-y-1 text-[#4B5563]">
-              <li>
-                Tekan tombol <span className="font-bold text-[#111315] inline-flex items-center gap-1"><Export size={13} weight="bold" /> Bagikan (Share)</span> di bagian bawah Safari.
-              </li>
-              <li>
-                Pilih menu <span className="font-bold text-[#111315]">Tambah ke Layar Utama (Add to Home Screen)</span>.
-              </li>
-              <li>Tekan <span className="font-bold text-[#111315]">Tambah</span> di pojok kanan atas.</li>
-            </ol>
-          </div>
-        ) : (
-          <div className="rounded-xl bg-[#FAFAF8] border border-[#D6D3CD] p-3.5 space-y-1.5 text-xs text-[#4B5563]">
-            <div className="font-bold text-[#111315]">
-              Cara Pasang Manual dari Chrome Android / Browser:
-            </div>
-            <p className="leading-relaxed">
-              Ketuk ikon titik tiga di pojok kanan atas browser Chrome, lalu pilih{' '}
-              <span className="font-bold text-[#111315]">
-                &ldquo;Tambahkan ke Layar Utama&rdquo;
+          <ol className="rounded-md bg-[#F7F6F3] border border-[#DFDDD6] p-3.5 text-xs text-[#2F3437] space-y-1.5 list-decimal list-inside leading-relaxed">
+            <li>
+              Tekan tombol{' '}
+              <span className="font-bold text-[#111111] inline-flex items-center gap-0.5">
+                <Export size={13} weight="bold" /> Bagikan
               </span>{' '}
-              atau{' '}
-              <span className="font-bold text-[#111315]">&ldquo;Install App&rdquo;</span>.
-              (Pada HTTPS produksi, tombol pasang otomatis akan langsung aktif).
-            </p>
+              di bagian bawah Safari.
+            </li>
+            <li>
+              Pilih <span className="font-bold text-[#111111]">Tambah ke Layar Utama</span>.
+            </li>
+            <li>
+              Tekan <span className="font-bold text-[#111111]">Tambah</span> di pojok kanan atas.
+            </li>
+          </ol>
+        ) : (
+          <div className="rounded-md bg-[#F7F6F3] border border-[#DFDDD6] p-3.5 text-xs text-[#5C5B57] leading-relaxed">
+            Di Chrome Android, ketuk menu titik tiga di pojok kanan atas lalu pilih{' '}
+            <span className="font-semibold text-[#111111]">Tambahkan ke Layar Utama</span>{' '}
+            atau <span className="font-semibold text-[#111111]">Install App</span>.
           </div>
         )}
       </section>
 
-      {/* Panduan 3 Langkah Warga Awam */}
-      <section className="space-y-3">
-        <div>
-          <h2 className="font-display text-sm font-bold uppercase tracking-wide text-[#111315]">
-            Panduan Warga: 3 Langkah Saat Darurat
-          </h2>
-          <p className="text-xs text-[#4B5563] mt-0.5">
-            Bahasa sederhana yang siap dicetak ke dalam Guidebook / Poster Posko KKN.
-          </p>
-        </div>
+      {/* 3-Step Citizen Usage Guide */}
+      <section className="space-y-2.5">
+        <h2 className="text-xs font-bold uppercase tracking-[0.06em] text-[#5C5B57]">
+          Cara Melapor Saat Darurat
+        </h2>
 
-        <div className="rounded-2xl border border-[#D6D3CD] bg-white divide-y divide-[#EBEAE4]">
+        <div className="border border-[#DFDDD6] rounded-md bg-white divide-y divide-[#DFDDD6]">
           <div className="p-4 flex items-start gap-3.5">
-            <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#111315] text-white font-display text-sm font-extrabold shrink-0">
-              1
+            <span className="font-mono-tabular text-xs font-bold text-[#5C5B57] pt-0.5 shrink-0">
+              01
             </span>
             <div>
-              <div className="font-display text-sm font-bold text-[#111315] flex items-center gap-1.5">
-                <QrCode size={16} weight="bold" className="text-[#C2410C]" />
-                Buka Ikon {village.appShortName} &amp; Pilih Kejadian
-              </div>
-              <p className="text-xs text-[#4B5563] mt-1 leading-relaxed">
-                Tidak perlu daftar akun atau ingat kata sandi. Pilih kejadian (misalnya
-                Longsor, Banjir, Kebakaran, Hewan Buas, atau KDRT).
+              <h3 className="text-sm font-bold text-[#111111]">
+                Potret kondisi &amp; kunci lokasi GPS
+              </h3>
+              <p className="text-xs text-[#5C5B57] mt-1 leading-relaxed">
+                Pastikan fitur Lokasi/GPS di HP aktif lalu tekan tombol Kunci Lokasi agar
+                petugas langsung mengetahui titik peta yang akurat.
               </p>
             </div>
           </div>
 
           <div className="p-4 flex items-start gap-3.5">
-            <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#111315] text-white font-display text-sm font-extrabold shrink-0">
-              2
+            <span className="font-mono-tabular text-xs font-bold text-[#5C5B57] pt-0.5 shrink-0">
+              02
             </span>
             <div>
-              <div className="font-display text-sm font-bold text-[#111315] flex items-center gap-1.5">
-                <Camera size={16} weight="bold" className="text-[#C2410C]" />
-                Potret Foto &amp; Kunci Titik Lokasi
-              </div>
-              <p className="text-xs text-[#4B5563] mt-1 leading-relaxed">
-                Ambil foto langsung dari lokasi. Pastikan ikon{' '}
-                <span className="inline-flex items-center gap-0.5 font-semibold text-[#111315]">
-                  <MapPin size={12} weight="bold" /> Lokasi/GPS
-                </span>{' '}
-                di HP menyala agar petugas langsung tahu titik peta tanpa perlu bingung
-                patokan jalan.
+              <h3 className="text-sm font-bold text-[#111111]">
+                Pilih jenis kejadian &amp; tulis keterangan singkat
+              </h3>
+              <p className="text-xs text-[#5C5B57] mt-1 leading-relaxed">
+                Tidak perlu daftar akun. Sebutkan patokan terdekat (misalnya nama dusun,
+                RT/RW, atau jembatan) agar tim segera menuju lokasi.
               </p>
             </div>
           </div>
 
           <div className="p-4 flex items-start gap-3.5">
-            <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#111315] text-white font-display text-sm font-extrabold shrink-0">
-              3
+            <span className="font-mono-tabular text-xs font-bold text-[#5C5B57] pt-0.5 shrink-0">
+              03
             </span>
             <div>
-              <div className="font-display text-sm font-bold text-[#111315] flex items-center gap-1.5">
-                <PaperPlaneTilt size={16} weight="bold" className="text-[#C2410C]" />
-                Tekan Kirim (Otomatis ke Banyak Pihak)
-              </div>
-              <p className="text-xs text-[#4B5563] mt-1 leading-relaxed">
-                Laporan langsung masuk ke arsip desa dan Telegram pihak terkait. Setelah itu
-                Anda juga bisa menekan tombol hijau WhatsApp jika ingin meneruskan ke grup WA
-                warga atau Kades.
+              <h3 className="text-sm font-bold text-[#111111]">
+                Kirim laporan &amp; teruskan ke WhatsApp jika perlu
+              </h3>
+              <p className="text-xs text-[#5C5B57] mt-1 leading-relaxed">
+                Laporan langsung tercatat di arsip {village.villageName} dan diteruskan ke
+                pihak terkait. Tombol WhatsApp tersedia di layar bukti jika ingin mengirim
+                langsung ke nomor piket desa.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Privacy & Sustainability Guarantee for Village Officials */}
-      <section className="rounded-2xl border border-[#D6D3CD] bg-[#FAFAF8] p-4 space-y-2">
-        <div className="flex items-center gap-2 font-display text-sm font-bold text-[#111315]">
-          <ShieldCheck size={19} weight="bold" className="text-[#15803D]" />
-          Catatan untuk Perangkat Desa ({village.villageName})
-        </div>
-        <ul className="text-xs text-[#4B5563] space-y-1.5 list-disc list-inside leading-relaxed">
-          <li>
-            Biaya operasional dasar adalah <strong className="text-[#111315]">Rp0/bulan</strong>{' '}
-            (menggunakan Google Drive &amp; Google Sheets akun resmi desa + Telegram Bot).
-          </li>
-          <li>
-            Laporan sensitif (<strong className="text-[#991B1B]">Kriminal &amp; KDRT</strong>)
-            dipisahkan otomatis ke jalur privat Kades &amp; Bhabinkamtibmas.
-          </li>
-          <li>
-            Kode program menggunakan 1 repositori terpusat dengan sistem konfigurasi desa,
-            sehingga mudah dirawat bersama dan mudah disambungkan ke portal web desa nanti.
-          </li>
-        </ul>
+      {/* Privacy Notice */}
+      <section className="pt-4 border-t border-[#DFDDD6] flex items-start gap-2.5 text-xs text-[#5C5B57] leading-relaxed">
+        <LockSimple size={16} weight="bold" className="text-[#B91C1C] shrink-0 mt-0.5" />
+        <p>
+          <span className="font-semibold text-[#111111]">Kerahasiaan Terjaga:</span> Laporan
+          kategori Kriminal dan KDRT tidak masuk ke grup siaga terbuka, melainkan hanya
+          diteruskan ke Kepala Desa dan Bhabinkamtibmas/Polsek.
+        </p>
       </section>
+
+      {/* Discreet Operator / Dev Trigger */}
+      <div className="pt-4 border-t border-[#DFDDD6] flex items-center justify-between text-xs">
+        <span className="text-[#5C5B57]">
+          {village.appShortName} · {village.villageName}
+        </span>
+        <button
+          type="button"
+          onClick={onOpenOperator}
+          className="pressable cursor-pointer min-h-[36px] px-2.5 rounded-md text-xs font-semibold text-[#5C5B57] hover:text-[#111111] hover:bg-[#EFEEE9] inline-flex items-center gap-1.5"
+        >
+          <SlidersHorizontal size={14} weight="bold" />
+          Panel Pengelola
+        </button>
+      </div>
     </div>
   );
 }

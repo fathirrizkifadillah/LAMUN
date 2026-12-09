@@ -1,27 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  ArrowUpRight,
   Camera,
-  CheckCircle,
+  Check,
   Crosshair,
-  EyeSlash,
   Image as ImageIcon,
-  LockKey,
+  LockSimple,
   MapPin,
   PaperPlaneTilt,
-  Radio,
-  Sparkle,
-  WarningCircle,
+  Trash,
+  Warning,
 } from '@phosphor-icons/react';
 import {
   compressImageFile,
+  createDiagnosticTestPhoto,
   formatBytes,
-  generateDemoFieldPhoto,
 } from '../lib/compressImage';
 import {
   buildGoogleMapsUrl,
   loadReporterProfile,
   saveReporterProfile,
 } from '../lib/reportStore';
+import { submitEmergencyReport } from '../lib/submitReport';
 import type {
   CompressionStats,
   IncidentCategory,
@@ -33,10 +33,11 @@ import { CategoryIcon } from './CategoryIcon';
 
 interface ReportFormProps {
   village: VillageConfig;
+  operatorMode: boolean;
   onSubmitted: (report: ReportRecord) => void;
 }
 
-export function ReportForm({ village, onSubmitted }: ReportFormProps) {
+export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormProps) {
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
 
@@ -59,7 +60,6 @@ export function ReportForm({ village, onSubmitted }: ReportFormProps) {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Reset selected category and demo location when switching village config
   useEffect(() => {
     setSelectedCategory(village.categories[0]);
     setLocation(null);
@@ -67,14 +67,9 @@ export function ReportForm({ village, onSubmitted }: ReportFormProps) {
     setFormError(null);
   }, [village]);
 
-  // Automatically encourage anonymous mode when private category (KDRT / Kriminal) selected
   const handleSelectCategory = (cat: IncidentCategory) => {
     setSelectedCategory(cat);
-    if (cat.privacy === 'private_restricted') {
-      setIsAnonymous(true);
-    } else {
-      setIsAnonymous(false);
-    }
+    setIsAnonymous(cat.privacy === 'private_restricted');
     setFormError(null);
   };
 
@@ -91,22 +86,25 @@ export function ReportForm({ village, onSubmitted }: ReportFormProps) {
       setPhoto(compressed);
     } catch (err) {
       setPhotoError(
-        err instanceof Error ? err.message : 'Gagal memproses foto. Coba pilih ulang.'
+        err instanceof Error ? err.message : 'Gagal memproses foto. Coba ambil ulang.'
       );
     } finally {
       setPhotoLoading(false);
     }
   };
 
-  const handleDemoPhoto = async () => {
+  const handleDiagnosticPhoto = async () => {
     setPhotoLoading(true);
     setPhotoError(null);
     setFormError(null);
     try {
-      const demo = await generateDemoFieldPhoto(selectedCategory.label, village.villageName);
-      setPhoto(demo);
+      const testImg = await createDiagnosticTestPhoto(
+        village.villageName,
+        selectedCategory.label
+      );
+      setPhoto(testImg);
     } catch {
-      setPhotoError('Gagal membuat foto uji lapangan.');
+      setPhotoError('Gagal membuat lampiran uji.');
     } finally {
       setPhotoLoading(false);
     }
@@ -119,9 +117,7 @@ export function ReportForm({ village, onSubmitted }: ReportFormProps) {
 
     if (!('geolocation' in navigator)) {
       setLocationLoading(false);
-      setLocationError(
-        'Browser ini tidak mendukung GPS. Gunakan titik contoh desa untuk simulasi.'
-      );
+      setLocationError('Perangkat tidak mendukung GPS otomatis.');
       return;
     }
 
@@ -132,31 +128,28 @@ export function ReportForm({ village, onSubmitted }: ReportFormProps) {
           lng: pos.coords.longitude,
           accuracyMeters: Math.round(pos.coords.accuracy),
           source: 'gps',
-          label: `GPS Perangkat (±${Math.round(pos.coords.accuracy)} m)`,
+          label: `GPS terkunci (±${Math.round(pos.coords.accuracy)} m)`,
           capturedAt: new Date().toISOString(),
         });
         setLocationLoading(false);
       },
       () => {
         setLocationLoading(false);
-        setLocationError(
-          'Izin GPS belum aktif atau sinyal tertahan. Kamu bisa coba ulang atau pakai titik wilayah desa.'
-        );
+        setLocationError('Akses lokasi ditolak atau sinyal GPS lemah.');
       },
       { enableHighAccuracy: true, timeout: 7000, maximumAge: 15000 }
     );
   };
 
-  const handleUseVillageFallbackLocation = () => {
-    // Small realistic offset so consecutive test submissions look distinct
-    const jitterLat = (Math.random() - 0.5) * 0.0024;
-    const jitterLng = (Math.random() - 0.5) * 0.0024;
+  const handleManualVillagePoint = () => {
+    const offsetLat = (Math.random() - 0.5) * 0.0018;
+    const offsetLng = (Math.random() - 0.5) * 0.0018;
     setLocation({
-      lat: Number((village.defaultCoords.lat + jitterLat).toFixed(6)),
-      lng: Number((village.defaultCoords.lng + jitterLng).toFixed(6)),
-      accuracyMeters: 15,
-      source: 'village_fallback',
-      label: `${village.defaultCoords.landmark} (Titik Simulasi)`,
+      lat: Number((village.defaultCoords.lat + offsetLat).toFixed(6)),
+      lng: Number((village.defaultCoords.lng + offsetLng).toFixed(6)),
+      accuracyMeters: 25,
+      source: 'manual_village',
+      label: village.defaultCoords.landmark,
       capturedAt: new Date().toISOString(),
     });
     setLocationError(null);
@@ -178,94 +171,257 @@ export function ReportForm({ village, onSubmitted }: ReportFormProps) {
     setFormError(null);
 
     if (!photo) {
-      setFormError('Lampirkan foto kejadian (atau tekan "Pakai Foto Uji" untuk demo).');
+      setFormError('Ambil foto kondisi kejadian terlebih dahulu.');
       return;
     }
-
     if (!location) {
-      setFormError('Kunci titik lokasi terlebih dahulu sebelum mengirim laporan.');
+      setFormError('Kunci titik lokasi GPS terlebih dahulu.');
       return;
     }
-
-    const cleanDesc = description.trim();
-    if (cleanDesc.length < 5) {
-      setFormError('Tulis keterangan singkat kondisi kejadian (minimal 5 huruf).');
+    if (description.trim().length < 5) {
+      setFormError('Tulis keterangan singkat kondisi di lapangan.');
       return;
     }
 
     setSubmitting(true);
-    if (!isAnonymous) {
-      saveReporterProfile({
-        name: reporterName.trim(),
-        phone: reporterPhone.trim(),
+    try {
+      if (!isAnonymous) {
+        saveReporterProfile({
+          name: reporterName.trim(),
+          phone: reporterPhone.trim(),
+        });
+      }
+
+      const record = await submitEmergencyReport({
+        village,
+        category: selectedCategory,
+        description,
+        reporterName,
+        reporterPhone,
+        isAnonymous,
+        location,
+        photo,
       });
+
+      onSubmitted(record);
+    } catch (err) {
+      setFormError(
+        err instanceof Error ? err.message : 'Gagal mengirim laporan. Coba lagi.'
+      );
+    } finally {
+      setSubmitting(false);
     }
-
-    // Brief realistic dispatch delay for feedback clarity
-    await new Promise((r) => setTimeout(r, 420));
-
-    const now = new Date();
-    const idSuffix = String(now.getMinutes()).padStart(2, '0') + String(now.getSeconds()).padStart(2, '0');
-    const reportId = `${village.appShortName}-${now.getFullYear().toString().slice(-2)}${String(
-      now.getMonth() + 1
-    ).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${idSuffix}`;
-
-    const isPrivate = selectedCategory.privacy === 'private_restricted';
-    const record: ReportRecord = {
-      id: reportId,
-      villageId: village.id,
-      createdAt: now.toISOString(),
-      categoryId: selectedCategory.id,
-      categoryLabel: selectedCategory.label,
-      privacy: selectedCategory.privacy,
-      recipients: selectedCategory.recipients,
-      description: cleanDesc,
-      reporterName: isAnonymous ? 'Pelapor Rahasia' : reporterName.trim() || 'Warga Setempat',
-      reporterPhone: isAnonymous ? '-' : reporterPhone.trim() || '-',
-      isAnonymous,
-      location,
-      photo,
-      drivePath: isPrivate
-        ? `${village.driveFolderPath}/_PRIVAT_${selectedCategory.id.toUpperCase()}`
-        : `${village.driveFolderPath}/${selectedCategory.label.replace(/\s+/g, '_')}`,
-      telegramTarget: isPrivate
-        ? village.telegramPrivateChannel
-        : village.telegramPublicGroup,
-      status: 'Menunggu',
-    };
-
-    setSubmitting(false);
-    onSubmitted(record);
   };
 
-  const isPrivateCategory = selectedCategory.privacy === 'private_restricted';
+  const isPrivate = selectedCategory.privacy === 'private_restricted';
 
   return (
-    <form onSubmit={handleSubmit} className="animate-panel-enter space-y-6 pb-28">
-      {/* Intro Strip */}
-      <div className="border-l-4 border-[#C2410C] bg-white px-4 py-3 border-y border-r border-[#D6D3CD] rounded-r-xl">
-        <p className="font-display text-base font-bold text-[#111315]">
-          Lapor Kejadian Darurat Tanpa Login
-        </p>
-        <p className="text-xs text-[#4B5563] mt-0.5 leading-relaxed">
-          Foto otomatis dikompres agar tembus sinyal lemah, lalu langsung masuk ke arsip{' '}
-          <span className="font-semibold text-[#111315]">{village.villageName}</span> &amp;{' '}
-          Telegram pihak terkait.
-        </p>
-      </div>
+    <form onSubmit={handleSubmit} className="view-reveal pb-28 lg:pb-12">
+      {/* Hidden native camera & gallery inputs */}
+      <input
+        ref={cameraInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        onChange={handleFilePicked}
+        className="hidden"
+      />
+      <input
+        ref={galleryInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleFilePicked}
+        className="hidden"
+      />
 
-      {/* STEP 1: KATEGORI */}
-      <section aria-labelledby="step-category" className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 id="step-category" className="font-display text-sm font-bold uppercase tracking-wide text-[#111315]">
-            1. Pilih Jenis Kejadian
+      {/* BLOCK 1: INTEGRATED CAMERA VIEWFINDER + FUSED GPS STRIP */}
+      <section aria-label="Foto dan titik lokasi" className="border border-[#DFDDD6] rounded-md bg-white overflow-hidden">
+        {/* Camera Surface */}
+        {photoLoading ? (
+          <div className="h-52 bg-[#EFEEE9] flex flex-col items-center justify-center gap-2 px-4">
+            <div className="h-2.5 w-36 rounded bg-[#DFDDD6] animate-pulse" />
+            <div className="h-2 w-24 rounded bg-[#DFDDD6] animate-pulse" />
+          </div>
+        ) : photo ? (
+          <div className="relative bg-[#111111]">
+            <img
+              src={photo.dataUrl}
+              alt={`Foto ${selectedCategory.label}`}
+              className="w-full h-56 object-cover"
+            />
+            <div className="absolute inset-x-0 bottom-0 bg-[#111111]/85 px-3 py-2 flex items-center justify-between gap-2 text-white">
+              <div className="font-mono-tabular text-[11px] flex items-center gap-2">
+                <span className="inline-flex items-center gap-1 font-semibold">
+                  <Check size={13} weight="bold" />
+                  {formatBytes(photo.compressedBytes)}
+                </span>
+                <span className="text-neutral-400">
+                  (dari {formatBytes(photo.originalBytes)})
+                </span>
+              </div>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => cameraInputRef.current?.click()}
+                  className="pressable cursor-pointer px-2 py-1 rounded text-[11px] font-semibold bg-white/15 hover:bg-white/25 min-h-[32px]"
+                >
+                  Ulangi
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPhoto(null)}
+                  aria-label="Hapus foto"
+                  className="pressable cursor-pointer p-1.5 rounded bg-white/15 hover:bg-white/25 min-h-[32px] min-w-[32px] flex items-center justify-center"
+                >
+                  <Trash size={14} weight="bold" />
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="p-4 sm:p-5 bg-white">
+            <button
+              type="button"
+              onClick={() => cameraInputRef.current?.click()}
+              className="pressable cursor-pointer w-full min-h-[124px] rounded-md border border-dashed border-[#C5C2B8] bg-[#F7F6F3] hover:bg-[#EFEEE9] hover:border-[#111111] px-4 py-5 flex flex-col items-center justify-center gap-2 text-center"
+            >
+              <span className="w-11 h-11 rounded-md bg-[#111111] text-white flex items-center justify-center">
+                <Camera size={22} weight="bold" />
+              </span>
+              <div>
+                <div className="text-sm font-bold tracking-tight text-[#111111]">
+                  Potret Kondisi Lapangan
+                </div>
+                <div className="text-xs text-[#5C5B57] mt-0.5">
+                  Foto otomatis diperkecil agar cepat terkirim di sinyal lemah
+                </div>
+              </div>
+            </button>
+
+            <div className="mt-2.5 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => galleryInputRef.current?.click()}
+                className="pressable cursor-pointer min-h-[40px] px-3 rounded-md border border-[#DFDDD6] bg-white hover:border-[#111111] text-xs font-semibold text-[#111111] inline-flex items-center gap-1.5"
+              >
+                <ImageIcon size={15} weight="bold" />
+                Pilih dari Galeri
+              </button>
+
+              {operatorMode ? (
+                <button
+                  type="button"
+                  onClick={handleDiagnosticPhoto}
+                  className="pressable cursor-pointer min-h-[40px] px-3 rounded-md bg-[#EFEEE9] hover:bg-[#DFDDD6] text-xs font-mono-tabular font-semibold text-[#111111]"
+                >
+                  + Lampiran Uji
+                </button>
+              ) : (
+                <span className="font-mono-tabular text-[11px] text-[#5C5B57]">
+                  Maks. ~200 KB
+                </span>
+              )}
+            </div>
+          </div>
+        )}
+
+        {photoError ? (
+          <div className="px-4 py-2 border-t border-[#DFDDD6] bg-[#FEF2F2] text-xs font-medium text-[#B91C1C] flex items-center gap-1.5">
+            <Warning size={15} weight="bold" className="shrink-0" />
+            <span>{photoError}</span>
+          </div>
+        ) : null}
+
+        {/* Fused GPS Bar */}
+        <div className="border-t border-[#DFDDD6] bg-[#F7F6F3] px-4 py-3">
+          {locationLoading ? (
+            <div className="flex items-center justify-between gap-3 py-1">
+              <div className="space-y-1.5 flex-1">
+                <div className="h-3 w-28 rounded bg-[#DFDDD6] animate-pulse" />
+                <div className="h-2.5 w-44 rounded bg-[#DFDDD6] animate-pulse" />
+              </div>
+              <span className="font-mono-tabular text-[11px] text-[#5C5B57]">
+                Mencari GPS...
+              </span>
+            </div>
+          ) : location ? (
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0 flex items-start gap-2">
+                <MapPin size={17} weight="bold" className="text-[#111111] shrink-0 mt-0.5" />
+                <div className="min-w-0">
+                  <div className="font-mono-tabular text-xs font-semibold text-[#111111] truncate">
+                    {location.lat.toFixed(6)}, {location.lng.toFixed(6)}
+                  </div>
+                  <div className="text-[11px] text-[#5C5B57] flex items-center gap-2 mt-0.5">
+                    <span className="truncate">{location.label}</span>
+                    <a
+                      href={buildGoogleMapsUrl(location.lat, location.lng)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-0.5 font-semibold text-[#111111] underline underline-offset-2 shrink-0"
+                    >
+                      Peta
+                      <ArrowUpRight size={11} weight="bold" />
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleLockGps}
+                className="pressable cursor-pointer shrink-0 min-h-[36px] px-2.5 rounded-md border border-[#DFDDD6] bg-white hover:border-[#111111] text-xs font-semibold text-[#111111]"
+              >
+                Perbarui
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs text-[#5C5B57]">
+                  <Crosshair size={16} weight="bold" className="text-[#111111]" />
+                  <span>Titik lokasi belum dikunci</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLockGps}
+                  className="pressable cursor-pointer min-h-[38px] px-3.5 rounded-md bg-[#111111] hover:bg-[#2B2B2B] text-white text-xs font-semibold shrink-0"
+                >
+                  Kunci Lokasi GPS
+                </button>
+              </div>
+
+              {locationError || operatorMode ? (
+                <div className="pt-2 border-t border-[#DFDDD6] flex items-center justify-between gap-2 text-[11px]">
+                  <span className="text-[#B91C1C]">
+                    {locationError || 'Opsi pengujian tanpa GPS perangkat:'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleManualVillagePoint}
+                    className="pressable cursor-pointer shrink-0 font-semibold text-[#111111] underline underline-offset-2 min-h-[32px]"
+                  >
+                    Titik {village.villageName}
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* BLOCK 2: HAIRLINE 2-COLUMN CATEGORY MATRIX */}
+      <section aria-labelledby="cat-heading" className="mt-6 space-y-2.5">
+        <div className="flex items-baseline justify-between">
+          <h2 id="cat-heading" className="text-xs font-bold uppercase tracking-[0.06em] text-[#5C5B57]">
+            Jenis Kejadian
           </h2>
-          <span className="font-mono-tabular text-[11px] font-semibold text-[#4B5563]">
-            Wajib · 1 ketukan
+          <span className="font-mono-tabular text-[11px] text-[#5C5B57]">
+            {isPrivate ? 'Jalur Privat' : `${selectedCategory.recipients.length} Pihak Tujuan`}
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-px bg-[#DFDDD6] border border-[#DFDDD6] rounded-md overflow-hidden">
           {village.categories.map((cat) => {
             const active = selectedCategory.id === cat.id;
             const catPrivate = cat.privacy === 'private_restricted';
@@ -275,39 +431,39 @@ export function ReportForm({ village, onSubmitted }: ReportFormProps) {
                 key={cat.id}
                 type="button"
                 onClick={() => handleSelectCategory(cat)}
-                className={`tactile-btn cursor-pointer text-left p-3.5 rounded-xl border min-h-[76px] flex flex-col justify-between ${
+                className={`pressable cursor-pointer text-left p-3.5 min-h-[78px] flex flex-col justify-between ${
                   active
                     ? catPrivate
-                      ? 'bg-[#FEF2F2] border-[#991B1B] ring-1 ring-[#991B1B]'
-                      : 'bg-[#FFF7ED] border-[#C2410C] ring-1 ring-[#C2410C]'
-                    : 'bg-white border-[#D6D3CD] hover:border-[#9CA3AF]'
+                      ? 'bg-[#B91C1C] text-white'
+                      : 'bg-[#111111] text-white'
+                    : 'bg-white text-[#111111] hover:bg-[#F7F6F3]'
                 }`}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <span
-                    className={`inline-flex items-center justify-center w-9 h-9 rounded-lg ${
-                      active
-                        ? catPrivate
-                          ? 'bg-[#991B1B] text-white'
-                          : 'bg-[#C2410C] text-white'
-                        : 'bg-[#EBEAE4] text-[#111315]'
-                    }`}
-                  >
-                    <CategoryIcon name={cat.icon} size={20} />
-                  </span>
+                <div className="flex items-center justify-between gap-2">
+                  <CategoryIcon
+                    name={cat.icon}
+                    size={19}
+                    className={active ? 'text-white' : 'text-[#111111]'}
+                  />
                   {catPrivate ? (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#FEE2E2] text-[#991B1B] text-[10px] font-bold uppercase tracking-wide">
-                      <LockKey size={11} weight="bold" />
+                    <span
+                      className={`inline-flex items-center gap-1 text-[10px] font-mono-tabular font-semibold uppercase tracking-wide ${
+                        active ? 'text-white/90' : 'text-[#B91C1C]'
+                      }`}
+                    >
+                      <LockSimple size={11} weight="bold" />
                       Privat
                     </span>
                   ) : null}
                 </div>
 
                 <div className="mt-2.5">
-                  <div className="font-display text-sm font-bold text-[#111315] leading-tight">
-                    {cat.label}
-                  </div>
-                  <div className="text-[11px] text-[#4B5563] mt-0.5 leading-snug">
+                  <div className="text-[13px] font-bold leading-snug">{cat.label}</div>
+                  <div
+                    className={`text-[11px] leading-snug mt-0.5 ${
+                      active ? 'text-white/75' : 'text-[#5C5B57]'
+                    }`}
+                  >
                     {cat.shortHint}
                   </div>
                 </div>
@@ -316,255 +472,47 @@ export function ReportForm({ village, onSubmitted }: ReportFormProps) {
           })}
         </div>
 
-        {/* Dynamic Routing Transparency Box */}
-        <div
-          className={`rounded-xl px-3.5 py-2.5 border text-xs leading-relaxed flex items-start gap-2.5 ${
-            isPrivateCategory
-              ? 'bg-[#FEF2F2] border-[#FECACA] text-[#7F1D1D]'
-              : 'bg-[#F0F9FF] border-[#BAE6FD] text-[#0C4A6E]'
-          }`}
-        >
-          {isPrivateCategory ? (
-            <LockKey size={18} weight="bold" className="shrink-0 mt-0.5 text-[#991B1B]" />
+        {/* Minimalist Routing Line (No Colored Callout Box) */}
+        <div className="pt-1 flex items-start gap-2 text-xs text-[#5C5B57]">
+          {isPrivate ? (
+            <LockSimple size={15} weight="bold" className="text-[#B91C1C] shrink-0 mt-0.5" />
           ) : (
-            <Radio size={18} weight="bold" className="shrink-0 mt-0.5 text-[#0369A1]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#111111] shrink-0 mt-1.5" />
           )}
-          <div>
-            <span className="font-bold">
-              {isPrivateCategory ? 'Jalur Privat Terbatas: ' : 'Tujuan Siaga Otomatis: '}
+          <p className="leading-relaxed">
+            <span className={isPrivate ? 'font-semibold text-[#B91C1C]' : 'font-semibold text-[#111111]'}>
+              {isPrivate ? 'Hanya diteruskan secara tertutup ke: ' : 'Diteruskan ke: '}
             </span>
-            {selectedCategory.recipients.join(' · ')}
-            {isPrivateCategory
-              ? ' (tidak disebarkan ke grup umum/warga).'
-              : '.'}
-          </div>
-        </div>
-      </section>
-
-      {/* STEP 2: FOTO BUKTI + KOMPRESI REAL */}
-      <section aria-labelledby="step-photo" className="pt-4 border-t border-[#D6D3CD] space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 id="step-photo" className="font-display text-sm font-bold uppercase tracking-wide text-[#111315]">
-            2. Foto Kondisi Kejadian
-          </h2>
-          <span className="font-mono-tabular text-[11px] font-semibold text-[#15803D]">
-            Auto-kompres &lt;250 KB
-          </span>
-        </div>
-
-        {/* Hidden real file inputs */}
-        <input
-          ref={cameraInputRef}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          onChange={handleFilePicked}
-          className="hidden"
-        />
-        <input
-          ref={galleryInputRef}
-          type="file"
-          accept="image/*"
-          onChange={handleFilePicked}
-          className="hidden"
-        />
-
-        {photoLoading ? (
-          <div className="rounded-xl border border-[#D6D3CD] bg-white p-4 space-y-3">
-            <div className="h-40 w-full rounded-lg bg-[#EBEAE4] animate-pulse" />
-            <div className="h-4 w-2/3 rounded bg-[#EBEAE4] animate-pulse" />
-          </div>
-        ) : photo ? (
-          <div className="rounded-xl border border-[#D6D3CD] bg-white overflow-hidden">
-            <div className="relative">
-              <img
-                src={photo.dataUrl}
-                alt={`Pratinjau foto ${selectedCategory.label}`}
-                className="w-full h-52 object-cover bg-[#111315]"
-              />
-              <div className="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111315]/85 text-white text-[11px] font-semibold">
-                <CheckCircle size={14} weight="bold" className="text-emerald-400" />
-                Siap kirim (sinyal lemah aman)
-              </div>
-            </div>
-
-            <div className="p-3 bg-[#FAFAF8] border-t border-[#D6D3CD] flex flex-wrap items-center justify-between gap-2">
-              <div className="font-mono-tabular text-xs text-[#111315]">
-                <span className="line-through text-[#6B7280] mr-1.5">
-                  {formatBytes(photo.originalBytes)}
-                </span>
-                <span className="font-bold text-[#15803D]">
-                  {formatBytes(photo.compressedBytes)}
-                </span>
-                <span className="ml-1.5 px-1.5 py-0.5 rounded bg-[#DCFCE7] text-[#15803D] text-[11px] font-bold">
-                  Hemat {photo.savingsPercent}%
-                </span>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => cameraInputRef.current?.click()}
-                className="tactile-btn cursor-pointer text-xs font-bold text-[#C2410C] px-2.5 py-1.5 rounded-lg hover:bg-orange-50 min-h-[36px]"
-              >
-                Ganti Foto
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-2.5">
-            <button
-              type="button"
-              onClick={() => cameraInputRef.current?.click()}
-              className="tactile-btn cursor-pointer w-full min-h-[58px] rounded-xl bg-[#111315] hover:bg-[#272A2E] text-white px-4 py-3 flex items-center justify-center gap-2.5 font-display text-sm font-bold"
-            >
-              <Camera size={22} weight="bold" />
-              Buka Kamera &amp; Potret Kejadian
-            </button>
-
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() => galleryInputRef.current?.click()}
-                className="tactile-btn cursor-pointer min-h-[48px] rounded-xl bg-white border border-[#D6D3CD] hover:border-[#9CA3AF] px-3 py-2 flex items-center justify-center gap-2 text-xs font-bold text-[#111315]"
-              >
-                <ImageIcon size={18} weight="bold" />
-                Pilih dari Galeri
-              </button>
-
-              <button
-                type="button"
-                onClick={handleDemoPhoto}
-                className="tactile-btn cursor-pointer min-h-[48px] rounded-xl bg-[#FFF7ED] border border-[#FDBA74] hover:bg-orange-100 px-3 py-2 flex items-center justify-center gap-1.5 text-xs font-bold text-[#9A3412]"
-              >
-                <Sparkle size={17} weight="bold" />
-                Pakai Foto Uji
-              </button>
-            </div>
-          </div>
-        )}
-
-        {photoError ? (
-          <p className="text-xs font-semibold text-[#B91C1C] flex items-center gap-1.5">
-            <WarningCircle size={16} weight="bold" />
-            {photoError}
+            {selectedCategory.recipients.join(', ')}.
           </p>
-        ) : null}
+        </div>
       </section>
 
-      {/* STEP 3: AUTO SHARE-LOC GPS */}
-      <section aria-labelledby="step-gps" className="pt-4 border-t border-[#D6D3CD] space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 id="step-gps" className="font-display text-sm font-bold uppercase tracking-wide text-[#111315]">
-            3. Titik Lokasi (Auto Share-Loc)
-          </h2>
-          <span className="font-mono-tabular text-[11px] font-semibold text-[#4B5563]">
-            Pin Google Maps
-          </span>
-        </div>
-
-        {locationLoading ? (
-          <div className="rounded-xl border border-[#D6D3CD] bg-white p-4 space-y-2.5">
-            <div className="h-4 w-1/2 rounded bg-[#EBEAE4] animate-pulse" />
-            <div className="h-3.5 w-3/4 rounded bg-[#EBEAE4] animate-pulse" />
-          </div>
-        ) : location ? (
-          <div className="rounded-xl border border-[#86EFAC] bg-[#F0FDF4] p-3.5 space-y-2">
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex items-start gap-2.5">
-                <MapPin size={20} weight="bold" className="text-[#15803D] shrink-0 mt-0.5" />
-                <div>
-                  <div className="text-xs font-bold text-[#14532D]">{location.label}</div>
-                  <div className="font-mono-tabular text-xs font-semibold text-[#166534] mt-0.5">
-                    {location.lat.toFixed(6)}, {location.lng.toFixed(6)}
-                  </div>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={handleLockGps}
-                className="tactile-btn cursor-pointer text-xs font-bold text-[#15803D] underline underline-offset-2 shrink-0 min-h-[36px] px-2"
-              >
-                Perbarui
-              </button>
-            </div>
-
-            <a
-              href={buildGoogleMapsUrl(location.lat, location.lng)}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F766E] hover:underline"
-            >
-              Cek titik di Google Maps
-            </a>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={handleLockGps}
-              className="tactile-btn cursor-pointer min-h-[52px] rounded-xl bg-white border border-[#111315] hover:bg-[#EBEAE4] px-4 py-2.5 flex items-center justify-center gap-2 text-xs font-bold text-[#111315]"
-            >
-              <Crosshair size={19} weight="bold" />
-              Ambil Koordinat GPS HP
-            </button>
-
-            <button
-              type="button"
-              onClick={handleUseVillageFallbackLocation}
-              className="tactile-btn cursor-pointer min-h-[52px] rounded-xl bg-[#EBEAE4] border border-[#D6D3CD] hover:bg-[#E2E0D8] px-4 py-2.5 flex items-center justify-center gap-2 text-xs font-bold text-[#111315]"
-            >
-              <MapPin size={19} weight="bold" />
-              Titik Contoh {village.villageName}
-            </button>
-          </div>
-        )}
-
-        {locationError ? (
-          <div className="rounded-xl bg-[#FEF2F2] border border-[#FECACA] p-3 text-xs text-[#991B1B] space-y-2">
-            <p className="font-semibold flex items-start gap-1.5">
-              <WarningCircle size={16} weight="bold" className="shrink-0 mt-0.5" />
-              <span>{locationError}</span>
-            </p>
-            <button
-              type="button"
-              onClick={handleUseVillageFallbackLocation}
-              className="tactile-btn cursor-pointer text-xs font-bold underline underline-offset-2 text-[#991B1B]"
-            >
-              Pakai titik contoh {village.villageName} sekarang
-            </button>
-          </div>
-        ) : null}
-      </section>
-
-      {/* STEP 4: KETERANGAN & IDENTITAS */}
-      <section aria-labelledby="step-desc" className="pt-4 border-t border-[#D6D3CD] space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 id="step-desc" className="font-display text-sm font-bold uppercase tracking-wide text-[#111315]">
-            4. Keterangan Singkat
-          </h2>
-          <span className="font-mono-tabular text-[11px] font-semibold text-[#4B5563]">
-            Ketuk cepat / ketik
-          </span>
-        </div>
-
-        {/* Quick panic chips */}
-        <div className="flex flex-wrap gap-2">
-          {selectedCategory.quickTags.map((tag) => (
-            <button
-              key={tag}
-              type="button"
-              onClick={() => appendQuickTag(tag)}
-              className="tactile-btn cursor-pointer min-h-[36px] px-3 py-1.5 rounded-full bg-white border border-[#D6D3CD] hover:border-[#C2410C] text-xs font-semibold text-[#111315]"
-            >
-              + {tag}
-            </button>
-          ))}
-        </div>
-
-        <div className="space-y-1.5">
-          <label htmlFor="report-desc" className="block text-xs font-bold text-[#111315]">
-            Ceritakan kondisi atau patokan terdekat
+      {/* BLOCK 3: KETERANGAN & IDENTITAS */}
+      <section aria-labelledby="desc-heading" className="mt-6 pt-6 border-t border-[#DFDDD6] space-y-4">
+        <div className="space-y-2">
+          <label
+            id="desc-heading"
+            htmlFor="report-desc"
+            className="block text-xs font-bold uppercase tracking-[0.06em] text-[#5C5B57]"
+          >
+            Keterangan Kejadian
           </label>
+
+          {/* Flat monochrome quick tags */}
+          <div className="flex flex-wrap gap-1.5">
+            {selectedCategory.quickTags.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => appendQuickTag(tag)}
+                className="pressable cursor-pointer min-h-[34px] px-2.5 rounded-md border border-[#DFDDD6] bg-white hover:border-[#111111] text-xs font-medium text-[#111111]"
+              >
+                + {tag}
+              </button>
+            ))}
+          </div>
+
           <textarea
             id="report-desc"
             rows={3}
@@ -573,24 +521,18 @@ export function ReportForm({ village, onSubmitted }: ReportFormProps) {
               setDescription(e.target.value);
               setFormError(null);
             }}
-            placeholder={`Contoh: Tebing longsor menutup jalan dekat ${village.defaultCoords.landmark}, butuh alat berat / evakuasi...`}
-            className="w-full rounded-xl border border-[#D6D3CD] bg-white px-3.5 py-3 text-base sm:text-sm text-[#111315] placeholder:text-[#6B7280] focus:outline-none focus:border-[#C2410C] focus:ring-1 focus:ring-[#C2410C]"
+            placeholder={`Tulis kondisi dan patokan terdekat di ${village.villageName}...`}
+            className="w-full rounded-md border border-[#DFDDD6] bg-white px-3.5 py-2.5 text-base sm:text-sm text-[#111111] placeholder:text-[#8A8882] focus:border-[#111111] focus:outline-none"
           />
-          <p className="text-[11px] text-[#4B5563]">
-            Tulis singkat saja agar petugas langsung paham situasi di lapangan.
-          </p>
         </div>
 
-        {/* Anonymous / Identity Toggle */}
-        <div className="rounded-xl border border-[#D6D3CD] bg-white p-3.5 space-y-3">
+        {/* Reporter Identity — Flat Hairline Group */}
+        <div className="pt-4 border-t border-[#DFDDD6] space-y-3">
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <EyeSlash size={18} weight="bold" className="text-[#4B5563]" />
-              <div>
-                <div className="text-xs font-bold text-[#111315]">Kirim Tanpa Nama (Anonim)</div>
-                <div className="text-[11px] text-[#4B5563]">
-                  Disarankan untuk kasus KDRT atau kriminal
-                </div>
+            <div>
+              <div className="text-xs font-bold text-[#111111]">Kirim Tanpa Nama (Anonim)</div>
+              <div className="text-[11px] text-[#5C5B57]">
+                Identitas tidak dicantumkan pada laporan
               </div>
             </div>
             <button
@@ -598,39 +540,39 @@ export function ReportForm({ village, onSubmitted }: ReportFormProps) {
               role="switch"
               aria-checked={isAnonymous}
               onClick={() => setIsAnonymous((v) => !v)}
-              className={`cursor-pointer relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors duration-150 ${
+              className={`cursor-pointer relative inline-flex h-6 w-11 shrink-0 items-center rounded-md border transition-colors duration-150 ${
                 isAnonymous
-                  ? 'bg-[#991B1B] border-[#991B1B]'
-                  : 'bg-[#D6D3CD] border-[#D6D3CD]'
+                  ? 'bg-[#B91C1C] border-[#B91C1C]'
+                  : 'bg-[#DFDDD6] border-[#C5C2B8]'
               }`}
             >
               <span
-                className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform duration-150 ${
-                  isAnonymous ? 'translate-x-6' : 'translate-x-0.5'
+                className={`inline-block h-4 w-4 transform rounded-[3px] bg-white transition-transform duration-150 ${
+                  isAnonymous ? 'translate-x-5' : 'translate-x-0.5'
                 }`}
               />
             </button>
           </div>
 
           {!isAnonymous ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#EBEAE4]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label htmlFor="reporter-name" className="block text-xs font-bold text-[#111315]">
-                  Nama Pelapor (Opsional)
+                <label htmlFor="reporter-name" className="block text-xs font-semibold text-[#111111]">
+                  Nama Pelapor <span className="font-normal text-[#5C5B57]">(opsional)</span>
                 </label>
                 <input
                   id="reporter-name"
                   type="text"
                   value={reporterName}
                   onChange={(e) => setReporterName(e.target.value)}
-                  placeholder="Contoh: Ibu Siti Aminah"
-                  className="w-full min-h-[44px] rounded-lg border border-[#D6D3CD] bg-[#FAFAF8] px-3 text-base sm:text-sm text-[#111315] placeholder:text-[#6B7280] focus:outline-none focus:border-[#C2410C]"
+                  placeholder="Nama panggilan / lengkap"
+                  className="w-full min-h-[44px] rounded-md border border-[#DFDDD6] bg-white px-3 text-base sm:text-sm text-[#111111] placeholder:text-[#8A8882] focus:border-[#111111] focus:outline-none"
                 />
               </div>
 
               <div className="space-y-1">
-                <label htmlFor="reporter-phone" className="block text-xs font-bold text-[#111315]">
-                  No. WhatsApp (Opsional)
+                <label htmlFor="reporter-phone" className="block text-xs font-semibold text-[#111111]">
+                  No. WhatsApp <span className="font-normal text-[#5C5B57]">(opsional)</span>
                 </label>
                 <input
                   id="reporter-phone"
@@ -638,7 +580,7 @@ export function ReportForm({ village, onSubmitted }: ReportFormProps) {
                   value={reporterPhone}
                   onChange={(e) => setReporterPhone(e.target.value)}
                   placeholder="08xx-xxxx-xxxx"
-                  className="w-full min-h-[44px] rounded-lg border border-[#D6D3CD] bg-[#FAFAF8] px-3 text-base sm:text-sm font-mono-tabular text-[#111315] placeholder:text-[#6B7280] focus:outline-none focus:border-[#C2410C]"
+                  className="w-full min-h-[44px] rounded-md border border-[#DFDDD6] bg-white px-3 text-base sm:text-sm font-mono-tabular text-[#111111] placeholder:text-[#8A8882] focus:border-[#111111] focus:outline-none"
                 />
               </div>
             </div>
@@ -649,30 +591,26 @@ export function ReportForm({ village, onSubmitted }: ReportFormProps) {
       {formError ? (
         <div
           role="alert"
-          className="rounded-xl bg-[#FEF2F2] border border-[#DC2626] px-4 py-3 text-xs font-bold text-[#991B1B] flex items-center gap-2"
+          className="mt-4 rounded-md border border-[#B91C1C] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-semibold text-[#B91C1C] flex items-center gap-2"
         >
-          <WarningCircle size={18} weight="bold" className="shrink-0" />
+          <Warning size={16} weight="bold" className="shrink-0" />
           <span>{formError}</span>
         </div>
       ) : null}
 
-      {/* THUMB-ZONE PRIMARY SUBMIT CTA */}
-      <div className="pt-2">
+      {/* PRIMARY ACTION BUTTON */}
+      <div className="mt-6">
         <button
           type="submit"
           disabled={submitting}
-          className={`tactile-btn cursor-pointer w-full min-h-[58px] rounded-xl px-5 py-3.5 flex items-center justify-center gap-2.5 font-display text-base font-extrabold text-white shadow-sm disabled:opacity-60 ${
-            isPrivateCategory
-              ? 'bg-[#991B1B] hover:bg-[#7F1D1D]'
-              : 'bg-[#C2410C] hover:bg-[#9A3412]'
-          }`}
+          className="pressable cursor-pointer w-full min-h-[54px] rounded-md bg-[#B91C1C] hover:bg-[#991B1B] text-white px-5 py-3 flex items-center justify-center gap-2 text-sm font-bold tracking-tight disabled:opacity-60"
         >
-          <PaperPlaneTilt size={21} weight="bold" />
+          <PaperPlaneTilt size={18} weight="bold" />
           {submitting
-            ? 'Mengirim ke Arsip & Telegram...'
-            : isPrivateCategory
-            ? `Kirim Privat ke ${selectedCategory.recipients.length} Pihak`
-            : `Kirim Laporan ke ${selectedCategory.recipients.length} Pihak`}
+            ? 'Mengirim laporan...'
+            : isPrivate
+            ? 'Kirim Laporan Privat'
+            : 'Kirim Laporan Darurat'}
         </button>
       </div>
     </form>

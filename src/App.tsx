@@ -1,25 +1,27 @@
 import { useEffect, useState } from 'react';
 import {
-  ArrowsLeftRight,
-  BookOpenText,
-  Database,
+  BookOpen,
+  ClockCounterClockwise,
   Megaphone,
+  SlidersHorizontal,
   WifiSlash,
 } from '@phosphor-icons/react';
-import { ArchiveSimulator } from './components/ArchiveSimulator';
 import { GuidebookView } from './components/GuidebookView';
+import { HistoryView } from './components/HistoryView';
+import { OperatorModal } from './components/OperatorModal';
 import { ReportForm } from './components/ReportForm';
 import { ReportSuccess } from './components/ReportSuccess';
-import { DEFAULT_VILLAGE_ID, VILLAGES } from './config/villages';
+import { API_ENDPOINT, DEFAULT_VILLAGE_ID, VILLAGES } from './config/villages';
 import type { BeforeInstallPromptEvent } from './lib/pwa';
 import {
   addVillageReport,
+  clearVillageReports,
   loadVillageReports,
   updateVillageReportStatus,
 } from './lib/reportStore';
 import type { ReportRecord, ReportStatus } from './types/lamun';
 
-type ActiveTab = 'lapor' | 'simulasi' | 'panduan';
+type ActiveTab = 'lapor' | 'riwayat' | 'panduan';
 
 function getInitialVillageId(): string {
   const param = new URLSearchParams(window.location.search).get('desa');
@@ -27,14 +29,20 @@ function getInitialVillageId(): string {
   return VILLAGES[DEFAULT_VILLAGE_ID] ? DEFAULT_VILLAGE_ID : 'muncang';
 }
 
+function getInitialOperatorMode(): boolean {
+  return new URLSearchParams(window.location.search).get('operator') === '1';
+}
+
 export function App() {
   const [villageId, setVillageId] = useState<string>(getInitialVillageId);
   const village = VILLAGES[villageId] ?? VILLAGES.muncang;
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('lapor');
+  const [operatorMode, setOperatorMode] = useState<boolean>(getInitialOperatorMode);
+  const [operatorModalOpen, setOperatorModalOpen] = useState<boolean>(false);
   const [lastSubmitted, setLastSubmitted] = useState<ReportRecord | null>(null);
   const [reports, setReports] = useState<ReportRecord[]>(() =>
-    loadVillageReports(VILLAGES[getInitialVillageId()] ?? VILLAGES.muncang)
+    loadVillageReports(getInitialVillageId())
   );
   const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(
@@ -42,7 +50,7 @@ export function App() {
   );
 
   useEffect(() => {
-    setReports(loadVillageReports(village));
+    setReports(loadVillageReports(village.id));
     setLastSubmitted(null);
     document.title = `${village.appShortName} — ${village.appFullName}`;
   }, [village]);
@@ -74,12 +82,9 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
 
-  const handleToggleVillage = () => {
-    const ids = Object.keys(VILLAGES);
-    const idx = ids.indexOf(village.id);
-    const nextId = ids[(idx + 1) % ids.length];
+  const handleSelectVillage = (nextId: string) => {
+    if (!VILLAGES[nextId]) return;
     setVillageId(nextId);
-
     const url = new URL(window.location.href);
     url.searchParams.set('desa', nextId);
     window.history.replaceState({}, '', url.toString());
@@ -97,6 +102,12 @@ export function App() {
     setReports(updated);
   };
 
+  const handleClearReports = () => {
+    clearVillageReports(village.id);
+    setReports([]);
+    setLastSubmitted(null);
+  };
+
   const handleTriggerInstall = async () => {
     if (!installPrompt) return;
     await installPrompt.prompt();
@@ -105,145 +116,268 @@ export function App() {
   };
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-[#F4F4F0] text-[#111315]">
-      {/* Grounded Civic Header */}
-      <header className="sticky top-0 z-30 bg-[#F4F4F0]/95 backdrop-blur-sm border-b border-[#D6D3CD]">
-        <div className="max-w-xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+    <div className="min-h-[100dvh] flex flex-col bg-[#F7F6F3] text-[#111111]">
+      {/* Mobile Sticky Top Header (Hidden on lg split view where left rail takes identity) */}
+      <header className="lg:hidden sticky top-0 z-30 bg-[#F7F6F3]/95 backdrop-blur-sm border-b border-[#DFDDD6]">
+        <div className="max-w-[540px] mx-auto px-4 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0"
-              style={{ backgroundColor: village.accentHex }}
+              className="w-8 h-8 rounded-md bg-[#111111] flex items-center justify-center shrink-0"
               aria-hidden="true"
             >
-              <svg viewBox="0 0 32 32" className="w-6 h-6" fill="none">
-                <circle
-                  cx="16"
-                  cy="15"
-                  r="11.5"
-                  stroke="#FED7AA"
-                  strokeWidth="1.5"
-                  strokeDasharray="3 2.5"
-                  opacity="0.7"
-                />
+              <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none">
                 <path
-                  d="M16 6.5C12.1 6.5 9 9.6 9 13.5C9 18.7 16 25.5 16 25.5C16 25.5 23 18.7 23 13.5C23 9.6 19.9 6.5 16 6.5Z"
+                  d="M12 2.5C8.1 2.5 5 5.6 5 9.5C5 14.5 12 21.5 12 21.5C12 21.5 19 14.5 19 9.5C19 5.6 15.9 2.5 12 2.5Z"
                   fill="#FFFFFF"
                 />
-                <circle cx="16" cy="13.5" r="2.8" fill={village.accentHex} />
+                <circle cx="12" cy="9.5" r="2.6" fill="#B91C1C" />
               </svg>
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <h1 className="font-display text-base font-extrabold tracking-tight text-[#111315] truncate">
-                  {village.appShortName} · {village.appFullName}
+                <h1 className="text-sm font-extrabold tracking-tight text-[#111111] truncate">
+                  {village.appShortName}
                 </h1>
+                <span className="text-[#C5C2B8]">/</span>
+                <span className="text-xs font-semibold text-[#5C5B57] truncate">
+                  {village.villageName}
+                </span>
               </div>
-              <p className="text-[11px] font-medium text-[#4B5563] truncate">
+              <p className="text-[11px] text-[#5C5B57] truncate leading-tight">
                 {village.districtInfo}
               </p>
             </div>
           </div>
 
-          {/* Multi-Desa Config Switcher (Demonstrating 1-Repo Architecture) */}
-          <button
-            type="button"
-            onClick={handleToggleVillage}
-            title="Ganti config desa untuk demo multi-desa dalam 1 repo"
-            className="tactile-btn cursor-pointer shrink-0 min-h-[38px] px-2.5 py-1.5 rounded-lg bg-white border border-[#D6D3CD] hover:border-[#111315] flex items-center gap-1.5 text-[11px] font-bold text-[#111315]"
-          >
-            <ArrowsLeftRight size={14} weight="bold" className="text-[#C2410C]" />
-            <span>{village.id === 'muncang' ? 'Desa 1/2' : 'Desa 2/2'}</span>
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="w-2 h-2 rounded-full bg-[#B91C1C]" aria-hidden="true" />
+            <span className="font-mono-tabular text-[11px] font-semibold text-[#111111]">
+              Siaga
+            </span>
+          </div>
         </div>
 
         {!isOnline ? (
-          <div className="bg-[#FEF2F2] border-t border-[#FECACA] px-4 py-1.5 text-[11px] font-bold text-[#991B1B] flex items-center justify-center gap-1.5">
-            <WifiSlash size={14} weight="bold" />
-            Koneksi offline — form tetap aktif dalam mode PWA lokal
+          <div className="bg-[#111111] text-white px-4 py-1.5 text-[11px] font-medium flex items-center justify-center gap-1.5">
+            <WifiSlash size={13} weight="bold" />
+            Tidak ada koneksi internet — aplikasi berjalan dalam mode offline
           </div>
         ) : null}
       </header>
 
-      {/* Main Content Area */}
-      <main className="flex-1 w-full max-w-xl mx-auto px-4 pt-5">
-        {activeTab === 'lapor' ? (
-          lastSubmitted ? (
-            <ReportSuccess
+      {/* Main Layout: Asymmetric Split on Desktop (lg+), Single Column on Mobile */}
+      <div className="flex-1 w-full max-w-[1060px] mx-auto px-4 lg:px-8 lg:py-10 lg:grid lg:grid-cols-[340px_1fr] lg:gap-12 items-start">
+        {/* Desktop Left Rail: Calm Civic Identity & Navigation */}
+        <aside className="hidden lg:flex flex-col sticky top-10 space-y-8 pr-6 border-r border-[#DFDDD6] min-h-[calc(100dvh-5rem)] justify-between">
+          <div className="space-y-8">
+            <div className="space-y-3">
+              <div className="flex items-center gap-2.5">
+                <div
+                  className="w-9 h-9 rounded-md bg-[#111111] flex items-center justify-center"
+                  aria-hidden="true"
+                >
+                  <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none">
+                    <path
+                      d="M12 2.5C8.1 2.5 5 5.6 5 9.5C5 14.5 12 21.5 12 21.5C12 21.5 19 14.5 19 9.5C19 5.6 15.9 2.5 12 2.5Z"
+                      fill="#FFFFFF"
+                    />
+                    <circle cx="12" cy="9.5" r="2.6" fill="#B91C1C" />
+                  </svg>
+                </div>
+                <div className="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest text-[#5C5B57] flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-[#B91C1C]" />
+                  Siaga 24 Jam
+                </div>
+              </div>
+
+              <div>
+                <h1 className="text-3xl font-extrabold tracking-[-0.03em] leading-none text-[#111111]">
+                  {village.appFullName}
+                </h1>
+                <p className="text-sm text-[#5C5B57] mt-2 leading-relaxed">
+                  Saluran pelaporan darurat {village.villageName} ({village.districtInfo}).
+                  Foto lapangan dan koordinat GPS diteruskan langsung ke perangkat desa dan
+                  pihak terkait.
+                </p>
+              </div>
+            </div>
+
+            {/* Desktop Vertical Navigation */}
+            <nav aria-label="Navigasi desktop" className="space-y-1">
+              <button
+                type="button"
+                onClick={() => switchTab('lapor')}
+                className={`pressable cursor-pointer w-full min-h-[44px] px-3 rounded-md flex items-center justify-between text-sm font-semibold ${
+                  activeTab === 'lapor'
+                    ? 'bg-[#111111] text-white'
+                    : 'text-[#5C5B57] hover:bg-[#EFEEE9] hover:text-[#111111]'
+                }`}
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <Megaphone size={17} weight="bold" />
+                  Lapor Darurat
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => switchTab('riwayat')}
+                className={`pressable cursor-pointer w-full min-h-[44px] px-3 rounded-md flex items-center justify-between text-sm font-semibold ${
+                  activeTab === 'riwayat'
+                    ? 'bg-[#111111] text-white'
+                    : 'text-[#5C5B57] hover:bg-[#EFEEE9] hover:text-[#111111]'
+                }`}
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <ClockCounterClockwise size={17} weight="bold" />
+                  Riwayat Laporan
+                </span>
+                {reports.length > 0 ? (
+                  <span
+                    className={`font-mono-tabular text-xs ${
+                      activeTab === 'riwayat' ? 'text-white/80' : 'text-[#5C5B57]'
+                    }`}
+                  >
+                    {reports.length}
+                  </span>
+                ) : null}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => switchTab('panduan')}
+                className={`pressable cursor-pointer w-full min-h-[44px] px-3 rounded-md flex items-center justify-between text-sm font-semibold ${
+                  activeTab === 'panduan'
+                    ? 'bg-[#111111] text-white'
+                    : 'text-[#5C5B57] hover:bg-[#EFEEE9] hover:text-[#111111]'
+                }`}
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <BookOpen size={17} weight="bold" />
+                  Panduan &amp; Pasang PWA
+                </span>
+              </button>
+            </nav>
+          </div>
+
+          {/* Desktop Footer Info + Discreet Operator Trigger */}
+          <div className="pt-6 border-t border-[#DFDDD6] space-y-3 text-xs text-[#5C5B57]">
+            <div className="space-y-1">
+              <div className="font-mono-tabular text-[11px] font-semibold text-[#111111]">
+                {API_ENDPOINT ? 'Status: Backend Aktif' : 'Status: Mode Lokal'}
+              </div>
+              <p className="text-[11px] leading-relaxed">
+                Arsip otomatis ke Google Drive &amp; Sheets resmi {village.villageName}.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setOperatorModalOpen(true)}
+              className="pressable cursor-pointer min-h-[36px] px-2.5 -ml-2.5 rounded-md text-xs font-semibold text-[#5C5B57] hover:text-[#111111] hover:bg-[#EFEEE9] inline-flex items-center gap-1.5"
+            >
+              <SlidersHorizontal size={14} weight="bold" />
+              Panel Pengelola
+            </button>
+          </div>
+        </aside>
+
+        {/* Main Active Surface */}
+        <main className="w-full max-w-[540px] mx-auto lg:mx-0 pt-4 lg:pt-0">
+          {activeTab === 'lapor' ? (
+            lastSubmitted ? (
+              <ReportSuccess
+                village={village}
+                report={lastSubmitted}
+                onOpenHistory={() => switchTab('riwayat')}
+                onCreateAnother={() => setLastSubmitted(null)}
+              />
+            ) : (
+              <ReportForm
+                village={village}
+                operatorMode={operatorMode}
+                onSubmitted={handleSubmitted}
+              />
+            )
+          ) : activeTab === 'riwayat' ? (
+            <HistoryView
               village={village}
-              report={lastSubmitted}
-              onOpenSimulator={() => switchTab('simulasi')}
-              onCreateAnother={() => setLastSubmitted(null)}
+              reports={reports}
+              operatorMode={operatorMode}
+              onChangeStatus={handleChangeStatus}
+              onGoToReport={() => switchTab('lapor')}
             />
           ) : (
-            <ReportForm village={village} onSubmitted={handleSubmitted} />
-          )
-        ) : activeTab === 'simulasi' ? (
-          <ArchiveSimulator
-            village={village}
-            reports={reports}
-            onChangeStatus={handleChangeStatus}
-          />
-        ) : (
-          <GuidebookView
-            village={village}
-            installPrompt={installPrompt}
-            onTriggerInstall={handleTriggerInstall}
-          />
-        )}
-      </main>
+            <GuidebookView
+              village={village}
+              installPrompt={installPrompt}
+              onTriggerInstall={handleTriggerInstall}
+              onOpenOperator={() => setOperatorModalOpen(true)}
+            />
+          )}
+        </main>
+      </div>
 
-      {/* Ergonomic Bottom Navigation (3 Destinations, Touch Target >= 56px) */}
+      {/* Mobile Ergonomic Bottom Navigation (Hidden on lg desktop) */}
       <nav
         aria-label="Navigasi utama"
-        className="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-sm border-t border-[#D6D3CD] pb-[env(safe-area-inset-bottom)]"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FFFFFF]/95 backdrop-blur-sm border-t border-[#DFDDD6] pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="max-w-xl mx-auto grid grid-cols-3">
+        <div className="max-w-[540px] mx-auto grid grid-cols-3">
           <button
             type="button"
             onClick={() => switchTab('lapor')}
-            className={`tactile-btn cursor-pointer min-h-[58px] py-2 flex flex-col items-center justify-center gap-1 text-[11px] font-bold ${
-              activeTab === 'lapor' ? 'text-[#C2410C]' : 'text-[#4B5563]'
+            className={`pressable cursor-pointer min-h-[56px] py-2 flex flex-col items-center justify-center gap-1 text-[11px] font-bold ${
+              activeTab === 'lapor' ? 'text-[#111111]' : 'text-[#5C5B57]'
             }`}
           >
-            <Megaphone
-              size={21}
-              weight={activeTab === 'lapor' ? 'fill' : 'bold'}
-            />
-            <span>Lapor Cepat</span>
+            <Megaphone size={20} weight={activeTab === 'lapor' ? 'fill' : 'bold'} />
+            <span>Lapor</span>
           </button>
 
           <button
             type="button"
-            onClick={() => switchTab('simulasi')}
-            className={`tactile-btn cursor-pointer min-h-[58px] py-2 flex flex-col items-center justify-center gap-1 text-[11px] font-bold relative ${
-              activeTab === 'simulasi' ? 'text-[#C2410C]' : 'text-[#4B5563]'
+            onClick={() => switchTab('riwayat')}
+            className={`pressable cursor-pointer min-h-[56px] py-2 flex flex-col items-center justify-center gap-1 text-[11px] font-bold relative ${
+              activeTab === 'riwayat' ? 'text-[#111111]' : 'text-[#5C5B57]'
             }`}
           >
-            <Database
-              size={21}
-              weight={activeTab === 'simulasi' ? 'fill' : 'bold'}
+            <ClockCounterClockwise
+              size={20}
+              weight={activeTab === 'riwayat' ? 'fill' : 'bold'}
             />
-            <span>Simulasi Arsip</span>
-            <span className="absolute top-1.5 right-[24%] min-w-[18px] h-[18px] px-1 rounded-full bg-[#111315] text-white font-mono-tabular text-[10px] flex items-center justify-center">
-              {reports.length}
-            </span>
+            <span>Riwayat</span>
+            {reports.length > 0 ? (
+              <span className="absolute top-1.5 right-[25%] min-w-[16px] h-[16px] px-1 rounded-sm bg-[#111111] text-white font-mono-tabular text-[10px] flex items-center justify-center">
+                {reports.length}
+              </span>
+            ) : null}
           </button>
 
           <button
             type="button"
             onClick={() => switchTab('panduan')}
-            className={`tactile-btn cursor-pointer min-h-[58px] py-2 flex flex-col items-center justify-center gap-1 text-[11px] font-bold ${
-              activeTab === 'panduan' ? 'text-[#C2410C]' : 'text-[#4B5563]'
+            className={`pressable cursor-pointer min-h-[56px] py-2 flex flex-col items-center justify-center gap-1 text-[11px] font-bold ${
+              activeTab === 'panduan' ? 'text-[#111111]' : 'text-[#5C5B57]'
             }`}
           >
-            <BookOpenText
-              size={21}
-              weight={activeTab === 'panduan' ? 'fill' : 'bold'}
-            />
-            <span>Panduan PWA</span>
+            <BookOpen size={20} weight={activeTab === 'panduan' ? 'fill' : 'bold'} />
+            <span>Panduan</span>
           </button>
         </div>
       </nav>
+
+      {/* Discreet Operator / Dev Modal */}
+      <OperatorModal
+        open={operatorModalOpen}
+        village={village}
+        operatorMode={operatorMode}
+        latestReport={reports[0] ?? null}
+        onClose={() => setOperatorModalOpen(false)}
+        onSelectVillage={handleSelectVillage}
+        onToggleOperatorMode={() => setOperatorMode((v) => !v)}
+        onClearLocalReports={handleClearReports}
+      />
     </div>
   );
 }

@@ -26,7 +26,6 @@ export interface VillageConfig {
   appFullName: string;
   villageName: string;
   districtInfo: string;
-  accentHex: string;
   defaultCoords: {
     lat: number;
     lng: number;
@@ -39,7 +38,6 @@ export interface VillageConfig {
   fallbackWhatsappNumber: string;
   fallbackWhatsappLabel: string;
   officialWebsiteUrl?: string;
-  waGatewayUpgradeEnabled: boolean;
   categories: IncidentCategory[];
 }
 
@@ -57,12 +55,13 @@ export interface LocationFix {
   lat: number;
   lng: number;
   accuracyMeters: number;
-  source: 'gps' | 'village_fallback';
+  source: 'gps' | 'manual_village';
   label: string;
   capturedAt: string;
 }
 
-export type ReportStatus = 'Menunggu' | 'Ditangani' | 'Selesai';
+export type ReportStatus = 'Terkirim' | 'Ditangani' | 'Selesai';
+export type DeliveryMode = 'live' | 'local_preview';
 
 export interface ReportRecord {
   id: string;
@@ -79,6 +78,10 @@ export interface ReportRecord {
   location: LocationFix;
   photo: CompressionStats;
   drivePath: string;
+  drivePhotoUrl?: string;
   telegramTarget: string;
+  telegramSent: boolean;
+  waGatewaySent: boolean;
+  deliveryMode: DeliveryMode;
   status: ReportStatus;
 }

@@ -1,13 +1,13 @@
 {
-  "name": "LAMUN — Lapor Muncang (Tanggap Darurat Desa)",
+  "name": "LAMUN — Lapor Muncang",
   "short_name": "LAMUN",
-  "description": "Aplikasi cepat pelaporan kejadian darurat desa dengan foto terkompresi, koordinat GPS otomatis, dan arsip Google Drive/Sheets.",
+  "description": "Pelaporan kejadian darurat desa dengan foto lapangan, koordinat GPS otomatis, dan arsip perangkat desa.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#F4F4F0",
-  "theme_color": "#C2410C",
+  "background_color": "#F7F6F3",
+  "theme_color": "#111111",
   "icons": [
     {
       "src": "/icons/icon-192.png",
