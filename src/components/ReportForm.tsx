@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Camera,
@@ -49,8 +49,9 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
   const [photoError, setPhotoError] = useState<string | null>(null);
 
   const [location, setLocation] = useState<LocationFix | null>(null);
-  const [locationLoading, setLocationLoading] = useState(false);
+  const [locationLoading, setLocationLoading] = useState(true);
   const [locationError, setLocationError] = useState<string | null>(null);
+  const gpsReqIdRef = useRef(0);
 
   const [description, setDescription] = useState('');
   const [reporterName, setReporterName] = useState(() => loadReporterProfile().name);
@@ -60,12 +61,46 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
+  const requestGps = useCallback(() => {
+    const reqId = ++gpsReqIdRef.current;
+    setLocationLoading(true);
+    setLocationError(null);
+
+    if (!('geolocation' in navigator)) {
+      setLocationLoading(false);
+      setLocationError('Perangkat tidak mendukung GPS otomatis.');
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        if (gpsReqIdRef.current !== reqId) return;
+        setLocation({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          accuracyMeters: Math.round(pos.coords.accuracy),
+          source: 'gps',
+          label: `GPS otomatis (±${Math.round(pos.coords.accuracy)} m)`,
+          capturedAt: new Date().toISOString(),
+        });
+        setLocationLoading(false);
+      },
+      () => {
+        if (gpsReqIdRef.current !== reqId) return;
+        setLocationLoading(false);
+        setLocationError('Izin lokasi ditolak atau GPS belum aktif.');
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
+    );
+  }, []);
+
+  // Otomatis ambil titik GPS begitu halaman dibuka atau desa berganti
   useEffect(() => {
     setSelectedCategory(village.categories[0]);
     setLocation(null);
-    setLocationError(null);
     setFormError(null);
-  }, [village]);
+    requestGps();
+  }, [village, requestGps]);
 
   const handleSelectCategory = (cat: IncidentCategory) => {
     setSelectedCategory(cat);
@@ -84,6 +119,9 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
     try {
       const compressed = await compressImageFile(file);
       setPhoto(compressed);
+      if (!location && !locationLoading) {
+        requestGps();
+      }
     } catch (err) {
       setPhotoError(
         err instanceof Error ? err.message : 'Gagal memproses foto. Coba ambil ulang.'
@@ -111,37 +149,13 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
   };
 
   const handleLockGps = () => {
-    setLocationLoading(true);
-    setLocationError(null);
     setFormError(null);
-
-    if (!('geolocation' in navigator)) {
-      setLocationLoading(false);
-      setLocationError('Perangkat tidak mendukung GPS otomatis.');
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setLocation({
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-          accuracyMeters: Math.round(pos.coords.accuracy),
-          source: 'gps',
-          label: `GPS terkunci (±${Math.round(pos.coords.accuracy)} m)`,
-          capturedAt: new Date().toISOString(),
-        });
-        setLocationLoading(false);
-      },
-      () => {
-        setLocationLoading(false);
-        setLocationError('Akses lokasi ditolak atau sinyal GPS lemah.');
-      },
-      { enableHighAccuracy: true, timeout: 7000, maximumAge: 15000 }
-    );
+    requestGps();
   };
 
   const handleManualVillagePoint = () => {
+    gpsReqIdRef.current += 1;
+    setLocationLoading(false);
     const offsetLat = (Math.random() - 0.5) * 0.0018;
     const offsetLng = (Math.random() - 0.5) * 0.0018;
     setLocation({
@@ -332,17 +346,25 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
           </div>
         ) : null}
 
-        {/* Fused GPS Bar */}
+        {/* Fused Auto-GPS Bar */}
         <div className="border-t border-[#DFDDD6] bg-[#F7F6F3] px-4 py-3">
           {locationLoading ? (
             <div className="flex items-center justify-between gap-3 py-1">
-              <div className="space-y-1.5 flex-1">
-                <div className="h-3 w-28 rounded bg-[#DFDDD6] animate-pulse" />
-                <div className="h-2.5 w-44 rounded bg-[#DFDDD6] animate-pulse" />
+              <div className="flex items-center gap-2 min-w-0">
+                <Crosshair size={16} weight="bold" className="text-[#111111] shrink-0 animate-pulse" />
+                <span className="text-xs font-medium text-[#5C5B57] truncate">
+                  Mengambil koordinat GPS otomatis...
+                </span>
               </div>
-              <span className="font-mono-tabular text-[11px] text-[#5C5B57]">
-                Mencari GPS...
-              </span>
+              {operatorMode ? (
+                <button
+                  type="button"
+                  onClick={handleManualVillagePoint}
+                  className="pressable cursor-pointer shrink-0 text-[11px] font-semibold text-[#111111] underline underline-offset-2 min-h-[32px]"
+                >
+                  Titik {village.villageName}
+                </button>
+              ) : null}
             </div>
           ) : location ? (
             <div className="flex items-center justify-between gap-3">
@@ -378,33 +400,31 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
           ) : (
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs text-[#5C5B57]">
-                  <Crosshair size={16} weight="bold" className="text-[#111111]" />
-                  <span>Titik lokasi belum dikunci</span>
+                <div className="flex items-center gap-2 text-xs text-[#B91C1C]">
+                  <Warning size={15} weight="bold" className="shrink-0" />
+                  <span>{locationError || 'GPS belum berhasil terkunci.'}</span>
                 </div>
                 <button
                   type="button"
                   onClick={handleLockGps}
-                  className="pressable cursor-pointer min-h-[38px] px-3.5 rounded-md bg-[#111111] hover:bg-[#2B2B2B] text-white text-xs font-semibold shrink-0"
+                  className="pressable cursor-pointer min-h-[36px] px-3 rounded-md bg-[#111111] hover:bg-[#2B2B2B] text-white text-xs font-semibold shrink-0"
                 >
-                  Kunci Lokasi GPS
+                  Coba Lagi
                 </button>
               </div>
 
-              {locationError || operatorMode ? (
-                <div className="pt-2 border-t border-[#DFDDD6] flex items-center justify-between gap-2 text-[11px]">
-                  <span className="text-[#B91C1C]">
-                    {locationError || 'Opsi pengujian tanpa GPS perangkat:'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleManualVillagePoint}
-                    className="pressable cursor-pointer shrink-0 font-semibold text-[#111111] underline underline-offset-2 min-h-[32px]"
-                  >
-                    Titik {village.villageName}
-                  </button>
-                </div>
-              ) : null}
+              <div className="pt-2 border-t border-[#DFDDD6] flex items-center justify-between gap-2 text-[11px]">
+                <span className="text-[#5C5B57]">
+                  Aktifkan izin lokasi di browser atau gunakan titik wilayah:
+                </span>
+                <button
+                  type="button"
+                  onClick={handleManualVillagePoint}
+                  className="pressable cursor-pointer shrink-0 font-semibold text-[#111111] underline underline-offset-2 min-h-[32px]"
+                >
+                  Titik {village.villageName}
+                </button>
+              </div>
             </div>
           )}
         </div>

@@ -25,9 +25,9 @@ Agar saat darurat tidak perlu mencari tautan di WhatsApp:
 ### Cara Melapor Saat Darurat (3 Langkah)
 Tidak perlu daftar akun atau membuat kata sandi.
 
-1. **Buka Ikon LAMUN -> Potret Kejadian & Kunci Lokasi**
+1. **Buka Ikon LAMUN -> Potret Kejadian (GPS Otomatis Aktif)**
+   - Pastikan fitur **Lokasi / GPS** di HP menyala dan tekan **Izinkan** saat diminta; koordinat peta langsung terkunci otomatis.
    - Tekan kotak **Potret Kondisi Lapangan** untuk mengambil foto langsung.
-   - Pastikan tombol **Lokasi / GPS** di HP menyala, lalu tekan **Kunci Lokasi GPS**.
 2. **Pilih Jenis Kejadian & Tulis Keterangan Singkat**
    - Pilih salah satu: *Tanah Longsor, Banjir, Kebakaran, Hewan Buas, Tindak Kriminal,* atau *Kekerasan / KDRT*.
    - Ketuk tombol keterangan cepat atau tulis patokan terdekat (misalnya: *"Longsor di tikungan RT 03 dekat jembatan"*).

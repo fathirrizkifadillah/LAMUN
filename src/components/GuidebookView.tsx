@@ -93,11 +93,11 @@ export function GuidebookView({
             </span>
             <div>
               <h3 className="text-sm font-bold text-[#111111]">
-                Potret kondisi &amp; kunci lokasi GPS
+                Potret kondisi (GPS otomatis terkunci)
               </h3>
               <p className="text-xs text-[#5C5B57] mt-1 leading-relaxed">
-                Pastikan fitur Lokasi/GPS di HP aktif lalu tekan tombol Kunci Lokasi agar
-                petugas langsung mengetahui titik peta yang akurat.
+                Pastikan fitur Lokasi/GPS di HP aktif dan izinkan akses lokasi agar titik
+                peta langsung terkunci otomatis saat aplikasi dibuka.
               </p>
             </div>
           </div>
