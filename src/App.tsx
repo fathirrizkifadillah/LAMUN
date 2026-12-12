@@ -17,8 +17,10 @@ import {
   addVillageReport,
   clearVillageReports,
   loadVillageReports,
+  replaceVillageReport,
   updateVillageReportStatus,
 } from './lib/reportStore';
+import { retryQueuedReport } from './lib/submitReport';
 import type { ReportRecord, ReportStatus } from './types/lamun';
 
 type ActiveTab = 'lapor' | 'riwayat' | 'panduan';
@@ -44,6 +46,7 @@ export function App() {
   const [reports, setReports] = useState<ReportRecord[]>(() =>
     loadVillageReports(getInitialVillageId())
   );
+  const [retryingIds, setRetryingIds] = useState<string[]>([]);
   const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(
     null
@@ -97,9 +100,30 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleChangeStatus = (reportId: string, nextStatus: ReportStatus) => {
-    const updated = updateVillageReportStatus(village.id, reportId, nextStatus);
+  const handleSyncStatus = (
+    reportId: string,
+    nextStatus: ReportStatus,
+    officerNote?: string
+  ) => {
+    const updated = updateVillageReportStatus(
+      village.id,
+      reportId,
+      nextStatus,
+      officerNote
+    );
     setReports(updated);
+  };
+
+  const handleRetryQueued = async (queued: ReportRecord) => {
+    if (retryingIds.includes(queued.id)) return;
+    setRetryingIds((prev) => [...prev, queued.id]);
+    try {
+      const sent = await retryQueuedReport(village, queued);
+      const updated = replaceVillageReport(village.id, queued.id, sent);
+      setReports(updated);
+    } finally {
+      setRetryingIds((prev) => prev.filter((id) => id !== queued.id));
+    }
   };
 
   const handleClearReports = () => {
@@ -117,7 +141,7 @@ export function App() {
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-[#F7F6F3] text-[#111111]">
-      {/* Mobile Sticky Top Header (Hidden on lg split view where left rail takes identity) */}
+      {/* Mobile Sticky Header */}
       <header className="lg:hidden sticky top-0 z-30 bg-[#F7F6F3]/95 backdrop-blur-sm border-b border-[#DFDDD6]">
         <div className="max-w-[540px] mx-auto px-4 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -160,14 +184,14 @@ export function App() {
         {!isOnline ? (
           <div className="bg-[#111111] text-white px-4 py-1.5 text-[11px] font-medium flex items-center justify-center gap-1.5">
             <WifiSlash size={13} weight="bold" />
-            Tidak ada koneksi internet — aplikasi berjalan dalam mode offline
+            Sedang offline — laporan akan masuk ke antrean perangkat ini
           </div>
         ) : null}
       </header>
 
-      {/* Main Layout: Asymmetric Split on Desktop (lg+), Single Column on Mobile */}
+      {/* Main Layout: Asymmetric Split on Desktop, Single Column on Mobile */}
       <div className="flex-1 w-full max-w-[1060px] mx-auto px-4 lg:px-8 lg:py-10 lg:grid lg:grid-cols-[340px_1fr] lg:gap-12 items-start">
-        {/* Desktop Left Rail: Calm Civic Identity & Navigation */}
+        {/* Desktop Left Rail */}
         <aside className="hidden lg:flex flex-col sticky top-10 space-y-8 pr-6 border-r border-[#DFDDD6] min-h-[calc(100dvh-5rem)] justify-between">
           <div className="space-y-8">
             <div className="space-y-3">
@@ -195,14 +219,13 @@ export function App() {
                   {village.appFullName}
                 </h1>
                 <p className="text-sm text-[#5C5B57] mt-2 leading-relaxed">
-                  Saluran pelaporan darurat {village.villageName} ({village.districtInfo}).
-                  Foto lapangan dan koordinat GPS diteruskan langsung ke perangkat desa dan
-                  pihak terkait.
+                  Layanan pelaporan darurat dan aduan warga {village.villageName} (
+                  {village.districtInfo}). Foto dan koordinat GPS diteruskan langsung ke
+                  dusun, perangkat desa, dan pihak terkait.
                 </p>
               </div>
             </div>
 
-            {/* Desktop Vertical Navigation */}
             <nav aria-label="Navigasi desktop" className="space-y-1">
               <button
                 type="button"
@@ -215,7 +238,7 @@ export function App() {
               >
                 <span className="inline-flex items-center gap-2.5">
                   <Megaphone size={17} weight="bold" />
-                  Lapor Darurat
+                  Buat Laporan
                 </span>
               </button>
 
@@ -230,7 +253,7 @@ export function App() {
               >
                 <span className="inline-flex items-center gap-2.5">
                   <ClockCounterClockwise size={17} weight="bold" />
-                  Riwayat Laporan
+                  Riwayat &amp; Lacak Status
                 </span>
                 {reports.length > 0 ? (
                   <span
@@ -260,7 +283,6 @@ export function App() {
             </nav>
           </div>
 
-          {/* Desktop Footer Info + Discreet Operator Trigger */}
           <div className="pt-6 border-t border-[#DFDDD6] space-y-3 text-xs text-[#5C5B57]">
             <div className="space-y-1">
               <div className="font-mono-tabular text-[11px] font-semibold text-[#111111]">
@@ -304,7 +326,9 @@ export function App() {
               village={village}
               reports={reports}
               operatorMode={operatorMode}
-              onChangeStatus={handleChangeStatus}
+              retryingIds={retryingIds}
+              onRetryQueued={handleRetryQueued}
+              onSyncStatus={handleSyncStatus}
               onGoToReport={() => switchTab('lapor')}
             />
           ) : (
@@ -318,7 +342,7 @@ export function App() {
         </main>
       </div>
 
-      {/* Mobile Ergonomic Bottom Navigation (Hidden on lg desktop) */}
+      {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Navigasi utama"
         className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FFFFFF]/95 backdrop-blur-sm border-t border-[#DFDDD6] pb-[env(safe-area-inset-bottom)]"
@@ -367,7 +391,7 @@ export function App() {
         </div>
       </nav>
 
-      {/* Discreet Operator / Dev Modal */}
+      {/* Discreet Operator Modal */}
       <OperatorModal
         open={operatorModalOpen}
         village={village}

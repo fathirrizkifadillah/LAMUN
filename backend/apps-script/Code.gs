@@ -1,21 +1,29 @@
 /**
- * LAMUN — Backend Serverless Rp0 (Google Apps Script)
+ * LAMUN v2 — Backend Serverless Rp0 (Google Apps Script)
  *
  * Fitur:
- * 1. Simpan foto bukti (JPEG terkompresi) ke Google Drive Resmi Desa (/YYYY-MM/Kategori)
- * 2. Pisahkan izin file & tab log untuk kasus sensitif (Kriminal / KDRT -> Log_Privat)
- * 3. Catat log ke Google Sheets Resmi Desa (Log_Umum & Log_Privat)
- * 4. Kirim Foto + Caption + Pin Peta Lokasi ke Telegram Bot (Grup Siaga vs Jalur Privat)
- * 5. Slot opsional WA Gateway (Fonnte) via Script Properties tanpa ubah kode frontend
- *
- * Cara konfigurasi: Project Settings -> Script Properties (lihat docs/SETUP_PRODUKSI.md)
+ * 1. Simpan foto bukti ke Google Drive Resmi Desa (/YYYY-MM/Kategori)
+ * 2. Pisahkan log ke 3 tab Google Sheets:
+ *    - Log_Umum   (Darurat: Bencana, Kebakaran, Hewan Buas)
+ *    - Log_Privat (Sensitif: Kriminal, KDRT — foto Drive tetap terkunci)
+ *    - Log_Aduan  (Aduan Warga non-darurat: Jalan, PJU, Saluran, Fasilitas)
+ * 3. Catat Wilayah/Dusun, Tujuan Multi-Pihak, Status, dan Catatan Petugas
+ * 4. Kirim Foto + Pin Peta ke Telegram Bot sesuai jalur (Darurat / Privat / Aduan opsional)
+ * 5. Endpoint GET ?id=LAMUN-... untuk warga melacak status terbaru tanpa bocor data pelapor
+ * 6. Slot opsional WA Gateway (Fonnte) via Script Properties
  */
 
-function doGet() {
+function doGet(e) {
   var props = PropertiesService.getScriptProperties();
+  var lookupId = e && e.parameter && e.parameter.id ? String(e.parameter.id).trim().toUpperCase() : '';
+
+  if (lookupId) {
+    return jsonOutput_(findReportStatusById_(props, lookupId));
+  }
+
   return jsonOutput_({
     ok: true,
-    service: 'LAMUN Serverless Backend',
+    service: 'LAMUN Serverless Backend v2',
     village: props.getProperty('VILLAGE_NAME') || 'Desa Muncang',
     timestamp: new Date().toISOString(),
   });
@@ -35,7 +43,10 @@ function doPost(e) {
     var props = PropertiesService.getScriptProperties();
     var appShort = body.appShortName || props.getProperty('APP_SHORT_NAME') || 'LAMUN';
     var villageName = body.villageName || props.getProperty('VILLAGE_NAME') || 'Desa Muncang';
+    var mode = body.mode === 'aduan' ? 'aduan' : 'darurat';
     var isPrivate = body.privacy === 'private_restricted';
+    var hamlet = body.hamlet || 'Tidak disebutkan';
+    var recipients = Array.isArray(body.recipients) ? body.recipients : [];
 
     var now = new Date();
     var reportId = buildReportId_(appShort, now);
@@ -56,17 +67,22 @@ function doPost(e) {
         photoBlob,
         appShort,
         yyyyMm,
+        mode,
         body.categoryLabel,
         isPrivate
       );
     }
 
-    // 2. Catat baris log ke Google Sheets Desa (tab dipisah antara umum & privat)
-    appendToSheet_(props, isPrivate ? 'Log_Privat' : 'Log_Umum', [
+    // 2. Pilih tab Google Sheets (Log_Privat / Log_Aduan / Log_Umum)
+    var tabName = isPrivate ? 'Log_Privat' : mode === 'aduan' ? 'Log_Aduan' : 'Log_Umum';
+    appendToSheet_(props, tabName, [
       waktuStr,
       reportId,
+      mode === 'aduan' ? 'ADUAN' : 'DARURAT',
+      hamlet,
       body.categoryLabel,
       isPrivate ? 'PRIVAT' : 'UMUM',
+      recipients.join(', ') || '-',
       body.isAnonymous ? 'Anonim' : body.reporterName || 'Warga',
       body.isAnonymous ? '-' : body.reporterPhone || '-',
       body.description,
@@ -74,17 +90,20 @@ function doPost(e) {
       mapsUrl,
       driveResult.url || driveResult.path,
       'Menunggu',
+      '',
     ]);
 
-    // 3. Kirim notifikasi real-time ke Telegram Bot (Foto + Pin Peta)
+    // 3. Kirim notifikasi ke Telegram Bot sesuai mode & privasi
     var telegramSent = sendTelegramAlert_(props, {
       appShort: appShort,
       villageName: villageName,
+      mode: mode,
+      hamlet: hamlet,
       reportId: reportId,
       waktuStr: waktuStr,
       categoryLabel: body.categoryLabel,
       isPrivate: isPrivate,
-      recipients: body.recipients || [],
+      recipients: recipients,
       reporterName: body.isAnonymous ? 'Anonim (Dirahasiakan)' : body.reporterName || 'Warga',
       reporterPhone: body.isAnonymous ? '-' : body.reporterPhone || '-',
       description: body.description,
@@ -95,19 +114,24 @@ function doPost(e) {
       photoBlob: photoBlob,
     });
 
-    // 4. Opsional: Kirim otomatis via WA Gateway (Fonnte) jika diaktifkan di Script Properties
-    var waGatewaySent = sendWaGatewayIfEnabled_(props, {
-      appShort: appShort,
-      villageName: villageName,
-      reportId: reportId,
-      waktuStr: waktuStr,
-      categoryLabel: body.categoryLabel,
-      isPrivate: isPrivate,
-      reporterName: body.isAnonymous ? 'Anonim' : body.reporterName || 'Warga',
-      description: body.description,
-      mapsUrl: mapsUrl,
-      driveUrl: driveResult.url,
-    });
+    // 4. Opsional: WA Gateway (Fonnte) khusus darurat jika token diisi di Script Properties
+    var waGatewaySent =
+      mode === 'darurat'
+        ? sendWaGatewayIfEnabled_(props, {
+            appShort: appShort,
+            villageName: villageName,
+            hamlet: hamlet,
+            recipients: recipients,
+            reportId: reportId,
+            waktuStr: waktuStr,
+            categoryLabel: body.categoryLabel,
+            isPrivate: isPrivate,
+            reporterName: body.isAnonymous ? 'Anonim' : body.reporterName || 'Warga',
+            description: body.description,
+            mapsUrl: mapsUrl,
+            driveUrl: driveResult.url,
+          })
+        : false;
 
     return jsonOutput_({
       ok: true,
@@ -126,12 +150,13 @@ function doPost(e) {
 }
 
 /**
- * Jalankan fungsi ini 1 kali di editor Apps Script untuk mengecek izin Drive, Sheets, dan Telegram.
+ * Jalankan fungsi ini 1 kali di editor Apps Script untuk mengecek tab Sheets, Drive, dan Telegram.
  */
 function testSetup() {
   var props = PropertiesService.getScriptProperties();
   var ss = getSpreadsheet_(props);
   ensureTabWithHeader_(ss, 'Log_Umum');
+  ensureTabWithHeader_(ss, 'Log_Aduan');
   ensureTabWithHeader_(ss, 'Log_Privat');
   var root = getOrCreateRootFolder_(props, props.getProperty('APP_SHORT_NAME') || 'LAMUN');
   Logger.log('Spreadsheet OK: ' + ss.getUrl());
@@ -145,14 +170,53 @@ function testSetup() {
       contentType: 'application/json',
       payload: JSON.stringify({
         chat_id: pubChat,
-        text: 'Tes koneksi LAMUN berhasil. Bot siap menerima laporan siaga desa.',
+        text: 'Tes koneksi LAMUN v2 berhasil. Tab Log_Umum, Log_Aduan, dan Log_Privat siap digunakan.',
       }),
       muteHttpExceptions: true,
     });
     Logger.log('Telegram test response: ' + resp.getContentText());
-  } else {
-    Logger.log('TELEGRAM_BOT_TOKEN atau TELEGRAM_CHAT_ID_PUBLIC belum diisi di Script Properties.');
   }
+}
+
+function findReportStatusById_(props, lookupId) {
+  var ss = getSpreadsheet_(props);
+  var tabs = ['Log_Umum', 'Log_Aduan', 'Log_Privat'];
+
+  for (var t = 0; t < tabs.length; t++) {
+    var sheet = ss.getSheetByName(tabs[t]);
+    if (!sheet || sheet.getLastRow() < 2) continue;
+
+    var values = sheet.getDataRange().getValues();
+    var headers = values[0].map(function (h) {
+      return String(h).trim().toLowerCase();
+    });
+
+    var idCol = headers.indexOf('id laporan');
+    var statusCol = headers.indexOf('status');
+    var noteCol = headers.indexOf('catatan petugas');
+    var catCol = headers.indexOf('kategori');
+    var modeCol = headers.indexOf('mode');
+    var timeCol = headers.indexOf('waktu');
+
+    if (idCol === -1) continue;
+
+    for (var r = values.length - 1; r >= 1; r--) {
+      if (String(values[r][idCol]).trim().toUpperCase() === lookupId) {
+        return {
+          ok: true,
+          found: true,
+          reportId: String(values[r][idCol]),
+          mode: modeCol !== -1 ? String(values[r][modeCol]) : tabs[t] === 'Log_Aduan' ? 'ADUAN' : 'DARURAT',
+          category: catCol !== -1 ? String(values[r][catCol]) : '',
+          status: statusCol !== -1 ? String(values[r][statusCol]) || 'Menunggu' : 'Menunggu',
+          note: noteCol !== -1 ? String(values[r][noteCol]) || '' : '',
+          createdAt: timeCol !== -1 ? String(values[r][timeCol]) : '',
+        };
+      }
+    }
+  }
+
+  return { ok: true, found: false, reportId: lookupId };
 }
 
 function buildReportId_(prefix, date) {
@@ -184,19 +248,21 @@ function getOrCreateSubFolder_(parent, name) {
   return parent.createFolder(name);
 }
 
-function savePhotoToDrive_(props, blob, appShort, yyyyMm, categoryLabel, isPrivate) {
+function savePhotoToDrive_(props, blob, appShort, yyyyMm, mode, categoryLabel, isPrivate) {
   var root = getOrCreateRootFolder_(props, appShort);
   var monthFolder = getOrCreateSubFolder_(root, yyyyMm);
   var safeCat = String(categoryLabel).replace(/[^a-zA-Z0-9_-]/g, '_');
-  var catFolderName = isPrivate ? '_PRIVAT_' + safeCat : safeCat;
+  var catFolderName = isPrivate
+    ? '_PRIVAT_' + safeCat
+    : mode === 'aduan'
+    ? 'Aduan_' + safeCat
+    : safeCat;
   var catFolder = getOrCreateSubFolder_(monthFolder, catFolderName);
 
   var file = catFolder.createFile(blob);
   if (!isPrivate) {
-    // Laporan umum: bisa dibuka langsung oleh Damkar/Relawan lewat tautan
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   }
-  // Laporan privat (KDRT/Kriminal): tetap terkunci (hanya akun resmi desa)
 
   return {
     url: file.getUrl(),
@@ -223,8 +289,11 @@ function ensureTabWithHeader_(ss, tabName) {
     sheet.appendRow([
       'Waktu',
       'ID Laporan',
+      'Mode',
+      'Dusun',
       'Kategori',
       'Privasi',
+      'Tujuan',
       'Pelapor',
       'No HP',
       'Keterangan',
@@ -232,8 +301,9 @@ function ensureTabWithHeader_(ss, tabName) {
       'Link Google Maps',
       'Link Foto Drive',
       'Status',
+      'Catatan Petugas',
     ]);
-    sheet.getRange(1, 1, 1, 11).setFontWeight('bold');
+    sheet.getRange(1, 1, 1, 15).setFontWeight('bold');
     sheet.setFrozenRows(1);
   }
   return sheet;
@@ -242,27 +312,62 @@ function ensureTabWithHeader_(ss, tabName) {
 function appendToSheet_(props, tabName, row) {
   var ss = getSpreadsheet_(props);
   var sheet = ensureTabWithHeader_(ss, tabName);
+  var headerCount = sheet.getLastColumn();
+
+  // Kompatibel otomatis jika tab v1 masih memakai 11 kolom lama
+  if (headerCount === 11) {
+    sheet.appendRow([
+      row[0], // Waktu
+      row[1], // ID Laporan
+      row[4], // Kategori
+      row[5], // Privasi
+      row[7], // Pelapor
+      row[8], // No HP
+      '[' + row[3] + ' -> ' + row[6] + '] ' + row[9], // Keterangan + Dusun & Tujuan
+      row[10], // Koordinat
+      row[11], // Link Google Maps
+      row[12], // Link Foto Drive
+      row[13], // Status
+    ]);
+    return;
+  }
+
   sheet.appendRow(row);
 }
 
 function sendTelegramAlert_(props, data) {
   var token = props.getProperty('TELEGRAM_BOT_TOKEN');
-  var chatId = data.isPrivate
-    ? props.getProperty('TELEGRAM_CHAT_ID_PRIVATE') || props.getProperty('TELEGRAM_CHAT_ID_PUBLIC')
-    : props.getProperty('TELEGRAM_CHAT_ID_PUBLIC');
+  if (!token) return false;
 
-  if (!token || !chatId) return false;
+  var chatId = '';
+  if (data.isPrivate) {
+    chatId =
+      props.getProperty('TELEGRAM_CHAT_ID_PRIVATE') ||
+      props.getProperty('TELEGRAM_CHAT_ID_PUBLIC');
+  } else if (data.mode === 'aduan') {
+    // Aduan non-darurat: kirim ke grup aduan bila diatur; jika kosong, cukup masuk Sheets
+    chatId = props.getProperty('TELEGRAM_CHAT_ID_ADUAN') || props.getProperty('TELEGRAM_CHAT_ID_PUBLIC');
+  } else {
+    chatId = props.getProperty('TELEGRAM_CHAT_ID_PUBLIC');
+  }
+
+  if (!chatId) return false;
 
   var header = data.isPrivate
     ? '[PRIVAT ' + data.appShort + '] ' + data.categoryLabel.toUpperCase()
-    : '[' + data.appShort + ' SIAGA] ' + data.categoryLabel.toUpperCase();
+    : data.mode === 'aduan'
+    ? '[ADUAN WARGA ' + data.appShort + '] ' + data.categoryLabel.toUpperCase()
+    : '[' + data.appShort + ' DARURAT] ' + data.categoryLabel.toUpperCase();
 
   var captionLines = [
     header,
     'ID: ' + data.reportId,
-    'Desa: ' + data.villageName,
+    'Desa: ' + data.villageName + ' (' + data.hamlet + ')',
+    'Tujuan: ' + (data.recipients.length ? data.recipients.join(', ') : '-'),
     'Waktu: ' + data.waktuStr,
-    'Pelapor: ' + data.reporterName + (data.reporterPhone !== '-' ? ' (' + data.reporterPhone + ')' : ''),
+    'Pelapor: ' +
+      data.reporterName +
+      (data.reporterPhone !== '-' ? ' (' + data.reporterPhone + ')' : ''),
     '',
     'Keterangan:',
     data.description,
@@ -298,7 +403,6 @@ function sendTelegramAlert_(props, data) {
     });
   }
 
-  // Kirim pin peta interaktif Telegram
   UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendLocation', {
     method: 'post',
     contentType: 'application/json',
@@ -322,9 +426,16 @@ function sendWaGatewayIfEnabled_(props, data) {
   if (!token || !targets) return false;
 
   var lines = [
-    '*[' + (data.isPrivate ? 'PRIVAT ' : 'DARURAT ') + data.appShort + ' · ' + data.villageName.toUpperCase() + ']*',
+    '*[' +
+      (data.isPrivate ? 'PRIVAT ' : 'DARURAT ') +
+      data.appShort +
+      ' · ' +
+      data.villageName.toUpperCase() +
+      ']*',
     'ID: ' + data.reportId,
     'Kategori: ' + data.categoryLabel,
+    'Wilayah: ' + data.hamlet,
+    'Tujuan: ' + (data.recipients.length ? data.recipients.join(', ') : '-'),
     'Waktu: ' + data.waktuStr,
     'Pelapor: ' + data.reporterName,
     'Keterangan: ' + data.description,

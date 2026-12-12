@@ -1,10 +1,11 @@
-const CACHE_VERSION = 'lamun-v1';
+const CACHE_VERSION = 'lamun-v2';
 const STATIC_CACHE = `static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `dynamic-${CACHE_VERSION}`;
 
 const APP_SHELL = [
   '/',
   '/index.html',
+  '/guidebook.html',
   '/manifest.webmanifest',
   '/offline.html',
   '/icons/icon-192.png',

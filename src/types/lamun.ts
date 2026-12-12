@@ -1,3 +1,4 @@
+export type ReportMode = 'darurat' | 'aduan';
 export type RoutingPrivacy = 'public_alert' | 'private_restricted';
 
 export type CategoryIconKey =
@@ -8,15 +9,32 @@ export type CategoryIconKey =
   | 'crime'
   | 'domestic'
   | 'storm'
-  | 'infrastructure';
+  | 'infrastructure'
+  | 'lightbulb'
+  | 'drainage'
+  | 'building';
+
+export interface AgencyOption {
+  id: string;
+  label: string;
+  allowInPublic: boolean;
+  allowInPrivate: boolean;
+}
+
+export interface EmergencyContact {
+  label: string;
+  phone: string;
+  note: string;
+}
 
 export interface IncidentCategory {
   id: string;
+  mode: ReportMode;
   label: string;
   shortHint: string;
   icon: CategoryIconKey;
   privacy: RoutingPrivacy;
-  recipients: string[];
+  defaultAgencyIds: string[];
   quickTags: string[];
 }
 
@@ -31,6 +49,9 @@ export interface VillageConfig {
     lng: number;
     landmark: string;
   };
+  hamlets: string[];
+  agencies: AgencyOption[];
+  emergencyContacts: EmergencyContact[];
   driveFolderPath: string;
   sheetName: string;
   telegramPublicGroup: string;
@@ -60,16 +81,18 @@ export interface LocationFix {
   capturedAt: string;
 }
 
-export type ReportStatus = 'Terkirim' | 'Ditangani' | 'Selesai';
-export type DeliveryMode = 'live' | 'local_preview';
+export type ReportStatus = 'Menunggu' | 'Terkirim' | 'Ditangani' | 'Selesai' | 'Tertunda (Offline)';
+export type DeliveryMode = 'live' | 'local_preview' | 'queued_offline';
 
 export interface ReportRecord {
   id: string;
   villageId: string;
+  mode: ReportMode;
   createdAt: string;
   categoryId: string;
   categoryLabel: string;
   privacy: RoutingPrivacy;
+  hamlet: string;
   recipients: string[];
   description: string;
   reporterName: string;
@@ -84,4 +107,16 @@ export interface ReportRecord {
   waGatewaySent: boolean;
   deliveryMode: DeliveryMode;
   status: ReportStatus;
+  officerNote?: string;
+  lastSyncedAt?: string;
+}
+
+export interface StatusLookupResult {
+  found: boolean;
+  reportId: string;
+  mode?: string;
+  category?: string;
+  status?: ReportStatus;
+  note?: string;
+  createdAt?: string;
 }

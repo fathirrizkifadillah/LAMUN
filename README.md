@@ -1,17 +1,16 @@
-# LAMUN — Lapor Muncang
+# LAMUN — Lapor Muncang (v2)
 
-Aplikasi **pelaporan kejadian darurat desa berbasis PWA (Progressive Web App)** dengan biaya operasional **Rp0/bulan**, ramah sinyal lemah di wilayah terpencil, dan mendukung **multi-desa dalam 1 repositori**.
+Aplikasi **pelaporan darurat dan aduan warga desa berbasis PWA (Progressive Web App)** dengan biaya operasional **Rp0/bulan**, ramah sinyal lemah, mendukung antrean offline, dan memakai arsitektur **multi-desa dalam 1 repositori**.
 
 ![Flowchart Sistem LAMUN](docs/flowchart-lamun.png)
 
-## Ringkasan Arsitektur
-- **Frontend PWA (Vite + React + Tailwind CSS):** Mobile-first, tanpa login, kompresi foto otomatis di browser (`< 250 KB`), penguncian koordinat GPS otomatis, serta riwayat laporan lokal dan tombol teruskan WhatsApp (`wa.me`) gratis.
-- **Backend Serverless Rp0 ([`backend/apps-script/Code.gs`](backend/apps-script/Code.gs)):** Berjalan di akun Google resmi desa:
-  - Menyimpan foto bukti terstruktur di **Google Drive Desa** (`/LAMUN_ARSIP/YYYY-MM/Kategori/`).
-  - Mencatat log terpisah di **Google Sheets Desa** (`Log_Umum` dan `Log_Privat` untuk Kriminal/KDRT).
-  - Mengirim foto, keterangan, dan pin peta lokasi ke **Telegram Bot** (dipisah antara Grup Siaga dan Jalur Privat Kades/Bhabinkamtibmas).
-  - Menyediakan adapter opsional **WA Gateway (Fonnte)** via Script Properties jika desa memutuskan upgrade di kemudian hari.
-- **Multi-Desa (1 Repo, Branch `main`):** Setiap desa dibedakan lewat [`src/config/villages.ts`](src/config/villages.ts) dan environment variable (`VITE_VILLAGE_ID`, `VITE_API_ENDPOINT`, `VITE_WHATSAPP_NUMBER`).
+## Fitur Utama (v2)
+- **Dua Jalur Pelaporan:** **Lapor Darurat** (longsor, banjir, kebakaran, hewan buas, kriminal, KDRT) dan **Aduan Warga** (jalan/jembatan, lampu PJU, saluran/sampah, fasilitas umum).
+- **Wilayah Dusun & Multi-Select Tujuan (*Smart Default*):** Pelapor memilih dusun (termasuk opsi pendatang) dan dapat menambah/melepas tujuan (Dusun Setempat, Pemerintah Desa, BPBD/Relawan, Damkar, Polsek, Bidan Desa). Khusus Kriminal & KDRT, grup terbuka dikunci otomatis.
+- **Auto-GPS & Kompresi Foto di Browser:** Koordinat Google Maps terkunci otomatis saat halaman dibuka dan foto dikompres di sisi klien (`< 250 KB`).
+- **Lacak Status 2 Arah & Antrean Offline:** Warga dapat memeriksa status dan catatan petugas terbaru dari Google Sheets memakai ID laporan (`GET ?id=LAMUN-...`), serta menyimpan antrean offline jika sinyal terputus.
+- **Guidebook Siap Cetak A4/PDF:** Tersedia di dalam tab **Panduan** dan versi cetak rapi di [`public/guidebook.html`](public/guidebook.html) (`/guidebook.html`).
+- **Backend Serverless Rp0 ([`backend/apps-script/Code.gs`](backend/apps-script/Code.gs)):** Menyimpan foto ke **Google Drive Desa**, mencatat ke 3 tab **Google Sheets** (`Log_Umum`, `Log_Aduan`, `Log_Privat`), mengirim foto + pin peta ke **Telegram Bot**, dan menyediakan slot opsional **WA Gateway (Fonnte)**.
 
 ## Menjalankan Secara Lokal
 
@@ -22,12 +21,6 @@ npm install
 npm run dev
 ```
 
-Untuk mencoba langsung dari HP pada jaringan Wi-Fi/hotspot yang sama:
-
-```bash
-npm run dev -- --host
-```
-
 Build produksi:
 
 ```bash
@@ -35,33 +28,7 @@ npm run build
 npm run preview
 ```
 
-## Dokumentasi & Setup Produksi
-- **Setup Backend, Bot Telegram & Deploy Multi-Desa:** [`docs/SETUP_PRODUKSI.md`](docs/SETUP_PRODUKSI.md)
-- **Panduan Warga Awam & Serah Terima Desa:** [`docs/GUIDEBOOK_WARGA.md`](docs/GUIDEBOOK_WARGA.md)
-- **Diagram Alur Sistem:** [`docs/flowchart-lamun.png`](docs/flowchart-lamun.png)
-
-## Struktur Proyek
-
-```text
-├── backend/
-│   └── apps-script/
-│       └── Code.gs               # Backend Google Apps Script (Drive, Sheets, Telegram, WA optional)
-├── docs/
-│   ├── flowchart-lamun.png       # Flowchart sistem
-│   ├── GUIDEBOOK_WARGA.md        # Panduan cetak warga awam & perangkat desa
-│   └── SETUP_PRODUKSI.md         # Langkah setup produksi & deploy multi-desa
-├── public/
-│   ├── icons/                    # Ikon PWA maskable (192px & 512px)
-│   ├── _headers                  # Cache headers untuk Cloudflare Pages
-│   ├── manifest.webmanifest      # Web App Manifest
-│   ├── offline.html              # Halaman cadangan offline
-│   └── sw.js                     # Service Worker app shell
-├── src/
-│   ├── components/               # Form lapor, bukti kirim, riwayat, panduan & panel pengelola
-│   ├── config/villages.ts        # Konfigurasi multi-desa
-│   ├── lib/                      # Kompresi foto, API client, local store & helper PWA
-│   └── types/lamun.ts            # Definisi tipe TypeScript
-├── .env.example
-├── vercel.json                   # Cache headers & rewrite untuk Vercel
-└── package.json
-```
+## Dokumentasi
+- **Panduan Warga & Perangkat Desa (Siap Cetak):** [`public/guidebook.html`](public/guidebook.html) & [`docs/GUIDEBOOK_WARGA.md`](docs/GUIDEBOOK_WARGA.md)
+- **Panduan Setup Backend & Deploy Multi-Desa:** [`docs/SETUP_PRODUKSI.md`](docs/SETUP_PRODUKSI.md)
+- **Flowchart Sistem:** [`docs/flowchart-lamun.png`](docs/flowchart-lamun.png)

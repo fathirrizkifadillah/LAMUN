@@ -1,6 +1,9 @@
 import {
+  Buildings,
+  Drop,
   Flame,
   HouseLine,
+  Lightbulb,
   Mountains,
   PawPrint,
   RoadHorizon,
@@ -16,7 +19,7 @@ interface CategoryIconProps {
   className?: string;
 }
 
-export function CategoryIcon({ name, size = 22, className = '' }: CategoryIconProps) {
+export function CategoryIcon({ name, size = 20, className = '' }: CategoryIconProps) {
   const props = { size, weight: 'bold' as const, className };
 
   switch (name) {
@@ -36,5 +39,11 @@ export function CategoryIcon({ name, size = 22, className = '' }: CategoryIconPr
       return <Wind {...props} />;
     case 'infrastructure':
       return <RoadHorizon {...props} />;
+    case 'lightbulb':
+      return <Lightbulb {...props} />;
+    case 'drainage':
+      return <Drop {...props} />;
+    case 'building':
+      return <Buildings {...props} />;
   }
 }

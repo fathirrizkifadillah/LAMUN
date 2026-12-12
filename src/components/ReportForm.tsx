@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Camera,
@@ -26,6 +26,7 @@ import type {
   CompressionStats,
   IncidentCategory,
   LocationFix,
+  ReportMode,
   ReportRecord,
   VillageConfig,
 } from '../types/lamun';
@@ -41,9 +42,25 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
 
-  const [selectedCategory, setSelectedCategory] = useState<IncidentCategory>(
-    village.categories[0]
+  const [mode, setMode] = useState<ReportMode>('darurat');
+  const modeCategories = useMemo(
+    () => village.categories.filter((c) => c.mode === mode),
+    [village.categories, mode]
   );
+
+  const [selectedCategory, setSelectedCategory] = useState<IncidentCategory>(
+    () => village.categories.find((c) => c.mode === 'darurat') ?? village.categories[0]
+  );
+  const [selectedAgencyIds, setSelectedAgencyIds] = useState<string[]>(
+    () => selectedCategory.defaultAgencyIds
+  );
+
+  const [hamlet, setHamlet] = useState<string>(() => {
+    const saved = loadReporterProfile().hamlet;
+    if (saved && village.hamlets.includes(saved)) return saved;
+    return village.hamlets[0] ?? 'Tidak tahu / Pendatang';
+  });
+
   const [photo, setPhoto] = useState<CompressionStats | null>(null);
   const [photoLoading, setPhotoLoading] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
@@ -68,7 +85,7 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
 
     if (!('geolocation' in navigator)) {
       setLocationLoading(false);
-      setLocationError('Perangkat tidak mendukung GPS otomatis.');
+      setLocationError('Perangkat ini tidak mendukung GPS otomatis.');
       return;
     }
 
@@ -94,19 +111,63 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
     );
   }, []);
 
-  // Otomatis ambil titik GPS begitu halaman dibuka atau desa berganti
+  // Reset saat desa berubah + otomatis kunci GPS
   useEffect(() => {
-    setSelectedCategory(village.categories[0]);
+    const firstDarurat =
+      village.categories.find((c) => c.mode === 'darurat') ?? village.categories[0];
+    setMode('darurat');
+    setSelectedCategory(firstDarurat);
+    setSelectedAgencyIds(firstDarurat.defaultAgencyIds);
+    setHamlet(village.hamlets[0] ?? 'Tidak tahu / Pendatang');
+    setIsAnonymous(firstDarurat.privacy === 'private_restricted');
     setLocation(null);
     setFormError(null);
     requestGps();
   }, [village, requestGps]);
 
+  const handleChangeMode = (nextMode: ReportMode) => {
+    setMode(nextMode);
+    const first = village.categories.find((c) => c.mode === nextMode) ?? village.categories[0];
+    setSelectedCategory(first);
+    setSelectedAgencyIds(first.defaultAgencyIds);
+    setIsAnonymous(first.privacy === 'private_restricted');
+    setFormError(null);
+  };
+
   const handleSelectCategory = (cat: IncidentCategory) => {
     setSelectedCategory(cat);
+    setSelectedAgencyIds(cat.defaultAgencyIds);
     setIsAnonymous(cat.privacy === 'private_restricted');
     setFormError(null);
   };
+
+  const isPrivate = selectedCategory.privacy === 'private_restricted';
+
+  const availableAgencies = useMemo(
+    () =>
+      village.agencies.filter((agency) =>
+        isPrivate ? agency.allowInPrivate : agency.allowInPublic
+      ),
+    [village.agencies, isPrivate]
+  );
+
+  const toggleAgency = (agencyId: string) => {
+    setSelectedAgencyIds((prev) => {
+      if (prev.includes(agencyId)) {
+        // Minimal 1 tujuan harus tetap dipilih
+        if (prev.length <= 1) return prev;
+        return prev.filter((id) => id !== agencyId);
+      }
+      return [...prev, agencyId];
+    });
+    setFormError(null);
+  };
+
+  const resolvedRecipientLabels = useMemo(() => {
+    return availableAgencies
+      .filter((a) => selectedAgencyIds.includes(a.id))
+      .map((a) => a.label);
+  }, [availableAgencies, selectedAgencyIds]);
 
   const handleFilePicked = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -124,7 +185,7 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
       }
     } catch (err) {
       setPhotoError(
-        err instanceof Error ? err.message : 'Gagal memproses foto. Coba ambil ulang.'
+        err instanceof Error ? err.message : 'Foto gagal diproses. Coba ambil ulang.'
       );
     } finally {
       setPhotoLoading(false);
@@ -185,15 +246,15 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
     setFormError(null);
 
     if (!photo) {
-      setFormError('Ambil foto kondisi kejadian terlebih dahulu.');
+      setFormError('Lampirkan foto kondisi lapangan terlebih dahulu.');
       return;
     }
     if (!location) {
-      setFormError('Kunci titik lokasi GPS terlebih dahulu.');
+      setFormError('Koordinat lokasi belum terkunci. Tekan Coba Lagi atau Titik Desa.');
       return;
     }
     if (description.trim().length < 5) {
-      setFormError('Tulis keterangan singkat kondisi di lapangan.');
+      setFormError('Tulis keterangan singkat supaya petugas tahu situasinya.');
       return;
     }
 
@@ -203,12 +264,18 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
         saveReporterProfile({
           name: reporterName.trim(),
           phone: reporterPhone.trim(),
+          hamlet,
         });
       }
 
       const record = await submitEmergencyReport({
         village,
         category: selectedCategory,
+        hamlet,
+        recipients:
+          resolvedRecipientLabels.length > 0
+            ? resolvedRecipientLabels
+            : ['Pemerintah Desa'],
         description,
         reporterName,
         reporterPhone,
@@ -220,14 +287,12 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
       onSubmitted(record);
     } catch (err) {
       setFormError(
-        err instanceof Error ? err.message : 'Gagal mengirim laporan. Coba lagi.'
+        err instanceof Error ? err.message : 'Laporan belum terkirim. Coba lagi.'
       );
     } finally {
       setSubmitting(false);
     }
   };
-
-  const isPrivate = selectedCategory.privacy === 'private_restricted';
 
   return (
     <form onSubmit={handleSubmit} className="view-reveal pb-28 lg:pb-12">
@@ -248,11 +313,50 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
         className="hidden"
       />
 
-      {/* BLOCK 1: INTEGRATED CAMERA VIEWFINDER + FUSED GPS STRIP */}
+      {/* MODE SWITCHER: DARURAT vs ADUAN WARGA */}
+      <div
+        role="tablist"
+        aria-label="Jenis pelaporan"
+        className="mb-4 grid grid-cols-2 gap-px bg-[#DFDDD6] border border-[#DFDDD6] rounded-md overflow-hidden"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'darurat'}
+          onClick={() => handleChangeMode('darurat')}
+          className={`pressable cursor-pointer min-h-[46px] px-3 py-2 text-xs font-bold flex items-center justify-center gap-2 ${
+            mode === 'darurat'
+              ? 'bg-[#B91C1C] text-white'
+              : 'bg-white text-[#5C5B57] hover:text-[#111111]'
+          }`}
+        >
+          <span
+            className={`w-1.5 h-1.5 rounded-full ${
+              mode === 'darurat' ? 'bg-white' : 'bg-[#B91C1C]'
+            }`}
+          />
+          Lapor Darurat
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'aduan'}
+          onClick={() => handleChangeMode('aduan')}
+          className={`pressable cursor-pointer min-h-[46px] px-3 py-2 text-xs font-bold flex items-center justify-center gap-2 ${
+            mode === 'aduan'
+              ? 'bg-[#111111] text-white'
+              : 'bg-white text-[#5C5B57] hover:text-[#111111]'
+          }`}
+        >
+          Aduan Warga
+        </button>
+      </div>
+
+      {/* BLOCK 1: INTEGRATED CAMERA VIEWFINDER + FUSED AUTO-GPS STRIP */}
       <section aria-label="Foto dan titik lokasi" className="border border-[#DFDDD6] rounded-md bg-white overflow-hidden">
-        {/* Camera Surface */}
         {photoLoading ? (
-          <div className="h-52 bg-[#EFEEE9] flex flex-col items-center justify-center gap-2 px-4">
+          <div className="h-48 bg-[#EFEEE9] flex flex-col items-center justify-center gap-2 px-4">
             <div className="h-2.5 w-36 rounded bg-[#DFDDD6] animate-pulse" />
             <div className="h-2 w-24 rounded bg-[#DFDDD6] animate-pulse" />
           </div>
@@ -261,7 +365,7 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
             <img
               src={photo.dataUrl}
               alt={`Foto ${selectedCategory.label}`}
-              className="w-full h-56 object-cover"
+              className="w-full h-52 object-cover"
             />
             <div className="absolute inset-x-0 bottom-0 bg-[#111111]/85 px-3 py-2 flex items-center justify-between gap-2 text-white">
               <div className="font-mono-tabular text-[11px] flex items-center gap-2">
@@ -293,21 +397,21 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
             </div>
           </div>
         ) : (
-          <div className="p-4 sm:p-5 bg-white">
+          <div className="p-4 bg-white">
             <button
               type="button"
               onClick={() => cameraInputRef.current?.click()}
-              className="pressable cursor-pointer w-full min-h-[124px] rounded-md border border-dashed border-[#C5C2B8] bg-[#F7F6F3] hover:bg-[#EFEEE9] hover:border-[#111111] px-4 py-5 flex flex-col items-center justify-center gap-2 text-center"
+              className="pressable cursor-pointer w-full min-h-[116px] rounded-md border border-dashed border-[#C5C2B8] bg-[#F7F6F3] hover:bg-[#EFEEE9] hover:border-[#111111] px-4 py-4 flex flex-col items-center justify-center gap-2 text-center"
             >
-              <span className="w-11 h-11 rounded-md bg-[#111111] text-white flex items-center justify-center">
-                <Camera size={22} weight="bold" />
+              <span className="w-10 h-10 rounded-md bg-[#111111] text-white flex items-center justify-center">
+                <Camera size={20} weight="bold" />
               </span>
               <div>
                 <div className="text-sm font-bold tracking-tight text-[#111111]">
-                  Potret Kondisi Lapangan
+                  {mode === 'darurat' ? 'Potret Kondisi Lapangan' : 'Foto Bagian yang Dilaporkan'}
                 </div>
                 <div className="text-xs text-[#5C5B57] mt-0.5">
-                  Foto otomatis diperkecil agar cepat terkirim di sinyal lemah
+                  Ukuran foto diperkecil otomatis agar tetap terkirim di sinyal lemah
                 </div>
               </div>
             </button>
@@ -332,7 +436,7 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
                 </button>
               ) : (
                 <span className="font-mono-tabular text-[11px] text-[#5C5B57]">
-                  Maks. ~200 KB
+                  Kompres &lt; 250 KB
                 </span>
               )}
             </div>
@@ -415,7 +519,7 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
 
               <div className="pt-2 border-t border-[#DFDDD6] flex items-center justify-between gap-2 text-[11px]">
                 <span className="text-[#5C5B57]">
-                  Aktifkan izin lokasi di browser atau gunakan titik wilayah:
+                  Aktifkan izin lokasi di HP atau pakai patokan wilayah:
                 </span>
                 <button
                   type="button"
@@ -434,15 +538,15 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
       <section aria-labelledby="cat-heading" className="mt-6 space-y-2.5">
         <div className="flex items-baseline justify-between">
           <h2 id="cat-heading" className="text-xs font-bold uppercase tracking-[0.06em] text-[#5C5B57]">
-            Jenis Kejadian
+            {mode === 'darurat' ? 'Jenis Kejadian Darurat' : 'Kategori Aduan Warga'}
           </h2>
           <span className="font-mono-tabular text-[11px] text-[#5C5B57]">
-            {isPrivate ? 'Jalur Privat' : `${selectedCategory.recipients.length} Pihak Tujuan`}
+            {mode === 'aduan' ? 'Non-Darurat' : isPrivate ? 'Jalur Tertutup' : 'Prioritas Cepat'}
           </span>
         </div>
 
         <div className="grid grid-cols-2 gap-px bg-[#DFDDD6] border border-[#DFDDD6] rounded-md overflow-hidden">
-          {village.categories.map((cat) => {
+          {modeCategories.map((cat) => {
             const active = selectedCategory.id === cat.id;
             const catPrivate = cat.privacy === 'private_restricted';
 
@@ -451,7 +555,7 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
                 key={cat.id}
                 type="button"
                 onClick={() => handleSelectCategory(cat)}
-                className={`pressable cursor-pointer text-left p-3.5 min-h-[78px] flex flex-col justify-between ${
+                className={`pressable cursor-pointer text-left p-3.5 min-h-[76px] flex flex-col justify-between ${
                   active
                     ? catPrivate
                       ? 'bg-[#B91C1C] text-white'
@@ -491,24 +595,98 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
             );
           })}
         </div>
+      </section>
 
-        {/* Minimalist Routing Line (No Colored Callout Box) */}
-        <div className="pt-1 flex items-start gap-2 text-xs text-[#5C5B57]">
-          {isPrivate ? (
-            <LockSimple size={15} weight="bold" className="text-[#B91C1C] shrink-0 mt-0.5" />
-          ) : (
-            <span className="w-1.5 h-1.5 rounded-full bg-[#111111] shrink-0 mt-1.5" />
-          )}
-          <p className="leading-relaxed">
-            <span className={isPrivate ? 'font-semibold text-[#B91C1C]' : 'font-semibold text-[#111111]'}>
-              {isPrivate ? 'Hanya diteruskan secara tertutup ke: ' : 'Diteruskan ke: '}
-            </span>
-            {selectedCategory.recipients.join(', ')}.
+      {/* BLOCK 3: WILAYAH / DUSUN + MULTI-SELECT TUJUAN (SMART DEFAULT) */}
+      <section aria-labelledby="routing-heading" className="mt-6 pt-6 border-t border-[#DFDDD6] space-y-4">
+        <div className="space-y-1.5">
+          <label
+            htmlFor="hamlet-select"
+            className="block text-xs font-bold uppercase tracking-[0.06em] text-[#5C5B57]"
+          >
+            Wilayah / Dusun Kejadian
+          </label>
+          <select
+            id="hamlet-select"
+            value={hamlet}
+            onChange={(e) => setHamlet(e.target.value)}
+            className="w-full min-h-[44px] rounded-md border border-[#DFDDD6] bg-white px-3 text-base sm:text-sm font-medium text-[#111111] focus:border-[#111111] focus:outline-none"
+          >
+            {village.hamlets.map((h) => (
+              <option key={h} value={h}>
+                {h}
+              </option>
+            ))}
+          </select>
+          <p className="text-[11px] text-[#5C5B57]">
+            Bila sedang melintas dan tidak hafal nama dusun, pilih &ldquo;Tidak tahu / Pendatang&rdquo;.
           </p>
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2
+              id="routing-heading"
+              className="text-xs font-bold uppercase tracking-[0.06em] text-[#5C5B57]"
+            >
+              Kirim Ke Pihak Terkait
+            </h2>
+            <span className="font-mono-tabular text-[11px] text-[#5C5B57]">
+              {resolvedRecipientLabels.length} dipilih
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            {availableAgencies.map((agency) => {
+              const checked = selectedAgencyIds.includes(agency.id);
+              return (
+                <button
+                  key={agency.id}
+                  type="button"
+                  role="checkbox"
+                  aria-checked={checked}
+                  onClick={() => toggleAgency(agency.id)}
+                  className={`pressable cursor-pointer min-h-[44px] px-3 py-2 rounded-md border text-left flex items-center gap-2.5 text-xs font-semibold ${
+                    checked
+                      ? 'border-[#111111] bg-white text-[#111111]'
+                      : 'border-[#DFDDD6] bg-[#F7F6F3] text-[#5C5B57] hover:border-[#C5C2B8]'
+                  }`}
+                >
+                  <span
+                    className={`w-4 h-4 rounded-[3px] border flex items-center justify-center shrink-0 ${
+                      checked
+                        ? isPrivate
+                          ? 'bg-[#B91C1C] border-[#B91C1C] text-white'
+                          : 'bg-[#111111] border-[#111111] text-white'
+                        : 'bg-white border-[#C5C2B8]'
+                    }`}
+                  >
+                    {checked ? <Check size={11} weight="bold" /> : null}
+                  </span>
+                  <span className="leading-snug">{agency.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {isPrivate ? (
+            <p className="text-[11px] text-[#B91C1C] flex items-start gap-1.5 pt-0.5 leading-relaxed">
+              <LockSimple size={14} weight="bold" className="shrink-0 mt-0.5" />
+              <span>
+                Pilihan grup terbuka dikunci otomatis agar laporan ini hanya diterima pihak
+                berwenang.
+              </span>
+            </p>
+          ) : (
+            <p className="text-[11px] text-[#5C5B57] leading-relaxed">
+              Tujuan utama sudah dicentang otomatis. Ketuk untuk menambah atau melepas pihak
+              lain sesuai keadaan di lapangan.
+            </p>
+          )}
         </div>
       </section>
 
-      {/* BLOCK 3: KETERANGAN & IDENTITAS */}
+      {/* BLOCK 4: KETERANGAN & IDENTITAS */}
       <section aria-labelledby="desc-heading" className="mt-6 pt-6 border-t border-[#DFDDD6] space-y-4">
         <div className="space-y-2">
           <label
@@ -516,10 +694,9 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
             htmlFor="report-desc"
             className="block text-xs font-bold uppercase tracking-[0.06em] text-[#5C5B57]"
           >
-            Keterangan Kejadian
+            Keterangan Singkat
           </label>
 
-          {/* Flat monochrome quick tags */}
           <div className="flex flex-wrap gap-1.5">
             {selectedCategory.quickTags.map((tag) => (
               <button
@@ -541,18 +718,22 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
               setDescription(e.target.value);
               setFormError(null);
             }}
-            placeholder={`Tulis kondisi dan patokan terdekat di ${village.villageName}...`}
+            placeholder={
+              mode === 'darurat'
+                ? `Sebutkan kondisi dan patokan terdekat di ${village.villageName}...`
+                : `Jelaskan lokasi kerusakan atau keluhan warga di ${village.villageName}...`
+            }
             className="w-full rounded-md border border-[#DFDDD6] bg-white px-3.5 py-2.5 text-base sm:text-sm text-[#111111] placeholder:text-[#8A8882] focus:border-[#111111] focus:outline-none"
           />
         </div>
 
-        {/* Reporter Identity — Flat Hairline Group */}
+        {/* Reporter Identity */}
         <div className="pt-4 border-t border-[#DFDDD6] space-y-3">
           <div className="flex items-center justify-between gap-3">
             <div>
               <div className="text-xs font-bold text-[#111111]">Kirim Tanpa Nama (Anonim)</div>
               <div className="text-[11px] text-[#5C5B57]">
-                Identitas tidak dicantumkan pada laporan
+                Nama dan nomor telepon tidak dicantumkan pada laporan
               </div>
             </div>
             <button
@@ -623,13 +804,19 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
         <button
           type="submit"
           disabled={submitting}
-          className="pressable cursor-pointer w-full min-h-[54px] rounded-md bg-[#B91C1C] hover:bg-[#991B1B] text-white px-5 py-3 flex items-center justify-center gap-2 text-sm font-bold tracking-tight disabled:opacity-60"
+          className={`pressable cursor-pointer w-full min-h-[54px] rounded-md text-white px-5 py-3 flex items-center justify-center gap-2 text-sm font-bold tracking-tight disabled:opacity-60 ${
+            mode === 'darurat'
+              ? 'bg-[#B91C1C] hover:bg-[#991B1B]'
+              : 'bg-[#111111] hover:bg-[#2B2B2B]'
+          }`}
         >
           <PaperPlaneTilt size={18} weight="bold" />
           {submitting
             ? 'Mengirim laporan...'
             : isPrivate
             ? 'Kirim Laporan Privat'
+            : mode === 'aduan'
+            ? 'Kirim Aduan Warga'
             : 'Kirim Laporan Darurat'}
         </button>
       </div>

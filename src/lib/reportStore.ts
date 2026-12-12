@@ -6,15 +6,16 @@ const REPORTER_PROFILE_KEY = 'lamun_reporter_profile_v2';
 export interface SavedReporterProfile {
   name: string;
   phone: string;
+  hamlet?: string;
 }
 
 export function loadReporterProfile(): SavedReporterProfile {
   try {
     const raw = localStorage.getItem(REPORTER_PROFILE_KEY);
-    if (!raw) return { name: '', phone: '' };
+    if (!raw) return { name: '', phone: '', hamlet: '' };
     return JSON.parse(raw) as SavedReporterProfile;
   } catch {
-    return { name: '', phone: '' };
+    return { name: '', phone: '', hamlet: '' };
   }
 }
 
@@ -29,7 +30,13 @@ export function saveReporterProfile(profile: SavedReporterProfile): void {
 export function loadVillageReports(villageId: string): ReportRecord[] {
   try {
     const raw = localStorage.getItem(`${STORAGE_KEY_PREFIX}${villageId}`);
-    return raw ? (JSON.parse(raw) as ReportRecord[]) : [];
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as Partial<ReportRecord>[];
+    return parsed.map((item) => ({
+      ...(item as ReportRecord),
+      mode: item.mode ?? 'darurat',
+      hamlet: item.hamlet ?? 'Tidak tahu / Pendatang',
+    }));
   } catch {
     return [];
   }
@@ -44,8 +51,19 @@ export function saveVillageReports(villageId: string, reports: ReportRecord[]): 
 }
 
 export function addVillageReport(villageId: string, report: ReportRecord): ReportRecord[] {
-  const existing = loadVillageReports(villageId);
+  const existing = loadVillageReports(villageId).filter((r) => r.id !== report.id);
   const next = [report, ...existing].slice(0, 30);
+  saveVillageReports(villageId, next);
+  return next;
+}
+
+export function replaceVillageReport(
+  villageId: string,
+  oldId: string,
+  updated: ReportRecord
+): ReportRecord[] {
+  const existing = loadVillageReports(villageId);
+  const next = existing.map((item) => (item.id === oldId ? updated : item));
   saveVillageReports(villageId, next);
   return next;
 }
@@ -53,10 +71,20 @@ export function addVillageReport(villageId: string, report: ReportRecord): Repor
 export function updateVillageReportStatus(
   villageId: string,
   reportId: string,
-  status: ReportStatus
+  status: ReportStatus,
+  officerNote?: string
 ): ReportRecord[] {
   const existing = loadVillageReports(villageId);
-  const next = existing.map((item) => (item.id === reportId ? { ...item, status } : item));
+  const next = existing.map((item) =>
+    item.id === reportId
+      ? {
+          ...item,
+          status,
+          officerNote: officerNote !== undefined ? officerNote : item.officerNote,
+          lastSyncedAt: new Date().toISOString(),
+        }
+      : item
+  );
   saveVillageReports(villageId, next);
   return next;
 }
@@ -86,10 +114,14 @@ export function buildWhatsappFallbackUrl(
     ? `Foto Bukti: ${report.drivePhotoUrl}`
     : `Arsip Foto: ${report.drivePath}/${report.photo.fileName}`;
 
+  const prefix = report.mode === 'aduan' ? 'ADUAN' : 'DARURAT';
+
   const lines = [
-    `*[DARURAT ${village.appShortName} · ${village.villageName.toUpperCase()}]*`,
+    `*[${prefix} ${village.appShortName} · ${village.villageName.toUpperCase()}]*`,
     `ID: ${report.id}`,
     `Kategori: ${report.categoryLabel}`,
+    `Wilayah: ${report.hamlet}`,
+    `Tujuan: ${report.recipients.join(', ')}`,
     `Waktu: ${formatIndoTime(report.createdAt)}`,
     reporterLine,
     `Keterangan: ${report.description}`,
@@ -104,6 +136,7 @@ export function buildWhatsappFallbackUrl(
 
 export function formatIndoTime(iso: string): string {
   const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
   return new Intl.DateTimeFormat('id-ID', {
     day: '2-digit',
     month: 'short',

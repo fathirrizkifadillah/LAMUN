@@ -2,9 +2,11 @@ import {
   ArrowLeft,
   ArrowUpRight,
   Check,
+  CloudSlash,
   Globe,
   LockSimple,
   MapPin,
+  PhoneCall,
   WhatsappLogo,
 } from '@phosphor-icons/react';
 import {
@@ -30,10 +32,11 @@ export function ReportSuccess({
   const waUrl = buildWhatsappFallbackUrl(village, report);
   const mapsUrl = buildGoogleMapsUrl(report.location.lat, report.location.lng);
   const isPrivate = report.privacy === 'private_restricted';
+  const isQueued = report.deliveryMode === 'queued_offline';
 
   return (
     <div className="view-reveal pb-28 lg:pb-12 space-y-6">
-      {/* Crisp Receipt Header */}
+      {/* Receipt Card */}
       <div className="border border-[#DFDDD6] rounded-md bg-white overflow-hidden">
         <div className="px-4 py-4 border-b border-[#DFDDD6] flex items-start justify-between gap-3">
           <div>
@@ -41,33 +44,44 @@ export function ReportSuccess({
               {report.id}
             </div>
             <h2 className="text-lg font-extrabold tracking-tight text-[#111111] mt-0.5">
-              Laporan Tercatat
+              {isQueued ? 'Disimpan di Antrean Offline' : 'Laporan Tercatat'}
             </h2>
             <p className="text-xs text-[#5C5B57] mt-0.5">
               {formatIndoTime(report.createdAt)} · {report.categoryLabel}
             </p>
           </div>
-          <span className="w-9 h-9 rounded-md bg-[#111111] text-white flex items-center justify-center shrink-0">
-            <Check size={18} weight="bold" />
+          <span
+            className={`w-9 h-9 rounded-md flex items-center justify-center shrink-0 ${
+              isQueued ? 'bg-[#EFEEE9] text-[#111111]' : 'bg-[#111111] text-white'
+            }`}
+          >
+            {isQueued ? <CloudSlash size={18} weight="bold" /> : <Check size={18} weight="bold" />}
           </span>
         </div>
 
-        {/* Structural Key-Value Dispatch Table (No Rainbow Boxes) */}
+        {isQueued ? (
+          <div className="px-4 py-3 bg-[#F7F6F3] border-b border-[#DFDDD6] text-xs text-[#2F3437] leading-relaxed">
+            Sinyal internet sedang terputus. Foto dan lokasi tetap aman di perangkat ini —
+            buka tab <strong>Riwayat</strong> begitu sinyal kembali untuk mengirimnya dalam
+            satu ketukan tanpa perlu memotret ulang.
+          </div>
+        ) : null}
+
         <dl className="divide-y divide-[#DFDDD6] text-xs">
           <div className="px-4 py-3 flex items-start justify-between gap-4">
-            <dt className="text-[#5C5B57] shrink-0">Jalur Tujuan</dt>
-            <dd className="text-right font-semibold text-[#111111] flex items-center justify-end gap-1.5">
-              {isPrivate ? (
-                <LockSimple size={13} weight="bold" className="text-[#B91C1C]" />
-              ) : null}
-              <span>{report.telegramTarget}</span>
+            <dt className="text-[#5C5B57] shrink-0">Jenis &amp; Wilayah</dt>
+            <dd className="text-right font-semibold text-[#111111]">
+              {report.mode === 'aduan' ? 'Aduan Warga' : 'Darurat'} · {report.hamlet}
             </dd>
           </div>
 
           <div className="px-4 py-3 flex items-start justify-between gap-4">
-            <dt className="text-[#5C5B57] shrink-0">Penerima</dt>
-            <dd className="text-right font-medium text-[#111111]">
-              {report.recipients.join(', ')}
+            <dt className="text-[#5C5B57] shrink-0">Pihak Tujuan</dt>
+            <dd className="text-right font-medium text-[#111111] flex items-center justify-end gap-1.5">
+              {isPrivate ? (
+                <LockSimple size={13} weight="bold" className="text-[#B91C1C] shrink-0" />
+              ) : null}
+              <span>{report.recipients.join(', ')}</span>
             </dd>
           </div>
 
@@ -107,7 +121,7 @@ export function ReportSuccess({
         </dl>
       </div>
 
-      {/* WhatsApp Direct Forward Action */}
+      {/* WhatsApp Direct Forward */}
       <div className="space-y-2.5">
         <a
           href={waUrl}
@@ -119,10 +133,35 @@ export function ReportSuccess({
           Teruskan ke {village.fallbackWhatsappLabel}
         </a>
         <p className="text-[11px] text-[#5C5B57] leading-relaxed">
-          Pesan WhatsApp sudah terisi otomatis dengan detail kejadian, koordinat Google Maps,
-          dan referensi foto bukti.
+          Pesan WhatsApp sudah terisi otomatis beserta wilayah dusun, koordinat peta, dan
+          tautan foto bukti.
         </p>
       </div>
+
+      {/* Direct Voice Call Option for Urgent Situations */}
+      {report.mode === 'darurat' && village.emergencyContacts.length > 0 ? (
+        <div className="border border-[#DFDDD6] rounded-md bg-white divide-y divide-[#DFDDD6]">
+          <div className="px-4 py-2.5 bg-[#F7F6F3] text-[11px] font-bold uppercase tracking-[0.06em] text-[#5C5B57]">
+            Butuh Bantuan Suara Segera?
+          </div>
+          {village.emergencyContacts.slice(0, 3).map((contact) => (
+            <a
+              key={contact.label}
+              href={`tel:${contact.phone}`}
+              className="pressable px-4 py-3 flex items-center justify-between gap-3 hover:bg-[#F7F6F3]"
+            >
+              <div>
+                <div className="text-xs font-bold text-[#111111]">{contact.label}</div>
+                <div className="text-[11px] text-[#5C5B57]">{contact.note}</div>
+              </div>
+              <span className="font-mono-tabular text-xs font-bold text-[#111111] inline-flex items-center gap-1.5 shrink-0">
+                <PhoneCall size={14} weight="bold" />
+                {contact.phone}
+              </span>
+            </a>
+          ))}
+        </div>
+      ) : null}
 
       {/* Secondary Actions */}
       <div className="pt-4 border-t border-[#DFDDD6] flex items-center justify-between gap-3">
@@ -140,7 +179,7 @@ export function ReportSuccess({
           onClick={onOpenHistory}
           className="pressable cursor-pointer min-h-[44px] px-3.5 text-xs font-bold text-[#111111] underline underline-offset-4"
         >
-          Lihat Riwayat
+          Lihat &amp; Lacak Riwayat
         </button>
       </div>
 
