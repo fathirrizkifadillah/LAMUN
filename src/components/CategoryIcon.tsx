@@ -5,6 +5,7 @@ import {
   HouseLine,
   Lightbulb,
   Mountains,
+  NotePencil,
   PawPrint,
   RoadHorizon,
   ShieldWarning,
@@ -45,5 +46,7 @@ export function CategoryIcon({ name, size = 20, className = '' }: CategoryIconPr
       return <Drop {...props} />;
     case 'building':
       return <Buildings {...props} />;
+    case 'custom':
+      return <NotePencil {...props} />;
   }
 }

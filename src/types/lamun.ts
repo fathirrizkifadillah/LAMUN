@@ -12,7 +12,8 @@ export type CategoryIconKey =
   | 'infrastructure'
   | 'lightbulb'
   | 'drainage'
-  | 'building';
+  | 'building'
+  | 'custom';
 
 export interface AgencyOption {
   id: string;
@@ -34,6 +35,7 @@ export interface IncidentCategory {
   shortHint: string;
   icon: CategoryIconKey;
   privacy: RoutingPrivacy;
+  isCustom?: boolean;
   defaultAgencyIds: string[];
   quickTags: string[];
 }

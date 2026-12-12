@@ -45,7 +45,7 @@ Pemasangan cukup dilakukan sekali dan ukurannya kurang dari 1 MB.
    - Tekan **Potret Kondisi Lapangan** (atau **Pilih dari Galeri**). Foto otomatis diperkecil di HP (< 250 KB) agar tetap terkirim saat sinyal lemah.
    - Jika GPS tidak terbaca di dalam ruangan, nyalakan fitur Lokasi di HP lalu tekan **Coba Lagi**, atau pilih **Titik Desa Muncang** dan tulis patokan alamat di keterangan.
 3. **Pilih Jenis Kejadian, Dusun, & Pihak Tujuan:**
-   - Pilih kategori yang sesuai dan pilih **Wilayah / Dusun** (bagi pengendara atau pendatang yang tidak hafal dusun, pilih **Tidak tahu / Pendatang**).
+   - Pilih kategori yang sesuai, atau pilih **Lainnya (Tulis Sendiri)** bila kejadian/usulan di luar daftar (misalnya kecelakaan, orang hilang, atau usulan kerja bakti), lalu pilih **Wilayah / Dusun** (bagi pengendara atau pendatang yang tidak hafal dusun, pilih **Tidak tahu / Pendatang**).
    - Pada bagian **Kirim Ke Pihak Terkait**, tujuan utama sudah tercentang otomatis. Pelapor dapat menambah atau melepas pilihan (Dusun Setempat, Pemerintah Desa, BPBD/Relawan, Damkar, Polsek, Bidan Desa).
    - Khusus **Tindak Kriminal** dan **Kekerasan / KDRT**, mode Anonim menyala otomatis dan pilihan grup terbuka disembunyikan agar rahasia pelapor terjaga.
 4. **Tulis Keterangan Singkat & Kirim:**

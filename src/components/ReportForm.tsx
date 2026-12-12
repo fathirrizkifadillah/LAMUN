@@ -51,6 +51,8 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
   const [selectedCategory, setSelectedCategory] = useState<IncidentCategory>(
     () => village.categories.find((c) => c.mode === 'darurat') ?? village.categories[0]
   );
+  const [customTitle, setCustomTitle] = useState('');
+  const [customPrivate, setCustomPrivate] = useState(false);
   const [selectedAgencyIds, setSelectedAgencyIds] = useState<string[]>(
     () => selectedCategory.defaultAgencyIds
   );
@@ -117,6 +119,8 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
       village.categories.find((c) => c.mode === 'darurat') ?? village.categories[0];
     setMode('darurat');
     setSelectedCategory(firstDarurat);
+    setCustomTitle('');
+    setCustomPrivate(false);
     setSelectedAgencyIds(firstDarurat.defaultAgencyIds);
     setHamlet(village.hamlets[0] ?? 'Tidak tahu / Pendatang');
     setIsAnonymous(firstDarurat.privacy === 'private_restricted');
@@ -129,6 +133,8 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
     setMode(nextMode);
     const first = village.categories.find((c) => c.mode === nextMode) ?? village.categories[0];
     setSelectedCategory(first);
+    setCustomTitle('');
+    setCustomPrivate(false);
     setSelectedAgencyIds(first.defaultAgencyIds);
     setIsAnonymous(first.privacy === 'private_restricted');
     setFormError(null);
@@ -136,12 +142,30 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
 
   const handleSelectCategory = (cat: IncidentCategory) => {
     setSelectedCategory(cat);
+    if (!cat.isCustom) {
+      setCustomTitle('');
+      setCustomPrivate(false);
+    }
     setSelectedAgencyIds(cat.defaultAgencyIds);
     setIsAnonymous(cat.privacy === 'private_restricted');
     setFormError(null);
   };
 
-  const isPrivate = selectedCategory.privacy === 'private_restricted';
+  const handleToggleCustomPrivate = () => {
+    const next = !customPrivate;
+    setCustomPrivate(next);
+    if (next) {
+      setSelectedAgencyIds(['kades_privat', 'polsek']);
+      setIsAnonymous(true);
+    } else {
+      setSelectedAgencyIds(selectedCategory.defaultAgencyIds);
+      setIsAnonymous(false);
+    }
+  };
+
+  const isPrivate =
+    selectedCategory.privacy === 'private_restricted' ||
+    (Boolean(selectedCategory.isCustom) && customPrivate);
 
   const availableAgencies = useMemo(
     () =>
@@ -253,6 +277,10 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
       setFormError('Koordinat lokasi belum terkunci. Tekan Coba Lagi atau Titik Desa.');
       return;
     }
+    if (selectedCategory.isCustom && customTitle.trim().length < 3) {
+      setFormError('Tulis jenis kejadian atau aduan yang ingin dilaporkan.');
+      return;
+    }
     if (description.trim().length < 5) {
       setFormError('Tulis keterangan singkat supaya petugas tahu situasinya.');
       return;
@@ -268,9 +296,17 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
         });
       }
 
+      const effectiveCategory: IncidentCategory = selectedCategory.isCustom
+        ? {
+            ...selectedCategory,
+            label: customTitle.trim(),
+            privacy: isPrivate ? 'private_restricted' : 'public_alert',
+          }
+        : selectedCategory;
+
       const record = await submitEmergencyReport({
         village,
-        category: selectedCategory,
+        category: effectiveCategory,
         hamlet,
         recipients:
           resolvedRecipientLabels.length > 0
@@ -548,7 +584,8 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
         <div className="grid grid-cols-2 gap-px bg-[#DFDDD6] border border-[#DFDDD6] rounded-md overflow-hidden">
           {modeCategories.map((cat) => {
             const active = selectedCategory.id === cat.id;
-            const catPrivate = cat.privacy === 'private_restricted';
+            const catPrivate =
+              cat.privacy === 'private_restricted' || (Boolean(cat.isCustom) && customPrivate);
 
             return (
               <button
@@ -556,6 +593,8 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
                 type="button"
                 onClick={() => handleSelectCategory(cat)}
                 className={`pressable cursor-pointer text-left p-3.5 min-h-[76px] flex flex-col justify-between ${
+                  cat.isCustom ? 'col-span-2' : ''
+                } ${
                   active
                     ? catPrivate
                       ? 'bg-[#B91C1C] text-white'
@@ -595,6 +634,60 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
             );
           })}
         </div>
+
+        {/* Custom Category Input when "Lainnya (Tulis Sendiri)" is selected */}
+        {selectedCategory.isCustom ? (
+          <div className="pt-2 space-y-2.5">
+            <div className="space-y-1">
+              <label
+                htmlFor="custom-category-title"
+                className="block text-xs font-semibold text-[#111111]"
+              >
+                {mode === 'darurat'
+                  ? 'Tulis Jenis Kejadian Darurat'
+                  : 'Tulis Topik Aduan atau Usulan'}
+              </label>
+              <input
+                id="custom-category-title"
+                type="text"
+                value={customTitle}
+                onChange={(e) => {
+                  setCustomTitle(e.target.value);
+                  setFormError(null);
+                }}
+                placeholder={
+                  mode === 'darurat'
+                    ? 'Contoh: Kecelakaan motor, orang hilang, pohon tumbang...'
+                    : 'Contoh: Air bersih mati, usulan kerja bakti, pagar balai rusak...'
+                }
+                className="w-full min-h-[44px] rounded-md border border-[#111111] bg-white px-3 text-base sm:text-sm text-[#111111] placeholder:text-[#8A8882] focus:outline-none"
+              />
+            </div>
+
+            {mode === 'darurat' ? (
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={customPrivate}
+                onClick={handleToggleCustomPrivate}
+                className="pressable cursor-pointer w-full min-h-[42px] px-3 py-2 rounded-md border border-[#DFDDD6] bg-white hover:border-[#111111] flex items-center gap-2.5 text-left text-xs"
+              >
+                <span
+                  className={`w-4 h-4 rounded-[3px] border flex items-center justify-center shrink-0 ${
+                    customPrivate
+                      ? 'bg-[#B91C1C] border-[#B91C1C] text-white'
+                      : 'bg-white border-[#C5C2B8]'
+                  }`}
+                >
+                  {customPrivate ? <Check size={11} weight="bold" /> : null}
+                </span>
+                <span className="font-medium text-[#111111]">
+                  Kirim lewat jalur privat / rahasia (hanya Kades &amp; Polsek)
+                </span>
+              </button>
+            ) : null}
+          </div>
+        ) : null}
       </section>
 
       {/* BLOCK 3: WILAYAH / DUSUN + MULTI-SELECT TUJUAN (SMART DEFAULT) */}
