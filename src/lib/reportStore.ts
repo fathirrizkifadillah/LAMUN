@@ -43,10 +43,21 @@ export function loadVillageReports(villageId: string): ReportRecord[] {
 }
 
 export function saveVillageReports(villageId: string, reports: ReportRecord[]): void {
+  const key = `${STORAGE_KEY_PREFIX}${villageId}`;
   try {
-    localStorage.setItem(`${STORAGE_KEY_PREFIX}${villageId}`, JSON.stringify(reports));
+    localStorage.setItem(key, JSON.stringify(reports));
   } catch {
-    // Ignore storage quota limits
+    // Jika kuota localStorage penuh karena banyak foto, hapus pratinjau foto pada item lama (kecuali antrean offline)
+    try {
+      const compacted = reports.slice(0, 12).map((item, idx) =>
+        idx > 2 && item.deliveryMode !== 'queued_offline'
+          ? { ...item, photo: { ...item.photo, dataUrl: '' } }
+          : item
+      );
+      localStorage.setItem(key, JSON.stringify(compacted));
+    } catch {
+      // Ignore if device storage is completely restricted
+    }
   }
 }
 

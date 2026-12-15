@@ -55,6 +55,9 @@ export function HistoryView({
   const [lookupResult, setLookupResult] = useState<StatusLookupResult | null>(null);
   const [lookupError, setLookupError] = useState<string | null>(null);
   const [syncingId, setSyncingId] = useState<string | null>(null);
+  const [itemFeedback, setItemFeedback] = useState<{ id: string; text: string } | null>(
+    null
+  );
 
   const queuedReports = reports.filter((r) => r.deliveryMode === 'queued_offline');
 
@@ -78,11 +81,23 @@ export function HistoryView({
 
   const handleRefreshItem = async (reportId: string) => {
     setSyncingId(reportId);
+    setItemFeedback(null);
     try {
       const res = await lookupReportStatus(reportId);
       if (res.found && res.status) {
         onSyncStatus(reportId, res.status, res.note);
+        setItemFeedback({ id: reportId, text: `Status terbaru: ${res.status}` });
+      } else {
+        setItemFeedback({
+          id: reportId,
+          text: res.note || 'Belum ada pembaruan status di server desa.',
+        });
       }
+    } catch (err) {
+      setItemFeedback({
+        id: reportId,
+        text: err instanceof Error ? err.message : 'Gagal memeriksa status.',
+      });
     } finally {
       setSyncingId(null);
     }
@@ -297,6 +312,12 @@ export function HistoryView({
                     <div className="rounded-md bg-[#F7F6F3] border border-[#DFDDD6] px-3 py-2 text-xs text-[#111111]">
                       <span className="font-semibold">Catatan petugas: </span>
                       {item.officerNote}
+                    </div>
+                  ) : null}
+
+                  {itemFeedback?.id === item.id ? (
+                    <div className="text-[11px] font-medium text-[#5C5B57]">
+                      {itemFeedback.text}
                     </div>
                   ) : null}
 

@@ -122,7 +122,12 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
     setCustomTitle('');
     setCustomPrivate(false);
     setSelectedAgencyIds(firstDarurat.defaultAgencyIds);
-    setHamlet(village.hamlets[0] ?? 'Tidak tahu / Pendatang');
+    const savedHamlet = loadReporterProfile().hamlet;
+    setHamlet(
+      savedHamlet && village.hamlets.includes(savedHamlet)
+        ? savedHamlet
+        : village.hamlets[0] ?? 'Tidak tahu / Pendatang'
+    );
     setIsAnonymous(firstDarurat.privacy === 'private_restricted');
     setLocation(null);
     setFormError(null);

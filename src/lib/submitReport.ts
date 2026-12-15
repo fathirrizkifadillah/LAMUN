@@ -35,6 +35,7 @@ interface BackendResponse {
 
 interface BackendStatusResponse {
   ok: boolean;
+  service?: string;
   found?: boolean;
   reportId?: string;
   mode?: string;
@@ -241,6 +242,13 @@ export async function lookupReportStatus(reportId: string): Promise<StatusLookup
   }
 
   const data = (await res.json()) as BackendStatusResponse;
+  if (typeof data.found !== 'boolean') {
+    return {
+      found: false,
+      reportId: cleanId,
+      note: 'Backend Google Apps Script masih versi lama (v1). Perbarui Kode.gs ke v2 agar pelacakan status aktif.',
+    };
+  }
   if (!data.ok || !data.found) {
     return { found: false, reportId: cleanId };
   }

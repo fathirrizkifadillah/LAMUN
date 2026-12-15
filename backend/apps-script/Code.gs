@@ -380,6 +380,9 @@ function sendTelegramAlert_(props, data) {
   }
 
   var caption = captionLines.join('\n');
+  if (caption.length > 1000) {
+    caption = caption.slice(0, 997) + '...';
+  }
 
   if (data.photoBlob) {
     UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendPhoto', {
