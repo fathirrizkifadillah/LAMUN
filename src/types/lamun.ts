@@ -95,6 +95,7 @@ export interface ReportRecord {
   categoryLabel: string;
   privacy: RoutingPrivacy;
   hamlet: string;
+  recipientIds?: string[];
   recipients: string[];
   description: string;
   reporterName: string;

@@ -309,10 +309,20 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
           }
         : selectedCategory;
 
+      const resolvedRecipientIds = availableAgencies
+        .filter((a) => selectedAgencyIds.includes(a.id))
+        .map((a) => a.id);
+
       const record = await submitEmergencyReport({
         village,
         category: effectiveCategory,
         hamlet,
+        recipientIds:
+          resolvedRecipientIds.length > 0
+            ? resolvedRecipientIds
+            : isPrivate
+            ? ['kades_privat']
+            : ['desa'],
         recipients:
           resolvedRecipientLabels.length > 0
             ? resolvedRecipientLabels

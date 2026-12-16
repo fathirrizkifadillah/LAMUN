@@ -4,11 +4,13 @@
  * Fitur:
  * 1. Simpan foto bukti ke Google Drive Resmi Desa (/YYYY-MM/Kategori)
  * 2. Pisahkan log ke 3 tab Google Sheets:
- *    - Log_Umum   (Darurat: Bencana, Kebakaran, Hewan Buas)
- *    - Log_Privat (Sensitif: Kriminal, KDRT — foto Drive tetap terkunci)
+ *    - Log_Umum   (Darurat: Bencana, Kebakaran, Hewan Buas, Lainnya)
+ *    - Log_Privat (Sensitif: Kriminal, KDRT, atau laporan ditandai privat — foto Drive terkunci)
  *    - Log_Aduan  (Aduan Warga non-darurat: Jalan, PJU, Saluran, Fasilitas)
  * 3. Catat Wilayah/Dusun, Tujuan Multi-Pihak, Status, dan Catatan Petugas
- * 4. Kirim Foto + Pin Peta ke Telegram Bot sesuai jalur (Darurat / Privat / Aduan opsional)
+ * 4. Routing Telegram Bot per-instansi (TG_CHAT_DUSUN, TG_CHAT_DESA, TG_CHAT_BPBD,
+ *    TG_CHAT_DAMKAR, TG_CHAT_POLSEK, TG_CHAT_BIDAN, TG_CHAT_KADES_PRIVAT, TG_CHAT_SATGAS_PPA)
+ *    dengan fallback otomatis ke TELEGRAM_CHAT_ID_PUBLIC / ADUAN / PRIVATE
  * 5. Endpoint GET ?id=LAMUN-... untuk warga melacak status terbaru tanpa bocor data pelapor
  * 6. Slot opsional WA Gateway (Fonnte) via Script Properties
  */
@@ -46,6 +48,7 @@ function doPost(e) {
     var mode = body.mode === 'aduan' ? 'aduan' : 'darurat';
     var isPrivate = body.privacy === 'private_restricted';
     var hamlet = body.hamlet || 'Tidak disebutkan';
+    var recipientIds = Array.isArray(body.recipientIds) ? body.recipientIds : [];
     var recipients = Array.isArray(body.recipients) ? body.recipients : [];
 
     var now = new Date();
@@ -93,8 +96,8 @@ function doPost(e) {
       '',
     ]);
 
-    // 3. Kirim notifikasi ke Telegram Bot sesuai mode & privasi
-    var telegramSent = sendTelegramAlert_(props, {
+    // 3. Kirim notifikasi ke Telegram Bot sesuai mode, privasi, dan pihak yang dicentang
+    var telegramResult = sendTelegramAlert_(props, {
       appShort: appShort,
       villageName: villageName,
       mode: mode,
@@ -103,6 +106,7 @@ function doPost(e) {
       waktuStr: waktuStr,
       categoryLabel: body.categoryLabel,
       isPrivate: isPrivate,
+      recipientIds: recipientIds,
       recipients: recipients,
       reporterName: body.isAnonymous ? 'Anonim (Dirahasiakan)' : body.reporterName || 'Warga',
       reporterPhone: body.isAnonymous ? '-' : body.reporterPhone || '-',
@@ -138,7 +142,8 @@ function doPost(e) {
       reportId: reportId,
       drivePath: driveResult.path,
       drivePhotoUrl: driveResult.url,
-      telegramSent: telegramSent,
+      telegramSent: telegramResult.sent,
+      telegramTargetsCount: telegramResult.count,
       waGatewaySent: waGatewaySent,
     });
   } catch (err) {
@@ -150,7 +155,8 @@ function doPost(e) {
 }
 
 /**
- * Jalankan fungsi ini 1 kali di editor Apps Script untuk mengecek tab Sheets, Drive, dan Telegram.
+ * Jalankan fungsi ini 1 kali di editor Apps Script untuk mengecek tab Sheets, Drive,
+ * dan mengirim pesan tes ke semua grup Telegram yang terdaftar di Script Properties.
  */
 function testSetup() {
   var props = PropertiesService.getScriptProperties();
@@ -162,19 +168,69 @@ function testSetup() {
   Logger.log('Spreadsheet OK: ' + ss.getUrl());
   Logger.log('Drive Folder OK: ' + root.getUrl());
 
-  var token = props.getProperty('TELEGRAM_BOT_TOKEN');
-  var pubChat = props.getProperty('TELEGRAM_CHAT_ID_PUBLIC');
-  if (token && pubChat) {
+  var token = trimProp_(props, 'TELEGRAM_BOT_TOKEN');
+  if (!token) {
+    Logger.log('TELEGRAM_BOT_TOKEN belum diisi.');
+    return;
+  }
+
+  var knownKeys = [
+    'TELEGRAM_CHAT_ID_PUBLIC',
+    'TELEGRAM_CHAT_ID_ADUAN',
+    'TELEGRAM_CHAT_ID_PRIVATE',
+    'TG_CHAT_DUSUN',
+    'TG_CHAT_DESA',
+    'TG_CHAT_BPBD',
+    'TG_CHAT_DAMKAR',
+    'TG_CHAT_POLSEK',
+    'TG_CHAT_POLSEK_PRIVAT',
+    'TG_CHAT_BIDAN',
+    'TG_CHAT_KADES_PRIVAT',
+    'TG_CHAT_SATGAS_PPA',
+  ];
+
+  // Kelompokkan label properti berdasarkan Chat ID agar tidak spam 2x ke grup yang sama
+  var labelsByChatId = {};
+  var orderedChatIds = [];
+
+  for (var i = 0; i < knownKeys.length; i++) {
+    var key = knownKeys[i];
+    var rawVal = trimProp_(props, key);
+    if (!rawVal) continue;
+    var parts = rawVal.split(',');
+    for (var p = 0; p < parts.length; p++) {
+      var id = parts[p].trim();
+      if (!id) continue;
+      if (!labelsByChatId[id]) {
+        labelsByChatId[id] = [];
+        orderedChatIds.push(id);
+      }
+      labelsByChatId[id].push(key);
+    }
+  }
+
+  if (orderedChatIds.length === 0) {
+    Logger.log('Belum ada TELEGRAM_CHAT_ID_* atau TG_CHAT_* yang diisi.');
+    return;
+  }
+
+  for (var c = 0; c < orderedChatIds.length; c++) {
+    var chatId = orderedChatIds[c];
+    var roles = labelsByChatId[chatId].join(', ');
     var resp = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
       method: 'post',
       contentType: 'application/json',
       payload: JSON.stringify({
-        chat_id: pubChat,
-        text: 'Tes koneksi LAMUN v2 berhasil. Tab Log_Umum, Log_Aduan, dan Log_Privat siap digunakan.',
+        chat_id: chatId,
+        text:
+          'Tes koneksi LAMUN v2 berhasil.\n' +
+          'Terhubung ke jalur: ' +
+          roles +
+          '\nTab Sheets Log_Umum, Log_Aduan, dan Log_Privat siap digunakan.',
       }),
       muteHttpExceptions: true,
     });
-    Logger.log('Telegram test response: ' + resp.getContentText());
+    Logger.log('Telegram test [' + roles + '] (' + chatId + '): ' + resp.getContentText());
   }
 }
 
@@ -335,23 +391,108 @@ function appendToSheet_(props, tabName, row) {
   sheet.appendRow(row);
 }
 
-function sendTelegramAlert_(props, data) {
-  var token = props.getProperty('TELEGRAM_BOT_TOKEN');
-  if (!token) return false;
+function trimProp_(props, key) {
+  var value = props.getProperty(key);
+  return value ? String(value).trim() : '';
+}
 
-  var chatId = '';
+function addChatIds_(targetList, rawValue) {
+  if (!rawValue) return;
+  var parts = String(rawValue).split(',');
+  for (var i = 0; i < parts.length; i++) {
+    var id = parts[i].trim();
+    if (id && targetList.indexOf(id) === -1) {
+      targetList.push(id);
+    }
+  }
+}
+
+/**
+ * Menentukan daftar Chat ID Telegram tujuan berdasarkan pilihan instansi (recipientIds).
+ * - Jika TG_CHAT_* untuk instansi yang dipilih sudah diisi, kirim langsung ke grup instansi tsb.
+ * - Jika ada instansi yang belum punya TG_CHAT_* sendiri, otomatis fallback ke grup default
+ *   (TELEGRAM_CHAT_ID_PUBLIC / TELEGRAM_CHAT_ID_ADUAN / TELEGRAM_CHAT_ID_PRIVATE).
+ * - Laporan privat TIDAK PERNAH fallback ke grup publik.
+ */
+function resolveTelegramTargets_(props, data) {
+  var recipientIds = Array.isArray(data.recipientIds) ? data.recipientIds : [];
+  var defaultPublic = trimProp_(props, 'TELEGRAM_CHAT_ID_PUBLIC');
+  var defaultAduan = trimProp_(props, 'TELEGRAM_CHAT_ID_ADUAN') || defaultPublic;
+  var defaultPrivate = trimProp_(props, 'TELEGRAM_CHAT_ID_PRIVATE');
+
+  var publicMap = {
+    dusun: 'TG_CHAT_DUSUN',
+    desa: 'TG_CHAT_DESA',
+    bpbd: 'TG_CHAT_BPBD',
+    damkar: 'TG_CHAT_DAMKAR',
+    polsek: 'TG_CHAT_POLSEK',
+    bidan: 'TG_CHAT_BIDAN',
+  };
+
+  var privateMap = {
+    kades_privat: ['TG_CHAT_KADES_PRIVAT'],
+    polsek: ['TG_CHAT_POLSEK_PRIVAT', 'TG_CHAT_POLSEK'],
+    satgas_ppa: ['TG_CHAT_SATGAS_PPA'],
+  };
+
+  var chatIds = [];
+  var needsFallback = false;
+
   if (data.isPrivate) {
-    chatId =
-      props.getProperty('TELEGRAM_CHAT_ID_PRIVATE') ||
-      props.getProperty('TELEGRAM_CHAT_ID_PUBLIC');
-  } else if (data.mode === 'aduan') {
-    // Aduan non-darurat: kirim ke grup aduan bila diatur; jika kosong, cukup masuk Sheets
-    chatId = props.getProperty('TELEGRAM_CHAT_ID_ADUAN') || props.getProperty('TELEGRAM_CHAT_ID_PUBLIC');
+    if (recipientIds.length === 0) {
+      needsFallback = true;
+    } else {
+      for (var i = 0; i < recipientIds.length; i++) {
+        var keys = privateMap[recipientIds[i]];
+        var foundForId = '';
+        if (keys) {
+          for (var k = 0; k < keys.length; k++) {
+            var val = trimProp_(props, keys[k]);
+            if (val) {
+              foundForId = val;
+              break;
+            }
+          }
+        }
+        if (foundForId) {
+          addChatIds_(chatIds, foundForId);
+        } else {
+          needsFallback = true;
+        }
+      }
+    }
+    if (needsFallback && defaultPrivate) {
+      addChatIds_(chatIds, defaultPrivate);
+    }
   } else {
-    chatId = props.getProperty('TELEGRAM_CHAT_ID_PUBLIC');
+    var fallbackChat = data.mode === 'aduan' ? defaultAduan : defaultPublic;
+    if (recipientIds.length === 0) {
+      needsFallback = true;
+    } else {
+      for (var j = 0; j < recipientIds.length; j++) {
+        var propKey = publicMap[recipientIds[j]];
+        var targetChat = propKey ? trimProp_(props, propKey) : '';
+        if (targetChat) {
+          addChatIds_(chatIds, targetChat);
+        } else {
+          needsFallback = true;
+        }
+      }
+    }
+    if (needsFallback && fallbackChat) {
+      addChatIds_(chatIds, fallbackChat);
+    }
   }
 
-  if (!chatId) return false;
+  return chatIds;
+}
+
+function sendTelegramAlert_(props, data) {
+  var token = trimProp_(props, 'TELEGRAM_BOT_TOKEN');
+  if (!token) return { sent: false, count: 0 };
+
+  var targetChatIds = resolveTelegramTargets_(props, data);
+  if (targetChatIds.length === 0) return { sent: false, count: 0 };
 
   var header = data.isPrivate
     ? '[PRIVAT ' + data.appShort + '] ' + data.categoryLabel.toUpperCase()
@@ -384,40 +525,56 @@ function sendTelegramAlert_(props, data) {
     caption = caption.slice(0, 997) + '...';
   }
 
-  if (data.photoBlob) {
-    UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendPhoto', {
-      method: 'post',
-      payload: {
-        chat_id: String(chatId),
-        caption: caption,
-        photo: data.photoBlob,
-      },
-      muteHttpExceptions: true,
-    });
-  } else {
-    UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
-      method: 'post',
-      contentType: 'application/json',
-      payload: JSON.stringify({
-        chat_id: String(chatId),
-        text: caption,
-      }),
-      muteHttpExceptions: true,
-    });
+  var successCount = 0;
+
+  for (var idx = 0; idx < targetChatIds.length; idx++) {
+    var chatId = targetChatIds[idx];
+    try {
+      var msgResp;
+      if (data.photoBlob) {
+        msgResp = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendPhoto', {
+          method: 'post',
+          payload: {
+            chat_id: String(chatId),
+            caption: caption,
+            photo: data.photoBlob.copyBlob(),
+          },
+          muteHttpExceptions: true,
+        });
+      } else {
+        msgResp = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
+          method: 'post',
+          contentType: 'application/json',
+          payload: JSON.stringify({
+            chat_id: String(chatId),
+            text: caption,
+          }),
+          muteHttpExceptions: true,
+        });
+      }
+
+      if (msgResp.getResponseCode() >= 200 && msgResp.getResponseCode() < 300) {
+        successCount++;
+      } else {
+        Logger.log('Telegram gagal ke ' + chatId + ': ' + msgResp.getContentText());
+      }
+
+      UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendLocation', {
+        method: 'post',
+        contentType: 'application/json',
+        payload: JSON.stringify({
+          chat_id: String(chatId),
+          latitude: data.lat,
+          longitude: data.lng,
+        }),
+        muteHttpExceptions: true,
+      });
+    } catch (err) {
+      Logger.log('Telegram error ke ' + chatId + ': ' + (err && err.message ? err.message : err));
+    }
   }
 
-  UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendLocation', {
-    method: 'post',
-    contentType: 'application/json',
-    payload: JSON.stringify({
-      chat_id: String(chatId),
-      latitude: data.lat,
-      longitude: data.lng,
-    }),
-    muteHttpExceptions: true,
-  });
-
-  return true;
+  return { sent: successCount > 0, count: successCount };
 }
 
 function sendWaGatewayIfEnabled_(props, data) {

@@ -14,6 +14,7 @@ export interface SubmitPayloadInput {
   village: VillageConfig;
   category: IncidentCategory;
   hamlet: string;
+  recipientIds: string[];
   recipients: string[];
   description: string;
   reporterName: string;
@@ -76,7 +77,7 @@ function buildTargetLabel(village: VillageConfig, category: IncidentCategory): s
 export async function submitEmergencyReport(
   input: SubmitPayloadInput
 ): Promise<ReportRecord> {
-  const { village, category, hamlet, recipients, location, photo, isAnonymous } = input;
+  const { village, category, hamlet, recipientIds, recipients, location, photo, isAnonymous } = input;
   const now = new Date();
   const yyyyMm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   const isPrivate = category.privacy === 'private_restricted';
@@ -100,6 +101,7 @@ export async function submitEmergencyReport(
     categoryLabel: category.label,
     privacy: category.privacy,
     hamlet,
+    recipientIds,
     recipients,
     description: input.description.trim(),
     reporterName: cleanName,
@@ -178,6 +180,7 @@ async function postRecordToBackend(
       categoryId: record.categoryId,
       categoryLabel: record.categoryLabel,
       privacy: record.privacy,
+      recipientIds: record.recipientIds || [],
       recipients: record.recipients,
       description: record.description,
       reporterName: record.reporterName,

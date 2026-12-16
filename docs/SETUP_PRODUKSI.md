@@ -40,14 +40,25 @@ Jangan pakai akun Google pribadi mahasiswa KKN agar serah terima bersih.
 | `APP_SHORT_NAME` | `LAMUN` | Ya |
 | `SPREADSHEET_ID` | *(ID Google Sheets langkah 1)* | Ya |
 | `TELEGRAM_BOT_TOKEN` | *(Token dari @BotFather)* | Ya |
-| `TELEGRAM_CHAT_ID_PUBLIC` | `-100xxxxxxxxxx` | Ya |
-| `TELEGRAM_CHAT_ID_PRIVATE` | `-100yyyyyyyyyy` | Ya |
+| `TELEGRAM_CHAT_ID_PUBLIC` | `-100xxxxxxxxxx` *(Grup Siaga Utama / fallback umum)* | Ya |
+| `TELEGRAM_CHAT_ID_PRIVATE` | `-100yyyyyyyyyy` *(Grup Privat Kades & Polsek / fallback privat)* | Ya |
+| `TELEGRAM_CHAT_ID_ADUAN` | `-100zzzzzzzzzz` *(Grup khusus Aduan Warga, opsional)* | Opsional |
+| `TG_CHAT_DUSUN` | `-100...` *(Grup Kepala Dusun / Kadus)* | Opsional |
+| `TG_CHAT_DESA` | `-100...` *(Grup Pemerintah Desa)* | Opsional |
+| `TG_CHAT_BPBD` | `-100...` *(Grup BPBD / Relawan)* | Opsional |
+| `TG_CHAT_DAMKAR` | `-100...` *(Grup Pemadam Kebakaran)* | Opsional |
+| `TG_CHAT_POLSEK` | `-100...` *(Grup Polsek / Bhabinkamtibmas)* | Opsional |
+| `TG_CHAT_BIDAN` | `-100...` *(Grup Bidan Desa / Kesehatan)* | Opsional |
+| `TG_CHAT_KADES_PRIVAT` | `-100...` *(Jalur khusus Kepala Desa untuk laporan privat)* | Opsional |
+| `TG_CHAT_SATGAS_PPA` | `-100...` *(Jalur khusus Satgas Perlindungan / PKK)* | Opsional |
 | `WA_GATEWAY_TOKEN` | *(Token Fonnte jika desa upgrade)* | Opsional |
 | `WA_TARGETS_PUBLIC` | `62812xxx,120363xxx@g.us` | Opsional |
 | `WA_TARGETS_PRIVATE` | `62813xxx` | Opsional |
 
-5. Kembali ke tab **Editor**, pilih fungsi **`testSetup`** di dropdown atas -> klik **Run** -> izinkan akses Drive/Sheets/External Request. Pastikan grup Telegram menerima pesan tes.
-6. Klik **Deploy -> New deployment**:
+> **Cara kerja routing multi-pihak:** Jika `TG_CHAT_*` diisi (cukup pakai 1 Bot yang sama dimasukkan ke beberapa grup), laporan otomatis dikirim **hanya ke grup instansi yang dicentang pelapor**. Jika ada instansi yang belum punya `TG_CHAT_*` sendiri, otomatis fallback ke `TELEGRAM_CHAT_ID_PUBLIC` (atau `TELEGRAM_CHAT_ID_PRIVATE` untuk laporan privat — tidak pernah bocor ke grup publik).
+
+5. Kembali ke tab **Editor**, pilih fungsi **`testSetup`** di dropdown atas -> klik **Run** -> izinkan akses Drive/Sheets/External Request. Pastikan tab `Log_Umum`, `Log_Aduan`, `Log_Privat` terbentuk dan semua grup Telegram yang terdaftar menerima pesan tes.
+6. Klik **Deploy -> New deployment** (atau **Manage deployments -> Edit -> Versi baru** bila sedang memperbarui kode agar URL lama tidak berubah):
    - Type: **Web app**
    - Execute as: **Me**
    - Who has access: **Anyone**
