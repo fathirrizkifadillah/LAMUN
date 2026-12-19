@@ -156,3 +156,34 @@ export function formatIndoTime(iso: string): string {
     minute: '2-digit',
   }).format(date);
 }
+
+/**
+ * Mengubah nomor 6281931101038 menjadi tampilan akrab warga: 0819-3110-1038.
+ * Nomor pendek darurat (112, 110, 113) dibiarkan apa adanya.
+ */
+export function formatIndoPhoneDisplay(raw: string): string {
+  const digits = raw.replace(/\D/g, '');
+  if (digits.length <= 5) return raw;
+  const local = digits.startsWith('62') ? `0${digits.slice(2)}` : digits;
+  if (local.length >= 10 && local.length <= 13) {
+    return `${local.slice(0, 4)}-${local.slice(4, 8)}-${local.slice(8)}`;
+  }
+  return local;
+}
+
+export function formatDialHref(raw: string): string {
+  const digits = raw.replace(/\D/g, '');
+  if (digits.length <= 5) return `tel:${digits}`;
+  if (digits.startsWith('62')) return `tel:+${digits}`;
+  return `tel:${digits}`;
+}
+
+export function triggerHaptic(pattern: number | number[] = 12): void {
+  try {
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate(pattern);
+    }
+  } catch {
+    // Abaikan pada perangkat/browser yang tidak mendukung getar
+  }
+}

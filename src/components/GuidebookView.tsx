@@ -8,6 +8,7 @@ import {
   SlidersHorizontal,
 } from '@phosphor-icons/react';
 import { isIosDevice, isStandaloneMode, type BeforeInstallPromptEvent } from '../lib/pwa';
+import { formatDialHref, formatIndoPhoneDisplay } from '../lib/reportStore';
 import type { VillageConfig } from '../types/lamun';
 
 interface GuidebookViewProps {
@@ -67,7 +68,7 @@ export function GuidebookView({
             <button
               type="button"
               onClick={() => setInstallOs('android')}
-              className={`pressable cursor-pointer min-h-[40px] text-xs font-bold ${
+              className={`pressable cursor-pointer min-h-[44px] text-xs font-bold ${
                 installOs === 'android'
                   ? 'bg-[#F7F6F3] text-[#111111]'
                   : 'bg-white text-[#5C5B57] hover:text-[#111111]'
@@ -78,7 +79,7 @@ export function GuidebookView({
             <button
               type="button"
               onClick={() => setInstallOs('ios')}
-              className={`pressable cursor-pointer min-h-[40px] text-xs font-bold ${
+              className={`pressable cursor-pointer min-h-[44px] text-xs font-bold ${
                 installOs === 'ios'
                   ? 'bg-[#F7F6F3] text-[#111111]'
                   : 'bg-white text-[#5C5B57] hover:text-[#111111]'
@@ -120,7 +121,7 @@ export function GuidebookView({
                     <line x1="40" y1="36" x2="72" y2="36" stroke="#111111" strokeWidth="2.2" strokeLinecap="round" />
                     <line x1="40" y1="43" x2="62" y2="43" stroke="#DFDDD6" strokeWidth="2" strokeLinecap="round" />
                   </svg>
-                  <p className="text-[11px] text-[#5C5B57] leading-relaxed">
+                  <p className="text-xs text-[#5C5B57] leading-relaxed">
                     Cari ikon <strong className="text-[#111111]">titik tiga vertikal</strong> di
                     pojok kanan atas Google Chrome, tepat di sebelah kotak alamat situs.
                   </p>
@@ -180,7 +181,7 @@ export function GuidebookView({
                     <rect x="39" y="46" width="6" height="5" rx="0.8" stroke="#111111" strokeWidth="1.2" />
                     <path d="M42 47.5V43M42 43L40 45M42 43L44 45" stroke="#111111" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
-                  <p className="text-[11px] text-[#5C5B57] leading-relaxed">
+                  <p className="text-xs text-[#5C5B57] leading-relaxed">
                     Di iPhone, wajib dibuka memakai aplikasi <strong className="text-[#111111]">Safari</strong>.
                     Tombol <strong className="text-[#111111]">Bagikan</strong> berbentuk kotak
                     dengan panah ke atas di bagian bawah tengah.
@@ -323,16 +324,16 @@ export function GuidebookView({
           {village.emergencyContacts.map((contact) => (
             <a
               key={contact.label}
-              href={`tel:${contact.phone}`}
-              className="pressable px-4 py-3 flex items-center justify-between gap-3 hover:bg-[#F7F6F3]"
+              href={formatDialHref(contact.phone)}
+              className="pressable px-4 py-3.5 min-h-[58px] flex items-center justify-between gap-3 hover:bg-[#F7F6F3]"
             >
               <div>
                 <div className="text-xs font-bold text-[#111111]">{contact.label}</div>
-                <div className="text-[11px] text-[#5C5B57]">{contact.note}</div>
+                <div className="text-xs text-[#5C5B57]">{contact.note}</div>
               </div>
               <span className="font-mono-tabular text-xs font-bold text-[#111111] inline-flex items-center gap-1.5 shrink-0">
-                <PhoneCall size={14} weight="bold" />
-                {contact.phone}
+                <PhoneCall size={15} weight="bold" />
+                {formatIndoPhoneDisplay(contact.phone)}
               </span>
             </a>
           ))}
@@ -354,7 +355,7 @@ export function GuidebookView({
           href="/guidebook.html"
           target="_blank"
           rel="noreferrer"
-          className="pressable shrink-0 min-h-[44px] px-4 rounded-md border border-[#111111] bg-[#111111] hover:bg-[#2B2B2B] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5"
+          className="pressable shrink-0 min-h-[46px] px-4 rounded-md border border-[#111111] bg-[#111111] hover:bg-[#2B2B2B] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5"
         >
           <Printer size={15} weight="bold" />
           Buka Guidebook
@@ -363,17 +364,17 @@ export function GuidebookView({
       </section>
 
       {/* Discreet Operator Trigger */}
-      <div className="pt-4 border-t border-[#DFDDD6] flex items-center justify-between text-xs">
+      <div className="pt-4 border-t border-[#DFDDD6] flex items-center justify-between gap-2 text-xs">
         <span className="text-[#5C5B57]">
           {village.appShortName} · {village.villageName}
         </span>
         <button
           type="button"
           onClick={onOpenOperator}
-          className="pressable cursor-pointer min-h-[36px] px-2.5 rounded-md text-xs font-semibold text-[#5C5B57] hover:text-[#111111] hover:bg-[#EFEEE9] inline-flex items-center gap-1.5"
+          className="pressable cursor-pointer min-h-[44px] px-3 rounded-md text-xs font-semibold text-[#5C5B57] hover:text-[#111111] hover:bg-[#EFEEE9] inline-flex items-center gap-1.5"
         >
           <SlidersHorizontal size={14} weight="bold" />
-          Panel Pengelola
+          Pengaturan Petugas
         </button>
       </div>
     </div>

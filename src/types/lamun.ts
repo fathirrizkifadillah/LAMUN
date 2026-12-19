@@ -83,7 +83,13 @@ export interface LocationFix {
   capturedAt: string;
 }
 
-export type ReportStatus = 'Menunggu' | 'Terkirim' | 'Ditangani' | 'Selesai' | 'Tertunda (Offline)';
+export type ReportStatus =
+  | 'Menunggu'
+  | 'Terkirim'
+  | 'Ditangani'
+  | 'Selesai'
+  | 'Tidak Valid'
+  | 'Tertunda (Offline)';
 export type DeliveryMode = 'live' | 'local_preview' | 'queued_offline';
 
 export interface ReportRecord {

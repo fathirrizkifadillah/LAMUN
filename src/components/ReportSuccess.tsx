@@ -12,6 +12,8 @@ import {
 import {
   buildGoogleMapsUrl,
   buildWhatsappFallbackUrl,
+  formatDialHref,
+  formatIndoPhoneDisplay,
   formatIndoTime,
 } from '../lib/reportStore';
 import type { ReportRecord, VillageConfig } from '../types/lamun';
@@ -132,31 +134,31 @@ export function ReportSuccess({
           <WhatsappLogo size={20} weight="bold" />
           Teruskan ke {village.fallbackWhatsappLabel}
         </a>
-        <p className="text-[11px] text-[#5C5B57] leading-relaxed">
-          Pesan WhatsApp sudah terisi otomatis beserta wilayah dusun, koordinat peta, dan
-          tautan foto bukti.
+          <p className="text-xs text-[#5C5B57] leading-relaxed">
+          Pesan WhatsApp sudah terisi otomatis beserta dusun, link peta, dan
+          link foto bukti.
         </p>
       </div>
 
       {/* Direct Voice Call Option for Urgent Situations */}
       {report.mode === 'darurat' && village.emergencyContacts.length > 0 ? (
         <div className="border border-[#DFDDD6] rounded-md bg-white divide-y divide-[#DFDDD6]">
-          <div className="px-4 py-2.5 bg-[#F7F6F3] text-[11px] font-bold uppercase tracking-[0.06em] text-[#5C5B57]">
+          <div className="px-4 py-2.5 bg-[#F7F6F3] text-xs font-bold uppercase tracking-[0.06em] text-[#5C5B57]">
             Butuh Bantuan Suara Segera?
           </div>
           {village.emergencyContacts.slice(0, 3).map((contact) => (
             <a
               key={contact.label}
-              href={`tel:${contact.phone}`}
-              className="pressable px-4 py-3 flex items-center justify-between gap-3 hover:bg-[#F7F6F3]"
+              href={formatDialHref(contact.phone)}
+              className="pressable px-4 py-3.5 min-h-[56px] flex items-center justify-between gap-3 hover:bg-[#F7F6F3]"
             >
               <div>
                 <div className="text-xs font-bold text-[#111111]">{contact.label}</div>
-                <div className="text-[11px] text-[#5C5B57]">{contact.note}</div>
+                <div className="text-xs text-[#5C5B57]">{contact.note}</div>
               </div>
               <span className="font-mono-tabular text-xs font-bold text-[#111111] inline-flex items-center gap-1.5 shrink-0">
-                <PhoneCall size={14} weight="bold" />
-                {contact.phone}
+                <PhoneCall size={15} weight="bold" />
+                {formatIndoPhoneDisplay(contact.phone)}
               </span>
             </a>
           ))}

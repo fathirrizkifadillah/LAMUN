@@ -38,8 +38,22 @@ const STATUS_NEXT: Record<ReportStatus, ReportStatus> = {
   Terkirim: 'Ditangani',
   Ditangani: 'Selesai',
   Selesai: 'Menunggu',
+  'Tidak Valid': 'Menunggu',
   'Tertunda (Offline)': 'Menunggu',
 };
+
+function getStatusPillClass(status: ReportStatus | string): string {
+  switch (status) {
+    case 'Selesai':
+      return 'bg-[#111111] border-[#111111] text-white font-semibold';
+    case 'Ditangani':
+      return 'bg-white border-[#111111] text-[#111111] font-semibold';
+    case 'Tidak Valid':
+      return 'bg-[#F7F6F3] border-[#DFDDD6] text-[#B91C1C] font-semibold';
+    default:
+      return 'bg-[#F7F6F3] border-[#DFDDD6] text-[#5C5B57] font-medium';
+  }
+}
 
 export function HistoryView({
   village,
@@ -104,15 +118,15 @@ export function HistoryView({
   };
 
   return (
-    <div className="view-reveal pb-28 lg:pb-12 space-y-6">
+    <div className="view-reveal pb-32 lg:pb-12 space-y-6">
       {/* Lacak Status Laporan via ID (Transparansi 2 Arah dari Google Sheets) */}
       <section className="border border-[#DFDDD6] rounded-md bg-white p-4 space-y-3">
         <div>
           <h2 className="text-xs font-bold uppercase tracking-[0.06em] text-[#5C5B57]">
             Lacak Status Laporan
           </h2>
-          <p className="text-xs text-[#5C5B57] mt-0.5">
-            Masukkan ID laporan (misal <span className="font-mono-tabular text-[#111111]">{village.appShortName}-261211-110815</span>) untuk mengecek penanganan dari desa.
+          <p className="text-xs text-[#5C5B57] mt-1 leading-relaxed">
+            Masukkan nomor laporan (misal <span className="font-mono-tabular text-[#111111]">{village.appShortName}-261216-...</span>) untuk melihat apakah laporan sudah ditangani desa.
           </p>
         </div>
 
@@ -121,16 +135,16 @@ export function HistoryView({
             type="text"
             value={searchId}
             onChange={(e) => setSearchId(e.target.value)}
-            placeholder={`Contoh: ${village.appShortName}-261211-...`}
-            className="flex-1 min-w-0 min-h-[42px] rounded-md border border-[#DFDDD6] bg-[#F7F6F3] px-3 text-base sm:text-xs font-mono-tabular text-[#111111] placeholder:text-[#8A8882] focus:border-[#111111] focus:bg-white focus:outline-none"
+            placeholder={`Contoh: ${village.appShortName}-261216-...`}
+            className="flex-1 min-w-0 min-h-[46px] rounded-md border border-[#DFDDD6] bg-[#F7F6F3] px-3 text-base sm:text-xs font-mono-tabular text-[#111111] placeholder:text-[#8A8882] focus:border-[#111111] focus:bg-white focus:outline-none"
           />
           <button
             type="submit"
             disabled={searching}
-            className="pressable cursor-pointer shrink-0 min-h-[42px] px-3.5 rounded-md bg-[#111111] hover:bg-[#2B2B2B] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-60"
+            className="pressable cursor-pointer shrink-0 min-h-[46px] px-4 rounded-md bg-[#111111] hover:bg-[#2B2B2B] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-60"
           >
-            <MagnifyingGlass size={14} weight="bold" />
-            {searching ? 'Cek...' : 'Periksa'}
+            <MagnifyingGlass size={15} weight="bold" />
+            {searching ? 'Mencari...' : 'Periksa'}
           </button>
         </form>
 
@@ -144,7 +158,11 @@ export function HistoryView({
                   <span className="font-mono-tabular font-bold text-[#111111]">
                     {lookupResult.reportId}
                   </span>
-                  <span className="font-mono-tabular text-[11px] font-bold px-2 py-0.5 rounded bg-[#111111] text-white">
+                  <span
+                    className={`font-mono-tabular text-[11px] px-2 py-0.5 rounded border ${getStatusPillClass(
+                      lookupResult.status || 'Menunggu'
+                    )}`}
+                  >
                     {lookupResult.status}
                   </span>
                 </div>
@@ -216,7 +234,7 @@ export function HistoryView({
             <button
               type="button"
               onClick={onGoToReport}
-              className="pressable cursor-pointer min-h-[42px] px-4 rounded-md bg-[#111111] hover:bg-[#2B2B2B] text-white text-xs font-bold"
+              className="pressable cursor-pointer min-h-[44px] px-4 rounded-md bg-[#111111] hover:bg-[#2B2B2B] text-white text-xs font-bold"
             >
               Buat Laporan
             </button>
@@ -246,23 +264,23 @@ export function HistoryView({
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-mono-tabular text-[11px] text-[#5C5B57]">
+                        <span className="font-mono-tabular text-xs text-[#5C5B57]">
                           {item.id}
                         </span>
-                        <span className="text-[11px] text-[#5C5B57]">
+                        <span className="text-xs text-[#5C5B57]">
                           · {item.mode === 'aduan' ? 'Aduan' : 'Darurat'}
                         </span>
                         {isPrivate ? (
-                          <span className="inline-flex items-center gap-1 font-mono-tabular text-[10px] font-bold uppercase text-[#B91C1C]">
-                            <LockSimple size={10} weight="bold" />
-                            Privat
+                          <span className="inline-flex items-center gap-1 text-xs font-bold text-[#B91C1C]">
+                            <LockSimple size={12} weight="bold" />
+                            Rahasia
                           </span>
                         ) : null}
                       </div>
-                      <h3 className="text-sm font-bold text-[#111111] mt-0.5">
+                      <h3 className="text-[15px] font-bold text-[#111111] mt-1">
                         {item.categoryLabel}
                       </h3>
-                      <div className="text-[11px] text-[#5C5B57]">
+                      <div className="text-xs text-[#5C5B57] mt-0.5">
                         {formatIndoTime(item.createdAt)} · {item.hamlet}
                       </div>
                     </div>
@@ -272,21 +290,29 @@ export function HistoryView({
                         type="button"
                         disabled={isRetrying}
                         onClick={() => onRetryQueued(item)}
-                        className="pressable cursor-pointer shrink-0 min-h-[32px] px-2.5 rounded-md bg-[#B91C1C] text-white text-[11px] font-bold inline-flex items-center gap-1 disabled:opacity-60"
+                        className="pressable cursor-pointer shrink-0 min-h-[44px] px-3 rounded-md bg-[#B91C1C] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-60"
                       >
-                        <CloudArrowUp size={13} weight="bold" />
+                        <CloudArrowUp size={15} weight="bold" />
                         {isRetrying ? 'Mengirim...' : 'Kirim Ulang'}
                       </button>
                     ) : operatorMode ? (
                       <button
                         type="button"
-                        onClick={() => onSyncStatus(item.id, STATUS_NEXT[item.status])}
-                        className="pressable cursor-pointer shrink-0 min-h-[32px] px-2.5 rounded-md border border-[#DFDDD6] bg-[#F7F6F3] hover:border-[#111111] font-mono-tabular text-[11px] font-semibold text-[#111111]"
+                        onClick={() =>
+                          onSyncStatus(item.id, STATUS_NEXT[item.status] ?? 'Ditangani')
+                        }
+                        className={`pressable cursor-pointer shrink-0 min-h-[44px] px-3 rounded-md border hover:border-[#111111] font-mono-tabular text-xs ${getStatusPillClass(
+                          item.status
+                        )}`}
                       >
                         {item.status}
                       </button>
                     ) : (
-                      <span className="shrink-0 px-2 py-1 rounded-md bg-[#F7F6F3] border border-[#DFDDD6] font-mono-tabular text-[11px] font-medium text-[#111111]">
+                      <span
+                        className={`shrink-0 px-2.5 py-1 rounded-md border font-mono-tabular text-xs ${getStatusPillClass(
+                          item.status
+                        )}`}
+                      >
                         {item.status}
                       </span>
                     )}
@@ -301,70 +327,69 @@ export function HistoryView({
                     />
                   ) : null}
 
-                  <p className="text-xs text-[#2F3437] leading-relaxed">{item.description}</p>
+                  <p className="text-[13px] text-[#2F3437] leading-relaxed">{item.description}</p>
 
-                  <div className="text-[11px] text-[#5C5B57]">
-                    <span className="font-semibold text-[#111111]">Tujuan: </span>
-                    {item.recipients.join(', ')}
+                  <div className="text-xs text-[#5C5B57] space-y-0.5">
+                    <div>
+                      <span className="font-semibold text-[#111111]">Tujuan: </span>
+                      {item.recipients.join(', ')}
+                    </div>
+                    <div className="font-mono-tabular text-xs text-[#5C5B57]">
+                      Lokasi: {item.location.lat.toFixed(4)}, {item.location.lng.toFixed(4)} ·{' '}
+                      Foto {formatBytes(item.photo.compressedBytes)}
+                    </div>
                   </div>
 
                   {item.officerNote ? (
-                    <div className="rounded-md bg-[#F7F6F3] border border-[#DFDDD6] px-3 py-2 text-xs text-[#111111]">
-                      <span className="font-semibold">Catatan petugas: </span>
+                    <div className="rounded-md bg-[#F7F6F3] border border-[#DFDDD6] px-3 py-2.5 text-xs text-[#111111] leading-relaxed">
+                      <span className="font-bold">Catatan petugas: </span>
                       {item.officerNote}
                     </div>
                   ) : null}
 
                   {itemFeedback?.id === item.id ? (
-                    <div className="text-[11px] font-medium text-[#5C5B57]">
+                    <div className="text-xs font-semibold text-[#111111]">
                       {itemFeedback.text}
                     </div>
                   ) : null}
 
-                  <div className="pt-2 border-t border-[#EFEEE9] flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                    <div className="flex items-center gap-3">
-                      <a
-                        href={mapsUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="font-mono-tabular font-semibold text-[#111111] underline underline-offset-2 inline-flex items-center gap-1"
+                  <div className="pt-2.5 border-t border-[#EFEEE9] flex flex-wrap gap-2">
+                    {!isQueued && item.deliveryMode === 'live' ? (
+                      <button
+                        type="button"
+                        disabled={syncingId === item.id}
+                        onClick={() => handleRefreshItem(item.id)}
+                        className="pressable cursor-pointer flex-1 min-w-[110px] min-h-[44px] px-3 rounded-md border border-[#111111] bg-[#111111] hover:bg-[#2B2B2B] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
                       >
-                        <MapPin size={13} weight="bold" />
-                        {item.location.lat.toFixed(4)}, {item.location.lng.toFixed(4)}
-                      </a>
-                      <span className="font-mono-tabular text-[#5C5B57]">
-                        {formatBytes(item.photo.compressedBytes)}
-                      </span>
-                    </div>
+                        <ArrowsClockwise
+                          size={14}
+                          weight="bold"
+                          className={syncingId === item.id ? 'animate-spin' : ''}
+                        />
+                        Cek Status
+                      </button>
+                    ) : null}
 
-                    <div className="flex items-center gap-3">
-                      {!isQueued && item.deliveryMode === 'live' ? (
-                        <button
-                          type="button"
-                          disabled={syncingId === item.id}
-                          onClick={() => handleRefreshItem(item.id)}
-                          className="pressable cursor-pointer inline-flex items-center gap-1 font-semibold text-[#5C5B57] hover:text-[#111111]"
-                        >
-                          <ArrowsClockwise
-                            size={13}
-                            weight="bold"
-                            className={syncingId === item.id ? 'animate-spin' : ''}
-                          />
-                          Cek status
-                        </button>
-                      ) : null}
+                    <a
+                      href={mapsUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="pressable flex-1 min-w-[96px] min-h-[44px] px-3 rounded-md border border-[#DFDDD6] bg-[#F7F6F3] hover:border-[#111111] text-xs font-bold text-[#111111] inline-flex items-center justify-center gap-1.5"
+                    >
+                      <MapPin size={14} weight="bold" />
+                      Peta
+                    </a>
 
-                      <a
-                        href={waUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 font-semibold text-[#111111] hover:underline"
-                      >
-                        <WhatsappLogo size={14} weight="bold" />
-                        Kirim WA
-                        <ArrowUpRight size={11} weight="bold" />
-                      </a>
-                    </div>
+                    <a
+                      href={waUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="pressable flex-1 min-w-[104px] min-h-[44px] px-3 rounded-md border border-[#DFDDD6] bg-white hover:border-[#111111] text-xs font-bold text-[#111111] inline-flex items-center justify-center gap-1.5"
+                    >
+                      <WhatsappLogo size={15} weight="bold" />
+                      Kirim WA
+                      <ArrowUpRight size={12} weight="bold" />
+                    </a>
                   </div>
                 </article>
               );

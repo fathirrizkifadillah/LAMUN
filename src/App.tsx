@@ -3,9 +3,11 @@ import {
   BookOpen,
   ClockCounterClockwise,
   Megaphone,
+  PhoneCall,
   SlidersHorizontal,
   WifiSlash,
 } from '@phosphor-icons/react';
+import { EmergencyCallModal } from './components/EmergencyCallModal';
 import { GuidebookView } from './components/GuidebookView';
 import { HistoryView } from './components/HistoryView';
 import { OperatorModal } from './components/OperatorModal';
@@ -42,6 +44,7 @@ export function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('lapor');
   const [operatorMode, setOperatorMode] = useState<boolean>(getInitialOperatorMode);
   const [operatorModalOpen, setOperatorModalOpen] = useState<boolean>(false);
+  const [emergencyCallOpen, setEmergencyCallOpen] = useState<boolean>(false);
   const [lastSubmitted, setLastSubmitted] = useState<ReportRecord | null>(null);
   const [reports, setReports] = useState<ReportRecord[]>(() =>
     loadVillageReports(getInitialVillageId())
@@ -143,10 +146,10 @@ export function App() {
     <div className="min-h-[100dvh] flex flex-col bg-[#F7F6F3] text-[#111111]">
       {/* Mobile Sticky Header */}
       <header className="lg:hidden sticky top-0 z-30 bg-[#F7F6F3]/95 backdrop-blur-sm border-b border-[#DFDDD6]">
-        <div className="max-w-[540px] mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div className="max-w-[540px] mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div
-              className="w-8 h-8 rounded-md bg-[#111111] flex items-center justify-center shrink-0"
+              className="w-9 h-9 rounded-md bg-[#111111] flex items-center justify-center shrink-0"
               aria-hidden="true"
             >
               <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none">
@@ -167,24 +170,26 @@ export function App() {
                   {village.villageName}
                 </span>
               </div>
-              <p className="text-[11px] text-[#5C5B57] truncate leading-tight">
+              <p className="text-xs text-[#5C5B57] truncate leading-tight">
                 {village.districtInfo}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            <span className="w-2 h-2 rounded-full bg-[#B91C1C]" aria-hidden="true" />
-            <span className="font-mono-tabular text-[11px] font-semibold text-[#111111]">
-              Siaga
-            </span>
-          </div>
+          <button
+            type="button"
+            onClick={() => setEmergencyCallOpen(true)}
+            className="pressable cursor-pointer shrink-0 min-h-[44px] px-3 rounded-md border border-[#DFDDD6] bg-white hover:border-[#B91C1C] text-xs font-bold text-[#B91C1C] inline-flex items-center gap-1.5"
+          >
+            <PhoneCall size={15} weight="bold" />
+            <span>Telepon</span>
+          </button>
         </div>
 
         {!isOnline ? (
-          <div className="bg-[#111111] text-white px-4 py-1.5 text-[11px] font-medium flex items-center justify-center gap-1.5">
-            <WifiSlash size={13} weight="bold" />
-            Sedang offline — laporan akan masuk ke antrean perangkat ini
+          <div className="bg-[#111111] text-white px-4 py-2 text-xs font-medium flex items-center justify-center gap-1.5">
+            <WifiSlash size={14} weight="bold" />
+            Sedang offline — laporan akan disimpan di HP ini dulu
           </div>
         ) : null}
       </header>
@@ -277,7 +282,18 @@ export function App() {
               >
                 <span className="inline-flex items-center gap-2.5">
                   <BookOpen size={17} weight="bold" />
-                  Panduan &amp; Pasang PWA
+                  Panduan &amp; Pasang di HP
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setEmergencyCallOpen(true)}
+                className="pressable cursor-pointer w-full min-h-[44px] px-3 rounded-md border border-[#DFDDD6] bg-white hover:border-[#B91C1C] flex items-center justify-between text-sm font-semibold text-[#B91C1C] mt-3"
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <PhoneCall size={17} weight="bold" />
+                  Telepon Darurat (112)
                 </span>
               </button>
             </nav>
@@ -285,21 +301,21 @@ export function App() {
 
           <div className="pt-6 border-t border-[#DFDDD6] space-y-3 text-xs text-[#5C5B57]">
             <div className="space-y-1">
-              <div className="font-mono-tabular text-[11px] font-semibold text-[#111111]">
-                {API_ENDPOINT ? 'Status: Backend Aktif' : 'Status: Mode Lokal'}
+              <div className="text-xs font-bold text-[#111111]">
+                {API_ENDPOINT ? 'Layanan Siaga Aktif' : 'Mode Uji Lokal'}
               </div>
-              <p className="text-[11px] leading-relaxed">
-                Arsip otomatis ke Google Drive &amp; Sheets resmi {village.villageName}.
+              <p className="text-xs leading-relaxed">
+                Laporan langsung diteruskan ke perangkat {village.villageName} dan instansi terkait.
               </p>
             </div>
 
             <button
               type="button"
               onClick={() => setOperatorModalOpen(true)}
-              className="pressable cursor-pointer min-h-[36px] px-2.5 -ml-2.5 rounded-md text-xs font-semibold text-[#5C5B57] hover:text-[#111111] hover:bg-[#EFEEE9] inline-flex items-center gap-1.5"
+              className="pressable cursor-pointer min-h-[44px] px-2.5 -ml-2.5 rounded-md text-xs font-semibold text-[#5C5B57] hover:text-[#111111] hover:bg-[#EFEEE9] inline-flex items-center gap-1.5"
             >
               <SlidersHorizontal size={14} weight="bold" />
-              Panel Pengelola
+              Pengaturan Pengelola
             </button>
           </div>
         </aside>
@@ -351,7 +367,7 @@ export function App() {
           <button
             type="button"
             onClick={() => switchTab('lapor')}
-            className={`pressable cursor-pointer min-h-[56px] py-2 flex flex-col items-center justify-center gap-1 text-[11px] font-bold ${
+            className={`pressable cursor-pointer min-h-[58px] py-2 flex flex-col items-center justify-center gap-1 text-xs font-bold ${
               activeTab === 'lapor' ? 'text-[#111111]' : 'text-[#5C5B57]'
             }`}
           >
@@ -362,7 +378,7 @@ export function App() {
           <button
             type="button"
             onClick={() => switchTab('riwayat')}
-            className={`pressable cursor-pointer min-h-[56px] py-2 flex flex-col items-center justify-center gap-1 text-[11px] font-bold relative ${
+            className={`pressable cursor-pointer min-h-[58px] py-2 flex flex-col items-center justify-center gap-1 text-xs font-bold relative ${
               activeTab === 'riwayat' ? 'text-[#111111]' : 'text-[#5C5B57]'
             }`}
           >
@@ -372,7 +388,7 @@ export function App() {
             />
             <span>Riwayat</span>
             {reports.length > 0 ? (
-              <span className="absolute top-1.5 right-[25%] min-w-[16px] h-[16px] px-1 rounded-sm bg-[#111111] text-white font-mono-tabular text-[10px] flex items-center justify-center">
+              <span className="absolute top-1.5 right-[23%] min-w-[18px] h-[18px] px-1 rounded-sm bg-[#111111] text-white font-mono-tabular text-[11px] font-bold flex items-center justify-center">
                 {reports.length}
               </span>
             ) : null}
@@ -381,7 +397,7 @@ export function App() {
           <button
             type="button"
             onClick={() => switchTab('panduan')}
-            className={`pressable cursor-pointer min-h-[56px] py-2 flex flex-col items-center justify-center gap-1 text-[11px] font-bold ${
+            className={`pressable cursor-pointer min-h-[58px] py-2 flex flex-col items-center justify-center gap-1 text-xs font-bold ${
               activeTab === 'panduan' ? 'text-[#111111]' : 'text-[#5C5B57]'
             }`}
           >
@@ -390,6 +406,13 @@ export function App() {
           </button>
         </div>
       </nav>
+
+      {/* Emergency Direct Voice Call Sheet */}
+      <EmergencyCallModal
+        open={emergencyCallOpen}
+        village={village}
+        onClose={() => setEmergencyCallOpen(false)}
+      />
 
       {/* Discreet Operator Modal */}
       <OperatorModal

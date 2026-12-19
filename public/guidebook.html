@@ -375,6 +375,25 @@
       }
 
       @media (max-width: 720px) {
+        .toolbar {
+          padding: 10px 14px;
+        }
+        .toolbar-inner {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 8px;
+        }
+        .toolbar-actions {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+        }
+        .btn {
+          justify-content: center;
+          min-height: 44px;
+          padding: 0 10px;
+          white-space: nowrap;
+        }
         .sheet {
           margin: 0;
           border: 0;
@@ -663,16 +682,17 @@
               <div class="step-title">Izinkan lokasi GPS &amp; potret kondisi lapangan</div>
               <p class="muted" style="margin: 0">
                 Begitu halaman terbuka, HP akan menanyakan izin lokasi. Tekan
-                <strong>Izinkan</strong> agar koordinat Google Maps langsung terkunci otomatis.
-                Lalu tekan kotak <strong>Potret Kondisi Lapangan</strong> untuk memotret
-                (atau pilih dari Galeri). Foto akan diperkecil otomatis agar tetap mudah
-                terkirim saat sinyal lemah.
+                <strong>Izinkan</strong> agar titik peta langsung terkunci otomatis (tampil
+                <em>Lokasi HP Terkunci</em>). Lalu tekan kotak <strong>Potret Kejadian
+                Sekarang</strong> untuk memotret (atau <strong>Pilih dari Galeri</strong>).
+                Foto akan diperkecil otomatis agar hemat kuota dan tetap terkirim di sinyal lemah.
               </p>
               <p class="muted" style="margin: 6px 0 0; font-size: 12.5px">
                 <em>Jika GPS gagal terkunci:</em> tarik layar atas HP, pastikan tombol
-                <strong>Lokasi</strong> menyala, lalu tekan <strong>Coba Lagi</strong>. Jika
-                tetap tidak terbaca di dalam ruangan, tekan <strong>Titik Desa Muncang</strong>
-                lalu jelaskan patokan alamat di kolom keterangan.
+                <strong>Lokasi</strong> menyala, lalu tekan <strong>Coba Lagi</strong> (atau
+                <strong>Ambil Ulang GPS</strong> bila titik kurang pas). Jika tetap tidak
+                terbaca di dalam ruangan, tekan <strong>Titik Desa Muncang</strong> lalu
+                jelaskan patokan alamat di kolom keterangan.
               </p>
             </div>
           </li>
@@ -683,13 +703,13 @@
               <div class="step-title">Pilih jenis kejadian, dusun, &amp; pihak tujuan</div>
               <p class="muted" style="margin: 0">
                 Ketuk kotak jenis kejadian yang sesuai — atau pilih
-                <strong>Lainnya (Tulis Sendiri)</strong> bila kejadiannya tidak ada di daftar
-                (seperti kecelakaan, orang hilang, atau usulan lain). Lalu pilih
-                <strong>Wilayah / Dusun</strong>. Bagi pengendara atau tamu luar desa yang tidak
-                hafal dusun setempat, cukup pilih <strong>Tidak tahu / Pendatang</strong>. Di
-                bagian <strong>Kirim Ke Pihak Terkait</strong>, tujuan utama sudah otomatis
-                tercentang, dan Anda dapat menambah atau melepas pilihan (Dusun Setempat,
-                Pemerintah Desa, BPBD, Damkar, Polsek, atau Bidan Desa).
+                <strong>Kejadian Lainnya (Tulis Sendiri)</strong> /
+                <strong>Aduan Lainnya (Tulis Sendiri)</strong> bila tidak ada di daftar
+                (seperti kecelakaan, orang hilang, atau usulan lain). Lalu pilih nama
+                <strong>Dusun</strong> (atau <strong>Tidak tahu / Pendatang</strong> bagi tamu
+                luar desa). Pihak penerima sudah otomatis dipilih; ketuk tombol
+                <strong>Ubah</strong> bila ingin menambah atau melepas tujuan (Dusun, Desa,
+                BPBD, Damkar, Polsek, atau Bidan Desa).
               </p>
             </div>
           </li>
@@ -821,23 +841,26 @@
           <li class="keep-together">
             <div class="step-num">01</div>
             <div>
-              <div class="step-title">Buka Google Sheets <span class="mono">LOG LAPORAN LAMUN</span></div>
+              <div class="step-title">Cara Tercepat: Klik tombol langsung di Telegram</div>
               <p class="muted" style="margin: 0">
-                Dapat dibuka dari HP (aplikasi Google Sheets) maupun laptop kantor desa dengan
-                akun Gmail resmi desa.
+                Di bawah setiap laporan yang masuk ke grup Telegram petugas, cukup tekan tombol
+                <strong>Tangani</strong>, <strong>Selesai</strong>, atau
+                <strong>Tidak Valid</strong>. Google Sheets langsung ter-update otomatis beserta
+                nama petugas dan jamnya. Untuk menambah keterangan khusus dari Telegram, ketik:
+                <span class="mono">/catatan ID_LAPORAN isi catatan</span>.
               </p>
             </div>
           </li>
           <li class="keep-together">
             <div class="step-num">02</div>
             <div>
-              <div class="step-title">Ubah kolom Status &amp; isi Catatan Petugas</div>
+              <div class="step-title">Atau pilih dropdown Status di Google Sheets</div>
               <p class="muted" style="margin: 0">
-                Ganti isi kolom <strong>Status</strong> dari <em>Menunggu</em> menjadi
-                <em>Ditangani</em> atau <em>Selesai</em>. Tambahkan keterangan singkat di kolom
-                <strong>Catatan Petugas</strong> (contoh: <em>Tim dusun dan relawan sudah di
-                lokasi membersihkan material</em>). Warga yang mengecek ID laporannya akan
-                langsung melihat pembaruan tersebut.
+                Buka Google Sheets <span class="mono">LOG LAPOR MUNCANG</span> (dari HP maupun
+                laptop kantor desa), pilih status lewat dropdown di kolom <strong>Status</strong>
+                (<em>Menunggu</em>, <em>Ditangani</em>, <em>Selesai</em>, <em>Tidak Valid</em>),
+                lalu tulis keterangan tindak lanjut di kolom <strong>Catatan Petugas</strong>.
+                Warga yang mengetuk <strong>Cek Status</strong> akan langsung melihat pembaruannya.
               </p>
             </div>
           </li>

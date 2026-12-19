@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { ArrowsLeftRight, Check, Trash, X } from '@phosphor-icons/react';
 import { API_ENDPOINT, VILLAGES } from '../config/villages';
 import type { ReportRecord, VillageConfig } from '../types/lamun';
@@ -23,6 +24,20 @@ export function OperatorModal({
   onToggleOperatorMode,
   onClearLocalReports,
 }: OperatorModalProps) {
+  const [confirmClear, setConfirmClear] = useState(false);
+
+  useEffect(() => {
+    if (!open) {
+      setConfirmClear(false);
+      return;
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const isLive = Boolean(API_ENDPOINT);
@@ -33,25 +48,29 @@ export function OperatorModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="operator-modal-title"
+      onClick={onClose}
     >
-      <div className="view-reveal w-full sm:max-w-md bg-white border border-[#DFDDD6] rounded-t-md sm:rounded-md overflow-hidden max-h-[88dvh] flex flex-col">
+      <div
+        className="view-reveal w-full sm:max-w-md bg-white border border-[#DFDDD6] rounded-t-md sm:rounded-md overflow-hidden max-h-[88dvh] flex flex-col pb-[env(safe-area-inset-bottom)]"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
-        <div className="px-4 py-3.5 border-b border-[#DFDDD6] flex items-center justify-between">
+        <div className="px-4 py-3.5 border-b border-[#DFDDD6] flex items-center justify-between gap-3">
           <div>
             <h2 id="operator-modal-title" className="text-sm font-bold text-[#111111]">
-              Panel Pengelola &amp; Pengujian
+              Pengaturan Pengelola &amp; Pengujian
             </h2>
-            <p className="text-[11px] text-[#5C5B57]">
-              Konfigurasi multi-desa dan status koneksi backend
+            <p className="text-xs text-[#5C5B57]">
+              Khusus petugas / mahasiswa KKN
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup panel"
-            className="pressable cursor-pointer w-9 h-9 rounded-md border border-[#DFDDD6] hover:border-[#111111] flex items-center justify-center text-[#111111]"
+            className="pressable cursor-pointer w-11 h-11 rounded-md border border-[#DFDDD6] hover:border-[#111111] flex items-center justify-center text-[#111111] shrink-0"
           >
-            <X size={16} weight="bold" />
+            <X size={18} weight="bold" />
           </button>
         </div>
 
@@ -119,19 +138,22 @@ export function OperatorModal({
           </div>
 
           {/* Testing Helper Toggle */}
-          <div className="pt-3 border-t border-[#DFDDD6] flex items-center justify-between gap-3">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={operatorMode}
+            onClick={onToggleOperatorMode}
+            className="pressable cursor-pointer w-full pt-3 border-t border-[#DFDDD6] min-h-[52px] flex items-center justify-between gap-3 text-left"
+          >
             <div>
               <div className="font-semibold text-[#111111]">Alat Bantu Pengujian Laptop</div>
-              <div className="text-[11px] text-[#5C5B57]">
+              <div className="text-xs text-[#5C5B57]">
                 Menampilkan tombol Lampiran Uji, Titik Desa, &amp; ubah status di Riwayat
               </div>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={operatorMode}
-              onClick={onToggleOperatorMode}
-              className={`cursor-pointer relative inline-flex h-6 w-11 shrink-0 items-center rounded-md border transition-colors duration-150 ${
+            <span
+              aria-hidden="true"
+              className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-md border transition-colors duration-150 ${
                 operatorMode
                   ? 'bg-[#111111] border-[#111111]'
                   : 'bg-[#DFDDD6] border-[#C5C2B8]'
@@ -142,8 +164,8 @@ export function OperatorModal({
                   operatorMode ? 'translate-x-5' : 'translate-x-0.5'
                 }`}
               />
-            </button>
-          </div>
+            </span>
+          </button>
 
           {/* Latest Payload Preview (Telegram & Sheets structure) */}
           {latestReport ? (
@@ -169,19 +191,43 @@ export function OperatorModal({
             </div>
           ) : null}
 
-          {/* Reset Local Cache */}
-          <div className="pt-3 border-t border-[#DFDDD6] flex items-center justify-between">
-            <span className="text-[11px] text-[#5C5B57]">
-              Hapus riwayat lokal di browser ini
+          {/* Reset Local Cache (2-step confirmation) */}
+          <div className="pt-3 border-t border-[#DFDDD6] flex items-center justify-between gap-3">
+            <span className="text-xs text-[#5C5B57]">
+              {confirmClear
+                ? 'Hapus semua riwayat lokal di perangkat ini?'
+                : 'Hapus riwayat lokal di browser ini'}
             </span>
-            <button
-              type="button"
-              onClick={onClearLocalReports}
-              className="pressable cursor-pointer min-h-[36px] px-3 rounded-md border border-[#DFDDD6] hover:border-[#B91C1C] hover:text-[#B91C1C] text-xs font-semibold inline-flex items-center gap-1.5"
-            >
-              <Trash size={14} weight="bold" />
-              Bersihkan
-            </button>
+            {confirmClear ? (
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setConfirmClear(false)}
+                  className="pressable cursor-pointer min-h-[44px] px-3 rounded-md border border-[#DFDDD6] text-xs font-semibold text-[#5C5B57]"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClearLocalReports();
+                    setConfirmClear(false);
+                  }}
+                  className="pressable cursor-pointer min-h-[44px] px-3 rounded-md bg-[#B91C1C] text-white text-xs font-bold"
+                >
+                  Ya, Hapus
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmClear(true)}
+                className="pressable cursor-pointer shrink-0 min-h-[44px] px-3 rounded-md border border-[#DFDDD6] hover:border-[#B91C1C] hover:text-[#B91C1C] text-xs font-semibold inline-flex items-center gap-1.5"
+              >
+                <Trash size={14} weight="bold" />
+                Bersihkan
+              </button>
+            )}
           </div>
         </div>
       </div>
