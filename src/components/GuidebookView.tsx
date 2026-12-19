@@ -28,6 +28,14 @@ export function GuidebookView({
   const [installOs, setInstallOs] = useState<'android' | 'ios'>(() =>
     isIosDevice() ? 'ios' : 'android'
   );
+  const publicAgencyList = village.agencies
+    .filter((a) => a.allowInPublic)
+    .map((a) => a.label)
+    .join(', ');
+  const privateAgencyList = village.agencies
+    .filter((a) => a.allowInPrivate)
+    .map((a) => a.label)
+    .join(' dan ');
 
   return (
     <div className="view-reveal pb-28 lg:pb-12 space-y-6">
@@ -274,9 +282,9 @@ export function GuidebookView({
               </h3>
               <p className="text-xs text-[#5C5B57] leading-relaxed">
                 Pilih dusun tempat kejadian (jika Anda pendatang dan tidak tahu nama dusunnya,
-                pilih <em>Tidak tahu / Pendatang</em>). Pihak tujuan sudah dicentang otomatis
-                sesuai jenis kejadian, namun Anda boleh menambah atau melepas pilihan seperti
-                Dusun Setempat, Desa, Polsek, Damkar, atau Bidan Desa.
+                pilih <em>Tidak tahu / Pendatang</em>). Pihak tujuan sudah dipilih otomatis
+                sesuai jenis kejadian, namun Anda boleh ketuk <strong>Ubah</strong> untuk
+                menambah atau melepas pilihan ({publicAgencyList}).
               </p>
             </div>
           </div>
@@ -308,10 +316,10 @@ export function GuidebookView({
         </h2>
         <p className="text-xs text-[#5C5B57] leading-relaxed">
           Begitu Anda memilih kategori <strong>Tindak Kriminal</strong> atau{' '}
-          <strong>Kekerasan / KDRT</strong>, pilihan kirim anonim otomatis menyala dan tujuan
-          grup terbuka langsung dikunci. Laporan tersebut tidak pernah masuk ke grup warga,
-          hanya diteruskan ke Kepala Desa dan Bhabinkamtibmas/Polsek dengan arsip foto yang
-          tertutup.
+          <strong>Kekerasan / KDRT</strong>, pilihan rahasiakan nama otomatis menyala dan
+          tujuan grup terbuka langsung dikunci. Laporan tersebut tidak pernah masuk ke grup
+          umum, hanya diteruskan ke <strong>{privateAgencyList}</strong> dengan arsip foto
+          yang tertutup.
         </p>
       </section>
 

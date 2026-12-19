@@ -8,8 +8,10 @@
  *    - Log_Privat (Sensitif: Kriminal, KDRT, atau laporan ditandai privat — foto Drive terkunci)
  *    - Log_Aduan  (Aduan Warga non-darurat: Jalan, PJU, Saluran, Fasilitas)
  * 3. Catat Wilayah/Dusun, Tujuan Multi-Pihak, Status, dan Catatan Petugas
- * 4. Routing Telegram Bot per-instansi (TG_CHAT_DUSUN, TG_CHAT_DESA, TG_CHAT_BPBD,
- *    TG_CHAT_DAMKAR, TG_CHAT_POLSEK, TG_CHAT_BIDAN, TG_CHAT_KADES_PRIVAT, TG_CHAT_SATGAS_PPA)
+ * 4. Routing Telegram Bot per-pihak sesuai struktur Desa Muncang:
+ *    - Publik: TG_CHAT_DESA, TG_CHAT_RPB, TG_CHAT_KADUS, TG_CHAT_KESRA, TG_CHAT_SEKDES
+ *    - Privat: TG_CHAT_KESRA_PRIVAT, TG_CHAT_KADUS_PRIVAT
+ *    (tetap mendukung kunci desa mitra: TG_CHAT_DUSUN, TG_CHAT_BPBD, TG_CHAT_DAMKAR, TG_CHAT_POLSEK, dll.)
  *    dengan fallback otomatis ke TELEGRAM_CHAT_ID_PUBLIC / ADUAN / PRIVATE
  * 5. Tombol inline di Telegram ([Tangani] [Selesai] [Tidak Valid]) & perintah /catatan + /id
  *    yang langsung memperbarui Status & Catatan Petugas di Google Sheets secara otomatis
@@ -23,8 +25,17 @@ var KNOWN_TG_KEYS_ = [
   'TELEGRAM_CHAT_ID_PUBLIC',
   'TELEGRAM_CHAT_ID_ADUAN',
   'TELEGRAM_CHAT_ID_PRIVATE',
-  'TG_CHAT_DUSUN',
+  // Struktur Desa Muncang (Publik)
   'TG_CHAT_DESA',
+  'TG_CHAT_RPB',
+  'TG_CHAT_KADUS',
+  'TG_CHAT_KESRA',
+  'TG_CHAT_SEKDES',
+  // Struktur Desa Muncang (Privat)
+  'TG_CHAT_KESRA_PRIVAT',
+  'TG_CHAT_KADUS_PRIVAT',
+  // Kunci kompatibel untuk desa mitra / pengujian lama
+  'TG_CHAT_DUSUN',
   'TG_CHAT_BPBD',
   'TG_CHAT_DAMKAR',
   'TG_CHAT_POLSEK',
@@ -550,15 +561,25 @@ function resolveTelegramTargets_(props, data) {
   var defaultPrivate = trimProp_(props, 'TELEGRAM_CHAT_ID_PRIVATE');
 
   var publicMap = {
-    dusun: 'TG_CHAT_DUSUN',
-    desa: 'TG_CHAT_DESA',
-    bpbd: 'TG_CHAT_BPBD',
-    damkar: 'TG_CHAT_DAMKAR',
-    polsek: 'TG_CHAT_POLSEK',
-    bidan: 'TG_CHAT_BIDAN',
+    // Struktur resmi Desa Muncang
+    desa: ['TG_CHAT_DESA'],
+    rpb: ['TG_CHAT_RPB', 'TG_CHAT_BPBD'],
+    kadus: ['TG_CHAT_KADUS', 'TG_CHAT_DUSUN'],
+    kesra: ['TG_CHAT_KESRA'],
+    sekdes: ['TG_CHAT_SEKDES'],
+    // Kunci kompatibel desa mitra
+    dusun: ['TG_CHAT_DUSUN', 'TG_CHAT_KADUS'],
+    bpbd: ['TG_CHAT_BPBD', 'TG_CHAT_RPB'],
+    damkar: ['TG_CHAT_DAMKAR'],
+    polsek: ['TG_CHAT_POLSEK'],
+    bidan: ['TG_CHAT_BIDAN'],
   };
 
   var privateMap = {
+    // Struktur resmi Desa Muncang (ketat terpisah dari publik)
+    kesra_privat: ['TG_CHAT_KESRA_PRIVAT'],
+    kadus_privat: ['TG_CHAT_KADUS_PRIVAT'],
+    // Kunci kompatibel desa mitra
     kades_privat: ['TG_CHAT_KADES_PRIVAT'],
     polsek: ['TG_CHAT_POLSEK_PRIVAT', 'TG_CHAT_POLSEK'],
     satgas_ppa: ['TG_CHAT_SATGAS_PPA'],
@@ -599,8 +620,17 @@ function resolveTelegramTargets_(props, data) {
       needsFallback = true;
     } else {
       for (var j = 0; j < recipientIds.length; j++) {
-        var propKey = publicMap[recipientIds[j]];
-        var targetChat = propKey ? trimProp_(props, propKey) : '';
+        var pubKeys = publicMap[recipientIds[j]];
+        var targetChat = '';
+        if (pubKeys) {
+          for (var m = 0; m < pubKeys.length; m++) {
+            var pubVal = trimProp_(props, pubKeys[m]);
+            if (pubVal) {
+              targetChat = pubVal;
+              break;
+            }
+          }
+        }
         if (targetChat) {
           addChatIds_(chatIds, targetChat);
         } else {

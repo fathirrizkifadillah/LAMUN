@@ -180,13 +180,30 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
     setMissingField((prev) => (prev === 'customTitle' ? null : prev));
   };
 
+  const privateAgencies = useMemo(
+    () => village.agencies.filter((agency) => agency.allowInPrivate),
+    [village.agencies]
+  );
+
+  const defaultPrivateIds = useMemo(
+    () => privateAgencies.map((agency) => agency.id),
+    [privateAgencies]
+  );
+
+  const privateAgencySummary = useMemo(
+    () => privateAgencies.map((agency) => agency.label).join(' & '),
+    [privateAgencies]
+  );
+
   const handleToggleCustomPrivate = () => {
     triggerHaptic(12);
     const next = !customPrivate;
     setCustomPrivate(next);
     setAgencyHint(null);
     if (next) {
-      setSelectedAgencyIds(['kades_privat', 'polsek']);
+      setSelectedAgencyIds(
+        defaultPrivateIds.length > 0 ? defaultPrivateIds : selectedCategory.defaultAgencyIds
+      );
       setIsAnonymous(true);
     } else {
       setSelectedAgencyIds(selectedCategory.defaultAgencyIds);
@@ -393,8 +410,8 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
           resolvedRecipientIds.length > 0
             ? resolvedRecipientIds
             : isPrivate
-            ? ['kades_privat']
-            : ['desa'],
+            ? defaultPrivateIds.slice(0, 1)
+            : [village.agencies.find((a) => a.allowInPublic)?.id || 'desa'],
         recipients:
           resolvedRecipientLabels.length > 0
             ? resolvedRecipientLabels
@@ -839,7 +856,8 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
                   {customPrivate ? <Check size={12} weight="bold" /> : null}
                 </span>
                 <span className="font-semibold text-[#111111] leading-snug">
-                  Rahasiakan jalur laporan ini (hanya dikirim ke Kades &amp; Polsek)
+                  Rahasiakan jalur laporan ini (hanya dikirim ke{' '}
+                  {privateAgencySummary || 'pihak berwenang'})
                 </span>
               </button>
             ) : null}
