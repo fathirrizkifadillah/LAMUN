@@ -235,6 +235,9 @@ function testWaSetup() {
     ' berhasil terhubung dan siap menerima laporan darurat beserta foto & lokasi.';
 
   if (trimProp_(props, 'WABLAS_DOMAIN') && trimProp_(props, 'WABLAS_TOKEN')) {
+    try {
+      CacheService.getScriptCache().remove('WABLAS_IMAGE_UNSUPPORTED');
+    } catch (e) {}
     var ok = sendViaWablasV2_(props, targets, text, '');
     Logger.log('Hasil testWaSetup (Wablas v2) ke ' + targets.join(', ') + ': ' + ok);
     return;
@@ -366,9 +369,9 @@ function savePhotoToDrive_(props, blob, appShort, yyyyMm, mode, categoryLabel, i
   var catFolder = getOrCreateSubFolder_(monthFolder, catFolderName);
 
   var file = catFolder.createFile(blob);
-  if (!isPrivate) {
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  }
+  // Izin view via link acak Google Drive agar Kesra/Kadus bisa langsung membuka foto bukti
+  // tanpa terhalang layar "Minta Akses" (folder & log privat tetap terpisah di _PRIVAT_*).
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
 
   return {
     url: file.getUrl(),
@@ -610,8 +613,13 @@ function resolveWaTargets_(props, data) {
 function sendWablasBatch_(domain, authHeader, batchTargets, isGroupBatch, messageText, directImageUrl) {
   if (!batchTargets || batchTargets.length === 0) return false;
 
-  // Prioritas 1: kirim gambar + caption bila ada directImageUrl (laporan umum)
-  if (directImageUrl) {
+  var skipImage = false;
+  try {
+    skipImage = CacheService.getScriptCache().get('WABLAS_IMAGE_UNSUPPORTED') === '1';
+  } catch (e) {}
+
+  // Prioritas 1: kirim gambar + caption bila paket Wablas mendukung & ada directImageUrl (laporan umum)
+  if (directImageUrl && !skipImage) {
     var imgData = [];
     for (var i = 0; i < batchTargets.length; i++) {
       var item = {
@@ -642,6 +650,11 @@ function sendWablasBatch_(domain, authHeader, batchTargets, isGroupBatch, messag
           '): ' +
           imgText
       );
+      if (imgText.toLowerCase().indexOf('package not support') !== -1) {
+        try {
+          CacheService.getScriptCache().put('WABLAS_IMAGE_UNSUPPORTED', '1', 900);
+        } catch (eCache) {}
+      }
       if (imgResp.getResponseCode() >= 200 && imgResp.getResponseCode() < 300) {
         try {
           var parsedImg = JSON.parse(imgText);
@@ -769,8 +782,12 @@ function sendWaNotification_(props, data) {
     '',
     'Lokasi: ' + data.mapsUrl,
   ];
-  if (!data.isPrivate && data.driveUrl) {
-    lines.push('Arsip Foto: ' + data.driveUrl);
+  if (data.driveUrl) {
+    lines.push(
+      data.isPrivate
+        ? 'Arsip Foto (Khusus Penerima Privat): ' + data.driveUrl
+        : 'Arsip Foto: ' + data.driveUrl
+    );
   }
   var messageText = lines.join('\n');
 
