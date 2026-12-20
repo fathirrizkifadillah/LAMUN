@@ -4,6 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Buku Panduan LAMUN — Lapor Muncang</title>
+    <meta
+      name="description"
+      content="Buku panduan lengkap warga dan perangkat Desa Muncang: cara pasang LAMUN di HP, cara melapor darurat/aduan, dan panduan pengelolaan data."
+    />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Buku Panduan LAMUN — Lapor Muncang" />
+    <meta
+      property="og:description"
+      content="Panduan cetak A4/PDF cara pakai dan pasang LAMUN untuk warga serta perangkat Desa Muncang."
+    />
+    <meta property="og:image" content="https://lamun.vedora.my.id/icons/icon-512.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -374,9 +386,15 @@
         page-break-inside: avoid;
       }
 
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
       @media (max-width: 720px) {
         .toolbar {
-          padding: 10px 14px;
+          padding: 10px 12px;
         }
         .toolbar-inner {
           flex-direction: column;
@@ -391,14 +409,26 @@
         .btn {
           justify-content: center;
           min-height: 44px;
-          padding: 0 10px;
+          padding: 0 8px;
+          font-size: 12px;
           white-space: nowrap;
         }
         .sheet {
           margin: 0;
           border: 0;
           border-radius: 0;
-          padding: 24px 18px 48px;
+          padding: 20px 14px 48px;
+        }
+        table {
+          table-layout: fixed;
+          width: 100%;
+          font-size: 12px;
+        }
+        th,
+        td {
+          padding: 7px 6px;
+          overflow-wrap: anywhere;
+          word-break: break-word;
         }
         .doc-header {
           flex-direction: column;
@@ -800,6 +830,7 @@
           Perangkat desa tidak perlu mempelajari panel admin baru.
         </p>
 
+        <div class="table-wrap">
         <table>
           <thead>
             <tr>
@@ -836,6 +867,7 @@
             </tr>
           </tbody>
         </table>
+        </div>
 
         <h3>Cara Memperbarui Status Penanganan (Agar Terbaca di HP Warga)</h3>
         <ol class="steps">

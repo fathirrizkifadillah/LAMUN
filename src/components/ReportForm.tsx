@@ -314,12 +314,19 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
     setMissingField((prev) => (prev === 'location' ? null : prev));
   };
 
-  const appendQuickTag = (tag: string) => {
+  const toggleQuickTag = (tag: string) => {
     triggerHaptic(10);
     setDescription((prev) => {
       const trimmed = prev.trim();
+      const escaped = tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const hasTag = new RegExp(`(^|\\.\\s*)${escaped}(?=(\\.|$))`, 'i').test(trimmed);
+      if (hasTag) {
+        return trimmed
+          .replace(new RegExp(`(^|\\.\\s*)${escaped}\\.?\\s*`, 'i'), '$1')
+          .replace(/^\.\s*|\.\s*$/g, '')
+          .trim();
+      }
       if (!trimmed) return tag;
-      if (trimmed.toLowerCase().includes(tag.toLowerCase())) return prev;
       return `${trimmed}. ${tag}`;
     });
     setFormError(null);
@@ -821,6 +828,7 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
                 ref={customTitleRef}
                 id="custom-category-title"
                 type="text"
+                maxLength={80}
                 value={customTitle}
                 onChange={(e) => {
                   setCustomTitle(e.target.value);
@@ -829,8 +837,8 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
                 }}
                 placeholder={
                   mode === 'darurat'
-                    ? 'Misal: Kecelakaan motor, pohon tumbang...'
-                    : 'Misal: Air bersih mati, usulan kerja bakti...'
+                    ? 'Misal: Kecelakaan, pohon tumbang...'
+                    : 'Misal: Air mati, usulan kerja bakti...'
                 }
                 className={`w-full min-h-[48px] rounded-md border bg-white px-3.5 text-base sm:text-sm text-[#111111] placeholder:text-[#8A8882] focus:outline-none ${
                   missingField === 'customTitle' ? 'border-[#B91C1C]' : 'border-[#111111]'
@@ -1003,7 +1011,8 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
                   <button
                     key={tag}
                     type="button"
-                    onClick={() => appendQuickTag(tag)}
+                    aria-pressed={alreadyAdded}
+                    onClick={() => toggleQuickTag(tag)}
                     className={`pressable cursor-pointer min-h-[44px] px-3.5 rounded-md border text-[13px] font-semibold inline-flex items-center gap-1.5 ${
                       alreadyAdded
                         ? 'border-[#111111] bg-[#111111] text-white'
@@ -1022,6 +1031,7 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
             ref={descRef}
             id="report-desc"
             rows={3}
+            maxLength={1500}
             value={description}
             onChange={(e) => {
               setDescription(e.target.value);
@@ -1091,6 +1101,7 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
                     <input
                       id="reporter-name"
                       type="text"
+                      maxLength={80}
                       value={reporterName}
                       onChange={(e) => setReporterName(e.target.value)}
                       placeholder="Nama panggilan / lengkap"
@@ -1108,6 +1119,7 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
                     <input
                       id="reporter-phone"
                       type="tel"
+                      maxLength={20}
                       value={reporterPhone}
                       onChange={(e) => setReporterPhone(e.target.value)}
                       placeholder="08xx-xxxx-xxxx"
@@ -1142,7 +1154,7 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
                       ? `Pelapor: ${reporterName || 'Warga'}${
                           reporterPhone ? ` (${reporterPhone})` : ''
                         }`
-                      : 'Isi Nama & No. WhatsApp (opsional)'}
+                      : 'Nama & No. WA (opsional)'}
                   </span>
                 </span>
                 <span className="text-xs font-bold text-[#5C5B57] shrink-0">

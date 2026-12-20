@@ -47,6 +47,30 @@ interface BackendStatusResponse {
   error?: string;
 }
 
+const POST_TIMEOUT_MS = 25_000;
+const GET_TIMEOUT_MS = 12_000;
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs: number
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+function isNetworkOrTimeoutError(err: unknown): boolean {
+  if (err instanceof TypeError) return true;
+  if (err instanceof DOMException && err.name === 'AbortError') return true;
+  if (err instanceof Error && err.name === 'AbortError') return true;
+  return false;
+}
+
 function generateLocalReportId(appShortName: string): string {
   const now = new Date();
   const yy = now.getFullYear().toString().slice(-2);
@@ -134,8 +158,8 @@ export async function submitEmergencyReport(
   try {
     return await postRecordToBackend(baseRecord, village, mapsUrl);
   } catch (err) {
-    // Jika gagal jaringan (TypeError: Failed to fetch), simpan ke antrean offline agar tidak hilang
-    if (err instanceof TypeError) {
+    // Jika gagal jaringan atau timeout di sinyal lemah, simpan ke antrean offline agar tidak hilang
+    if (isNetworkOrTimeoutError(err)) {
       return {
         ...baseRecord,
         deliveryMode: 'queued_offline',
@@ -166,35 +190,39 @@ async function postRecordToBackend(
   village: VillageConfig,
   mapsUrl: string
 ): Promise<ReportRecord> {
-  const res = await fetch(API_ENDPOINT, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'text/plain;charset=utf-8',
+  const res = await fetchWithTimeout(
+    API_ENDPOINT,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8',
+      },
+      body: JSON.stringify({
+        villageId: village.id,
+        villageName: village.villageName,
+        appShortName: village.appShortName,
+        mode: record.mode,
+        hamlet: record.hamlet,
+        categoryId: record.categoryId,
+        categoryLabel: record.categoryLabel,
+        privacy: record.privacy,
+        recipientIds: record.recipientIds || [],
+        recipients: record.recipients,
+        description: record.description,
+        reporterName: record.reporterName,
+        reporterPhone: record.reporterPhone,
+        isAnonymous: record.isAnonymous,
+        lat: record.location.lat,
+        lng: record.location.lng,
+        accuracyMeters: record.location.accuracyMeters,
+        mapsUrl,
+        photoBase64: record.photo.dataUrl,
+        photoFileName: record.photo.fileName,
+        photoBytes: record.photo.compressedBytes,
+      }),
     },
-    body: JSON.stringify({
-      villageId: village.id,
-      villageName: village.villageName,
-      appShortName: village.appShortName,
-      mode: record.mode,
-      hamlet: record.hamlet,
-      categoryId: record.categoryId,
-      categoryLabel: record.categoryLabel,
-      privacy: record.privacy,
-      recipientIds: record.recipientIds || [],
-      recipients: record.recipients,
-      description: record.description,
-      reporterName: record.reporterName,
-      reporterPhone: record.reporterPhone,
-      isAnonymous: record.isAnonymous,
-      lat: record.location.lat,
-      lng: record.location.lng,
-      accuracyMeters: record.location.accuracyMeters,
-      mapsUrl,
-      photoBase64: record.photo.dataUrl,
-      photoFileName: record.photo.fileName,
-      photoBytes: record.photo.compressedBytes,
-    }),
-  });
+    POST_TIMEOUT_MS
+  );
 
   if (!res.ok) {
     throw new Error(
@@ -239,7 +267,15 @@ export async function lookupReportStatus(reportId: string): Promise<StatusLookup
   }
 
   const url = `${API_ENDPOINT}?id=${encodeURIComponent(cleanId)}`;
-  const res = await fetch(url, { method: 'GET' });
+  let res: Response;
+  try {
+    res = await fetchWithTimeout(url, { method: 'GET' }, GET_TIMEOUT_MS);
+  } catch (err) {
+    if (isNetworkOrTimeoutError(err)) {
+      throw new Error('Koneksi lambat atau terputus. Coba periksa kembali sebentar lagi.');
+    }
+    throw err;
+  }
   if (!res.ok) {
     throw new Error('Tidak dapat menghubungi server status saat ini.');
   }

@@ -2,6 +2,7 @@ import type { CompressionStats } from '../types/lamun';
 
 const MAX_DIMENSION = 1280;
 const JPEG_QUALITY = 0.72;
+const MAX_INPUT_BYTES = 25 * 1024 * 1024;
 
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -20,10 +21,16 @@ function estimateBase64Bytes(dataUrl: string): number {
  * langsung di perangkat pelapor sebelum dikirim ke backend.
  */
 export async function compressImageFile(file: File): Promise<CompressionStats> {
+  if (file.size > MAX_INPUT_BYTES) {
+    throw new Error('Ukuran berkas foto terlalu besar (maksimal 25 MB).');
+  }
   const objectUrl = URL.createObjectURL(file);
 
   try {
     const img = await loadImage(objectUrl);
+    if (!img.naturalWidth || !img.naturalHeight) {
+      throw new Error('Berkas gambar rusak atau tidak didukung. Coba potret ulang.');
+    }
     const { width, height } = fitWithin(img.naturalWidth, img.naturalHeight, MAX_DIMENSION);
 
     const canvas = document.createElement('canvas');
@@ -34,6 +41,9 @@ export async function compressImageFile(file: File): Promise<CompressionStats> {
       throw new Error('Browser tidak mendukung pemrosesan gambar.');
     }
 
+    // Isi latar putih agar PNG transparan tidak berubah menjadi hitam saat dikonversi ke JPEG
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, width, height);
     ctx.drawImage(img, 0, 0, width, height);
     const dataUrl = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
     const compressedBytes = estimateBase64Bytes(dataUrl);

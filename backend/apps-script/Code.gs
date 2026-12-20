@@ -64,66 +64,91 @@ function doPost(e) {
     }
 
     var body = JSON.parse(e.postData.contents);
+    var lat = Number(body.lat);
+    var lng = Number(body.lng);
     if (
       !body.categoryLabel ||
       !body.description ||
-      body.lat === undefined ||
-      body.lng === undefined
+      !isFinite(lat) ||
+      !isFinite(lng) ||
+      lat < -90 ||
+      lat > 90 ||
+      lng < -180 ||
+      lng > 180
     ) {
-      return jsonOutput_({ ok: false, error: 'Data laporan tidak lengkap.' });
+      return jsonOutput_({ ok: false, error: 'Data laporan atau koordinat GPS tidak valid.' });
+    }
+
+    var rawCategory = clampText_(body.categoryLabel, 120);
+    var rawDesc = clampText_(body.description, 2000);
+    if (rawCategory.length < 2 || rawDesc.length < 3) {
+      return jsonOutput_({ ok: false, error: 'Kategori atau keterangan terlalu singkat.' });
     }
 
     var props = PropertiesService.getScriptProperties();
-    var appShort = body.appShortName || props.getProperty('APP_SHORT_NAME') || 'LAMUN';
-    var villageName = body.villageName || props.getProperty('VILLAGE_NAME') || 'Desa Muncang';
+    var appShort = clampText_(
+      body.appShortName || props.getProperty('APP_SHORT_NAME') || 'LAMUN',
+      20
+    );
+    var villageName = clampText_(
+      body.villageName || props.getProperty('VILLAGE_NAME') || 'Desa Muncang',
+      80
+    );
     var mode = body.mode === 'aduan' ? 'aduan' : 'darurat';
     var isPrivate = body.privacy === 'private_restricted';
-    var hamlet = body.hamlet || 'Tidak disebutkan';
-    var recipientIds = Array.isArray(body.recipientIds) ? body.recipientIds : [];
-    var recipients = Array.isArray(body.recipients) ? body.recipients : [];
+    var hamlet = clampText_(body.hamlet || 'Tidak disebutkan', 80);
+    var reporterName = body.isAnonymous
+      ? 'Anonim'
+      : clampText_(body.reporterName || 'Warga', 100);
+    var reporterPhone = body.isAnonymous ? '-' : clampText_(body.reporterPhone || '-', 30);
+    var recipientIds = Array.isArray(body.recipientIds) ? body.recipientIds.slice(0, 12) : [];
+    var recipients = Array.isArray(body.recipients)
+      ? body.recipients.slice(0, 12).map(function (r) {
+          return clampText_(r, 80);
+        })
+      : [];
 
     var now = new Date();
     var reportId = buildReportId_(appShort, now);
     var tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
     var waktuStr = Utilities.formatDate(now, tz, 'yyyy-MM-dd HH:mm:ss');
     var yyyyMm = Utilities.formatDate(now, tz, 'yyyy-MM');
-    var mapsUrl =
-      body.mapsUrl ||
-      'https://maps.google.com/?q=' +
-        Number(body.lat).toFixed(6) +
-        ',' +
-        Number(body.lng).toFixed(6);
+    var mapsUrl = 'https://maps.google.com/?q=' + lat.toFixed(6) + ',' + lng.toFixed(6);
 
-    // 1. Decode foto & simpan ke Google Drive Desa
+    // 1. Decode foto & simpan ke Google Drive Desa (dibungkus try/catch agar laporan teks tetap masuk bila Drive gangguan)
     var photoBlob = null;
     var driveResult = { url: '', directImageUrl: '', path: '' };
-    if (body.photoBase64) {
-      photoBlob = decodeBase64Photo_(body.photoBase64, reportId + '.jpg');
-      driveResult = savePhotoToDrive_(
-        props,
-        photoBlob,
-        appShort,
-        yyyyMm,
-        mode,
-        body.categoryLabel,
-        isPrivate
-      );
+    if (body.photoBase64 && String(body.photoBase64).length <= 3500000) {
+      try {
+        photoBlob = decodeBase64Photo_(body.photoBase64, reportId + '.jpg');
+        driveResult = savePhotoToDrive_(
+          props,
+          photoBlob,
+          appShort,
+          yyyyMm,
+          mode,
+          rawCategory,
+          isPrivate
+        );
+      } catch (photoErr) {
+        Logger.log('Gagal simpan foto ke Drive (lanjut simpan teks & WA): ' + photoErr);
+      }
     }
 
-    // 2. Simpan ke tab Google Sheets (Log_Privat / Log_Aduan / Log_Umum)
+    // 2. Simpan ke tab Google Sheets dengan sanitasi anti Formula Injection + LockService
     var tabName = isPrivate ? 'Log_Privat' : mode === 'aduan' ? 'Log_Aduan' : 'Log_Umum';
     appendToSheet_(props, tabName, [
       waktuStr,
       reportId,
       mode === 'aduan' ? 'ADUAN' : 'DARURAT',
-      hamlet,
-      body.categoryLabel,
+      sanitizeSheetCell_(hamlet),
+      sanitizeSheetCell_(rawCategory),
       isPrivate ? 'PRIVAT' : 'UMUM',
-      recipients.join(', ') || '-',
-      body.isAnonymous ? 'Anonim' : body.reporterName || 'Warga',
-      body.isAnonymous ? '-' : body.reporterPhone || '-',
-      body.description,
-      Number(body.lat).toFixed(6) + ', ' + Number(body.lng).toFixed(6),
+      sanitizeSheetCell_(recipients.join(', ') || '-'),
+      sanitizeSheetCell_(reporterName),
+      sanitizeSheetCell_(reporterPhone),
+      sanitizeSheetCell_(rawDesc),
+      lat.toFixed(6) + ', ' + lng.toFixed(6),
       mapsUrl,
       driveResult.url || driveResult.path,
       'Menunggu',
@@ -143,13 +168,11 @@ function doPost(e) {
             recipients: recipients,
             reportId: reportId,
             waktuStr: waktuStr,
-            categoryLabel: body.categoryLabel,
+            categoryLabel: rawCategory,
             isPrivate: isPrivate,
-            reporterName: body.isAnonymous
-              ? 'Anonim (Dirahasiakan)'
-              : body.reporterName || 'Warga',
-            reporterPhone: body.isAnonymous ? '-' : body.reporterPhone || '-',
-            description: body.description,
+            reporterName: body.isAnonymous ? 'Anonim (Dirahasiakan)' : reporterName,
+            reporterPhone: reporterPhone,
+            description: rawDesc,
             mapsUrl: mapsUrl,
             driveUrl: driveResult.url,
             directImageUrl: driveResult.directImageUrl,
@@ -285,7 +308,29 @@ function findReportStatusById_(props, lookupId) {
 
 function buildReportId_(prefix, date) {
   var tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
-  return prefix + '-' + Utilities.formatDate(date, tz, 'yyMMdd-HHmmss');
+  var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  var suffix =
+    chars.charAt(Math.floor(Math.random() * chars.length)) +
+    chars.charAt(Math.floor(Math.random() * chars.length));
+  return prefix + '-' + Utilities.formatDate(date, tz, 'yyMMdd-HHmmss') + '-' + suffix;
+}
+
+function clampText_(value, maxLen) {
+  return String(value || '')
+    .trim()
+    .slice(0, maxLen);
+}
+
+/**
+ * Mencegah Google Sheets Formula Injection (=, +, -, @, tab, CR)
+ * serta menjaga nomor HP seperti +628... tetap tersimpan sebagai teks murni.
+ */
+function sanitizeSheetCell_(value) {
+  var str = String(value === undefined || value === null ? '' : value);
+  if (/^[=+\-@\t\r]/.test(str)) {
+    return "'" + str;
+  }
+  return str;
 }
 
 function decodeBase64Photo_(dataUrl, fileName) {
@@ -422,9 +467,19 @@ function applyStatusFormatting_(sheet) {
 }
 
 function appendToSheet_(props, tabName, row) {
-  var ss = getSpreadsheet_(props);
-  var sheet = ensureTabWithHeader_(ss, tabName);
-  sheet.appendRow(row);
+  var lock = LockService.getScriptLock();
+  var locked = false;
+  try {
+    locked = lock.tryLock(10000);
+    var ss = getSpreadsheet_(props);
+    var sheet = ensureTabWithHeader_(ss, tabName);
+    sheet.appendRow(row);
+    SpreadsheetApp.flush();
+  } finally {
+    if (locked) {
+      lock.releaseLock();
+    }
+  }
 }
 
 function trimProp_(props, key) {

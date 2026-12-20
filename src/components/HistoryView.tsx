@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  ArrowsClockwise,
+  ArrowClockwise,
   ArrowUpRight,
   ClockCounterClockwise,
   CloudArrowUp,
@@ -28,6 +28,7 @@ interface HistoryViewProps {
   reports: ReportRecord[];
   operatorMode: boolean;
   retryingIds: string[];
+  retryFeedback?: string | null;
   onRetryQueued: (report: ReportRecord) => void;
   onSyncStatus: (reportId: string, status: ReportStatus, officerNote?: string) => void;
   onGoToReport: () => void;
@@ -60,6 +61,7 @@ export function HistoryView({
   reports,
   operatorMode,
   retryingIds,
+  retryFeedback,
   onRetryQueued,
   onSyncStatus,
   onGoToReport,
@@ -77,12 +79,17 @@ export function HistoryView({
 
   const handleLookupById = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!searchId.trim()) return;
+    const cleaned = searchId.trim();
+    if (!cleaned) {
+      setLookupResult(null);
+      setLookupError('Masukkan nomor ID laporan terlebih dahulu.');
+      return;
+    }
     setSearching(true);
     setLookupError(null);
     setLookupResult(null);
     try {
-      const res = await lookupReportStatus(searchId);
+      const res = await lookupReportStatus(cleaned);
       setLookupResult(res);
     } catch (err) {
       setLookupError(
@@ -133,9 +140,13 @@ export function HistoryView({
         <form onSubmit={handleLookupById} className="flex gap-2">
           <input
             type="text"
+            maxLength={40}
             value={searchId}
-            onChange={(e) => setSearchId(e.target.value)}
-            placeholder={`Contoh: ${village.appShortName}-261216-...`}
+            onChange={(e) => {
+              setSearchId(e.target.value);
+              setLookupError(null);
+            }}
+            placeholder={`Contoh: ${village.appShortName}-261220-...`}
             className="flex-1 min-w-0 min-h-[46px] rounded-md border border-[#DFDDD6] bg-[#F7F6F3] px-3 text-base sm:text-xs font-mono-tabular text-[#111111] placeholder:text-[#8A8882] focus:border-[#111111] focus:bg-white focus:outline-none"
           />
           <button
@@ -149,13 +160,15 @@ export function HistoryView({
         </form>
 
         {lookupError ? (
-          <p className="text-xs text-[#B91C1C] font-medium">{lookupError}</p>
+          <p className="text-xs text-[#B91C1C] font-medium break-words [overflow-wrap:anywhere]">
+            {lookupError}
+          </p>
         ) : lookupResult ? (
-          <div className="rounded-md border border-[#DFDDD6] bg-[#F7F6F3] p-3 text-xs space-y-1">
+          <div className="rounded-md border border-[#DFDDD6] bg-[#F7F6F3] p-3 text-xs space-y-1 break-words [overflow-wrap:anywhere]">
             {lookupResult.found ? (
               <>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono-tabular font-bold text-[#111111]">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="font-mono-tabular font-bold text-[#111111] break-all">
                     {lookupResult.reportId}
                   </span>
                   <span
@@ -195,24 +208,33 @@ export function HistoryView({
 
       {/* Antrean Offline Notice */}
       {queuedReports.length > 0 ? (
-        <section className="border border-[#111111] rounded-md bg-white p-4 flex items-center justify-between gap-3">
-          <div>
-            <div className="text-xs font-bold text-[#111111]">
-              {queuedReports.length} laporan menunggu sinyal
+        <section className="border border-[#111111] rounded-md bg-white p-4 space-y-2.5">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <div className="text-xs font-bold text-[#111111]">
+                {queuedReports.length} laporan menunggu sinyal
+              </div>
+              <p className="text-xs text-[#5C5B57] mt-0.5">
+                Tekan kirim ulang pada laporan tertunda begitu sinyal kembali.
+              </p>
             </div>
-            <p className="text-[11px] text-[#5C5B57] mt-0.5">
-              Tekan kirim ulang pada laporan bertanda tertunda begitu koneksi kembali.
-            </p>
+            <button
+              type="button"
+              onClick={() => queuedReports.forEach((r) => onRetryQueued(r))}
+              className="pressable cursor-pointer shrink-0 min-h-[44px] px-3 rounded-md bg-[#111111] text-white text-xs font-bold inline-flex items-center gap-1.5"
+            >
+              <CloudArrowUp size={15} weight="bold" />
+              Kirim Semua
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => queuedReports.forEach((r) => onRetryQueued(r))}
-            className="pressable cursor-pointer shrink-0 min-h-[38px] px-3 rounded-md bg-[#111111] text-white text-xs font-bold inline-flex items-center gap-1.5"
-          >
-            <CloudArrowUp size={15} weight="bold" />
-            Kirim Semua
-          </button>
+          {retryFeedback ? (
+            <p className="text-xs font-semibold text-[#B91C1C]">{retryFeedback}</p>
+          ) : null}
         </section>
+      ) : retryFeedback ? (
+        <div className="rounded-md border border-[#DFDDD6] bg-white px-4 py-3 text-xs font-semibold text-[#111111]">
+          {retryFeedback}
+        </div>
       ) : null}
 
       {/* Local Reports List */}
@@ -361,7 +383,7 @@ export function HistoryView({
                         onClick={() => handleRefreshItem(item.id)}
                         className="pressable cursor-pointer flex-1 min-w-[110px] min-h-[44px] px-3 rounded-md border border-[#111111] bg-[#111111] hover:bg-[#2B2B2B] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
                       >
-                        <ArrowsClockwise
+                        <ArrowClockwise
                           size={14}
                           weight="bold"
                           className={syncingId === item.id ? 'animate-spin' : ''}

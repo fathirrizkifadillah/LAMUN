@@ -41,6 +41,10 @@ export function OperatorModal({
   if (!open) return null;
 
   const isLive = Boolean(API_ENDPOINT);
+  const maskedEndpoint =
+    API_ENDPOINT.length > 52
+      ? `${API_ENDPOINT.slice(0, 38)}...${API_ENDPOINT.slice(-10)}`
+      : API_ENDPOINT;
 
   return (
     <div
@@ -68,9 +72,11 @@ export function OperatorModal({
             type="button"
             onClick={onClose}
             aria-label="Tutup panel"
+            title="Tutup panel"
             className="pressable cursor-pointer w-11 h-11 rounded-md border border-[#DFDDD6] hover:border-[#111111] flex items-center justify-center text-[#111111] shrink-0"
           >
-            <X size={18} weight="bold" />
+            <X size={18} weight="bold" aria-hidden="true" />
+            <span className="sr-only">Tutup panel</span>
           </button>
         </div>
 
@@ -98,7 +104,7 @@ export function OperatorModal({
                 }`}
               >
                 {isLive
-                  ? API_ENDPOINT
+                  ? maskedEndpoint
                   : 'Setel VITE_API_ENDPOINT di .env.local atau Vercel untuk mengirim langsung ke WhatsApp, Google Drive, dan Google Sheets.'}
               </p>
             </div>

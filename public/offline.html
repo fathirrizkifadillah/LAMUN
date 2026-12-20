@@ -3,57 +3,125 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>LAMUN — Sedang Offline</title>
+    <title>LAMUN — Sinyal Sedang Terputus</title>
+    <meta
+      name="description"
+      content="Halaman siaga saat perangkat tidak terhubung ke internet — tersedia panggil cepat nomor darurat 112, 110, dan 113."
+    />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <meta name="theme-color" content="#111111" />
     <style>
+      * {
+        box-sizing: border-box;
+      }
       body {
         margin: 0;
         min-height: 100dvh;
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #f4f4f0;
-        color: #111315;
-        font-family: system-ui, -apple-system, sans-serif;
-        padding: 24px;
+        background: #f7f6f3;
+        color: #111111;
+        font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+        padding: 20px;
       }
       .card {
+        width: 100%;
         max-width: 420px;
         background: #ffffff;
-        border: 1px solid #d6d3cd;
-        border-radius: 16px;
-        padding: 24px;
+        border: 1px solid #dfddd6;
+        border-radius: 6px;
+        padding: 22px;
+      }
+      .kicker {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #5c5b57;
+        margin-bottom: 6px;
       }
       h1 {
-        font-size: 18px;
+        font-size: 20px;
+        line-height: 1.25;
         margin: 0 0 8px 0;
       }
       p {
         font-size: 14px;
-        line-height: 1.5;
-        color: #4b5563;
-        margin: 0 0 16px 0;
+        line-height: 1.55;
+        color: #5c5b57;
+        margin: 0 0 18px 0;
       }
-      button {
+      .btn-reload {
         width: 100%;
         min-height: 48px;
         border: 0;
-        border-radius: 10px;
-        background: #c2410c;
+        border-radius: 6px;
+        background: #111111;
         color: #ffffff;
         font-weight: 700;
         font-size: 14px;
         cursor: pointer;
+        font-family: inherit;
+      }
+      .emergency {
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid #dfddd6;
+      }
+      .emergency-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #b91c1c;
+        margin-bottom: 10px;
+      }
+      .call-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .call-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 52px;
+        border-radius: 6px;
+        border: 1px solid #dfddd6;
+        background: #f7f6f3;
+        color: #111111;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 14px;
+      }
+      .call-btn span {
+        font-size: 11px;
+        font-weight: 500;
+        color: #5c5b57;
+        margin-top: 2px;
       }
     </style>
   </head>
   <body>
-    <div class="card">
-      <h1>Sinyal Sedang Terputus</h1>
+    <main class="card">
+      <div class="kicker">LAMUN · Desa Muncang</div>
+      <h1>Sinyal Internet Terputus</h1>
       <p>
-        Perangkat belum terhubung ke internet. Pastikan data seluler aktif lalu muat ulang
-        halaman LAMUN.
+        Perangkat belum terhubung ke internet. Pastikan data seluler menyala lalu tekan tombol di
+        bawah untuk membuka kembali LAMUN.
       </p>
-      <button onclick="window.location.reload()">Coba Muat Ulang</button>
-    </div>
+      <button type="button" class="btn-reload" onclick="window.location.reload()">
+        Coba Muat Ulang
+      </button>
+
+      <div class="emergency">
+        <div class="emergency-label">Darurat &amp; tidak ada internet? Telepon langsung:</div>
+        <div class="call-grid">
+          <a class="call-btn" href="tel:112">112<span>Darurat</span></a>
+          <a class="call-btn" href="tel:110">110<span>Polisi</span></a>
+          <a class="call-btn" href="tel:113">113<span>Damkar</span></a>
+        </div>
+      </div>
+    </main>
   </body>
 </html>

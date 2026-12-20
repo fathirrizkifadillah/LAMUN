@@ -46,9 +46,11 @@ export function EmergencyCallModal({ open, village, onClose }: EmergencyCallModa
             type="button"
             onClick={onClose}
             aria-label="Tutup daftar telepon darurat"
+            title="Tutup"
             className="pressable cursor-pointer w-11 h-11 rounded-md border border-[#DFDDD6] hover:border-[#111111] flex items-center justify-center text-[#111111] shrink-0"
           >
-            <X size={18} weight="bold" />
+            <X size={18} weight="bold" aria-hidden="true" />
+            <span className="sr-only">Tutup daftar telepon darurat</span>
           </button>
         </div>
 

@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'lamun-v2';
+const CACHE_VERSION = 'lamun-v3';
 const STATIC_CACHE = `static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `dynamic-${CACHE_VERSION}`;
 
@@ -32,6 +32,10 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+function isCacheable(res) {
+  return Boolean(res && res.ok && res.type === 'basic');
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
@@ -43,8 +47,10 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((res) => {
-          const clone = res.clone();
-          caches.open(DYNAMIC_CACHE).then((cache) => cache.put(request, clone));
+          if (isCacheable(res)) {
+            const clone = res.clone();
+            caches.open(DYNAMIC_CACHE).then((cache) => cache.put(request, clone));
+          }
           return res;
         })
         .catch(async () => {
@@ -59,8 +65,10 @@ self.addEventListener('fetch', (event) => {
     caches.match(request).then((cached) => {
       if (cached) return cached;
       return fetch(request).then((res) => {
-        const clone = res.clone();
-        caches.open(DYNAMIC_CACHE).then((cache) => cache.put(request, clone));
+        if (isCacheable(res)) {
+          const clone = res.clone();
+          caches.open(DYNAMIC_CACHE).then((cache) => cache.put(request, clone));
+        }
         return res;
       });
     })
