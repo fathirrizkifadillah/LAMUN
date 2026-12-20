@@ -607,24 +607,19 @@ function resolveWaTargets_(props, data) {
   return targets;
 }
 
-function sendViaWablasV2_(props, targets, messageText, directImageUrl) {
-  var domain = normalizeWablasDomain_(trimProp_(props, 'WABLAS_DOMAIN'));
-  var token = trimProp_(props, 'WABLAS_TOKEN');
-  var secretKey = trimProp_(props, 'WABLAS_SECRET_KEY');
-  if (!domain || !token || targets.length === 0) return false;
+function sendWablasBatch_(domain, authHeader, batchTargets, isGroupBatch, messageText, directImageUrl) {
+  if (!batchTargets || batchTargets.length === 0) return false;
 
-  var authHeader = secretKey ? token + '.' + secretKey : token;
-
-  // Jika ada URL foto publik, kirim langsung sebagai pesan gambar (send-image)
+  // Prioritas 1: kirim gambar + caption bila ada directImageUrl (laporan umum)
   if (directImageUrl) {
     var imgData = [];
-    for (var i = 0; i < targets.length; i++) {
+    for (var i = 0; i < batchTargets.length; i++) {
       var item = {
-        phone: targets[i],
+        phone: batchTargets[i],
         image: directImageUrl,
         caption: messageText,
       };
-      if (isWaGroupId_(targets[i])) {
+      if (isGroupBatch) {
         item.isGroup = 'true';
       }
       imgData.push(item);
@@ -634,14 +629,19 @@ function sendViaWablasV2_(props, targets, messageText, directImageUrl) {
       var imgResp = UrlFetchApp.fetch(domain + '/api/v2/send-image', {
         method: 'post',
         contentType: 'application/json',
-        headers: {
-          Authorization: authHeader,
-        },
+        headers: { Authorization: authHeader },
         payload: JSON.stringify({ data: imgData }),
         muteHttpExceptions: true,
       });
       var imgText = imgResp.getContentText();
-      Logger.log('Wablas send-image (' + imgResp.getResponseCode() + '): ' + imgText);
+      Logger.log(
+        'Wablas send-image [' +
+          (isGroupBatch ? 'group' : 'personal') +
+          '] (' +
+          imgResp.getResponseCode() +
+          '): ' +
+          imgText
+      );
       if (imgResp.getResponseCode() >= 200 && imgResp.getResponseCode() < 300) {
         try {
           var parsedImg = JSON.parse(imgText);
@@ -659,37 +659,88 @@ function sendViaWablasV2_(props, targets, messageText, directImageUrl) {
 
   // Fallback teks murni (juga dipakai untuk laporan privat agar foto Drive tetap terkunci)
   var msgData = [];
-  for (var j = 0; j < targets.length; j++) {
+  for (var j = 0; j < batchTargets.length; j++) {
     var textItem = {
-      phone: targets[j],
+      phone: batchTargets[j],
       message: messageText,
     };
-    if (isWaGroupId_(targets[j])) {
+    if (isGroupBatch) {
       textItem.isGroup = 'true';
     }
     msgData.push(textItem);
   }
 
-  var msgResp = UrlFetchApp.fetch(domain + '/api/v2/send-message', {
-    method: 'post',
-    contentType: 'application/json',
-    headers: {
-      Authorization: authHeader,
-    },
-    payload: JSON.stringify({ data: msgData }),
-    muteHttpExceptions: true,
-  });
-  var msgText = msgResp.getContentText();
-  Logger.log('Wablas send-message (' + msgResp.getResponseCode() + '): ' + msgText);
-  if (msgResp.getResponseCode() >= 200 && msgResp.getResponseCode() < 300) {
-    try {
-      var parsedMsg = JSON.parse(msgText);
-      return !(parsedMsg && parsedMsg.status === false);
-    } catch (e2) {
-      return true;
+  try {
+    var msgResp = UrlFetchApp.fetch(domain + '/api/v2/send-message', {
+      method: 'post',
+      contentType: 'application/json',
+      headers: { Authorization: authHeader },
+      payload: JSON.stringify({ data: msgData }),
+      muteHttpExceptions: true,
+    });
+    var msgText = msgResp.getContentText();
+    Logger.log(
+      'Wablas send-message [' +
+        (isGroupBatch ? 'group' : 'personal') +
+        '] (' +
+        msgResp.getResponseCode() +
+        '): ' +
+        msgText
+    );
+    if (msgResp.getResponseCode() >= 200 && msgResp.getResponseCode() < 300) {
+      try {
+        var parsedMsg = JSON.parse(msgText);
+        return !(parsedMsg && parsedMsg.status === false);
+      } catch (e2) {
+        return true;
+      }
     }
+  } catch (err2) {
+    Logger.log('Wablas send-message error: ' + err2);
   }
   return false;
+}
+
+/**
+ * Mengirim notifikasi Wablas v2 dengan memisahkan batch nomor pribadi dan batch grup WA
+ * agar kendala pada satu grup tidak menggagalkan pengiriman ke nomor perangkat desa.
+ */
+function sendViaWablasV2_(props, targets, messageText, directImageUrl) {
+  var domain = normalizeWablasDomain_(trimProp_(props, 'WABLAS_DOMAIN'));
+  var token = trimProp_(props, 'WABLAS_TOKEN');
+  var secretKey = trimProp_(props, 'WABLAS_SECRET_KEY');
+  if (!domain || !token || targets.length === 0) return false;
+
+  var authHeader = secretKey ? token + '.' + secretKey : token;
+  var personalTargets = [];
+  var groupTargets = [];
+
+  for (var i = 0; i < targets.length; i++) {
+    if (isWaGroupId_(targets[i])) {
+      groupTargets.push(targets[i]);
+    } else {
+      personalTargets.push(targets[i]);
+    }
+  }
+
+  var personalOk = sendWablasBatch_(
+    domain,
+    authHeader,
+    personalTargets,
+    false,
+    messageText,
+    directImageUrl
+  );
+  var groupOk = sendWablasBatch_(
+    domain,
+    authHeader,
+    groupTargets,
+    true,
+    messageText,
+    directImageUrl
+  );
+
+  return personalOk || groupOk;
 }
 
 function sendWaNotification_(props, data) {

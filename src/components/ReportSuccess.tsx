@@ -101,6 +101,12 @@ export function ReportSuccess({
             buka tab <strong>Riwayat</strong> begitu sinyal kembali untuk mengirimnya dalam
             satu ketukan tanpa perlu memotret ulang.
           </div>
+        ) : report.deliveryMode === 'live' && !report.waGatewaySent ? (
+          <div className="px-4 py-3 bg-[#FEF2F2] border-b border-[#DFDDD6] text-xs text-[#991B1B] leading-relaxed">
+            <strong>Data &amp; foto sudah aman tercatat di arsip desa</strong>, tetapi pengirim
+            WhatsApp otomatis sedang terganggu. Bila mendesak, tekan tombol{' '}
+            <strong>Teruskan ke {village.fallbackWhatsappLabel}</strong> di bawah.
+          </div>
         ) : null}
 
         <dl className="divide-y divide-[#DFDDD6] text-xs">

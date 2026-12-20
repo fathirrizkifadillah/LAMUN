@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowClockwise,
   ArrowUpRight,
@@ -75,12 +75,74 @@ export function HistoryView({
   const [lookupResult, setLookupResult] = useState<StatusLookupResult | null>(null);
   const [lookupError, setLookupError] = useState<string | null>(null);
   const [syncingId, setSyncingId] = useState<string | null>(null);
+  const [autoSyncing, setAutoSyncing] = useState(false);
   const [exportingId, setExportingId] = useState<string | null>(null);
   const [itemFeedback, setItemFeedback] = useState<{ id: string; text: string } | null>(
     null
   );
+  const lastAutoSyncAtRef = useRef<number>(0);
+  const inFlightRef = useRef<boolean>(false);
+  const onSyncStatusRef = useRef(onSyncStatus);
+  onSyncStatusRef.current = onSyncStatus;
 
   const queuedReports = reports.filter((r) => r.deliveryMode === 'queued_offline');
+
+  // Sinkronisasi otomatis status terbaru dari Google Sheets saat tab Riwayat dibuka
+  // atau saat pengguna kembali ke tab/aplikasi LAMUN setelah status diubah di Sheets.
+  const liveReportIdsKey = reports
+    .filter((r) => r.deliveryMode === 'live')
+    .slice(0, 8)
+    .map((r) => r.id)
+    .join(',');
+
+  useEffect(() => {
+    if (!liveReportIdsKey) return;
+    let cancelled = false;
+    const ids = liveReportIdsKey.split(',').filter(Boolean);
+
+    const runSync = (force: boolean) => {
+      if (cancelled || !navigator.onLine || inFlightRef.current) return;
+      const now = Date.now();
+      if (!force && now - lastAutoSyncAtRef.current < 4000) return;
+
+      inFlightRef.current = true;
+      setAutoSyncing(true);
+
+      Promise.allSettled(
+        ids.map(async (id) => {
+          const res = await lookupReportStatus(id);
+          if (!cancelled && res.found && res.status) {
+            onSyncStatusRef.current(id, res.status, res.note);
+          }
+        })
+      ).finally(() => {
+        inFlightRef.current = false;
+        if (!cancelled) {
+          lastAutoSyncAtRef.current = Date.now();
+          setAutoSyncing(false);
+        }
+      });
+    };
+
+    runSync(true);
+
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        runSync(false);
+      }
+    };
+    const onOnline = () => runSync(false);
+
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('online', onOnline);
+
+    return () => {
+      cancelled = true;
+      inFlightRef.current = false;
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('online', onOnline);
+    };
+  }, [liveReportIdsKey]);
 
   const handleLookupById = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -298,12 +360,12 @@ export function HistoryView({
         </div>
       ) : (
         <div className="space-y-2.5">
-          <div className="flex items-baseline justify-between">
+          <div className="flex items-baseline justify-between gap-2">
             <h2 className="text-xs font-bold uppercase tracking-[0.06em] text-[#5C5B57]">
               Riwayat Perangkat Ini
             </h2>
             <span className="font-mono-tabular text-[11px] text-[#5C5B57]">
-              {reports.length} laporan
+              {autoSyncing ? 'Memperbarui status...' : `${reports.length} laporan`}
             </span>
           </div>
 
