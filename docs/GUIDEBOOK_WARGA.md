@@ -46,7 +46,7 @@ Pemasangan cukup dilakukan sekali dan ukurannya kurang dari 1 MB.
    - Jika GPS tidak terbaca di dalam ruangan, nyalakan fitur Lokasi di HP lalu tekan **Coba Lagi**, atau pilih **Titik Desa Muncang** dan tulis patokan alamat di keterangan.
 3. **Pilih Jenis Kejadian, Dusun, & Pihak Tujuan:**
    - Pilih kategori yang sesuai, atau pilih **Lainnya (Tulis Sendiri)** bila kejadian/usulan di luar daftar (misalnya kecelakaan, orang hilang, atau usulan kerja bakti), lalu pilih **Wilayah / Dusun** (bagi pengendara atau pendatang yang tidak hafal dusun, pilih **Tidak tahu / Pendatang**).
-   - Pada bagian **Otomatis Dikirim Ke**, tujuan utama sudah terpilih otomatis sesuai arahan Desa Muncang. Pelapor dapat mengetuk **Ubah** untuk menambah atau melepas pilihan (Pemerintah Desa, RPB / Relawan Penanggulangan Bencana, Kepala Dusun, Bidang Kesra, Sekretaris Desa / Sekdes).
+   - Pada bagian **Otomatis Dikirim Ke**, tujuan utama sudah terpilih otomatis sesuai arahan Desa Muncang. Pelapor dapat mengetuk **Ubah** untuk menambah atau melepas pilihan (Pemerintah Desa, RPB / Rencana Penanggulangan Bencana, Kepala Dusun, Bidang Kesra, Sekretaris Desa / Sekdes).
    - Khusus **Tindak Kriminal** dan **Kekerasan / KDRT**, pilihan rahasiakan nama menyala otomatis dan grup terbuka disembunyikan — laporan hanya diteruskan ke jalur privat **Bidang Kesra (Privat)** dan **Kepala Dusun (Privat)**.
 4. **Tulis Keterangan Singkat & Kirim:**
    - Ketuk tombol teks cepat atau tulis patokan lokasi, lalu tekan tombol kirim.

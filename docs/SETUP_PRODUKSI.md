@@ -18,7 +18,7 @@ Jangan pakai akun Google pribadi mahasiswa KKN agar serah terima bersih.
 2. Beri nama bot (misal: `Bot Siaga Desa Muncang`) dan username (`lamun_muncang_bot`).
 3. Simpan **`TELEGRAM_BOT_TOKEN`** yang diberikan BotFather.
 4. Buat **Grup Telegram sesuai struktur Desa Muncang** (masukkan Bot yang sama ke tiap grup):
-   - **Publik (Darurat & Aduan):** Pemerintah Desa (`TG_CHAT_DESA`), RPB / Relawan Penanggulangan Bencana (`TG_CHAT_RPB`), Kepala Dusun (`TG_CHAT_KADUS`), Bidang Kesra (`TG_CHAT_KESRA`), Sekretaris Desa / Sekdes (`TG_CHAT_SEKDES`).
+   - **Publik (Darurat & Aduan):** Pemerintah Desa (`TG_CHAT_DESA`), RPB / Rencana Penanggulangan Bencana (`TG_CHAT_RPB`), Kepala Dusun (`TG_CHAT_KADUS`), Bidang Kesra (`TG_CHAT_KESRA`), Sekretaris Desa / Sekdes (`TG_CHAT_SEKDES`).
    - **Privat (Kriminal / KDRT / Rahasia):** Bidang Kesra Privat (`TG_CHAT_KESRA_PRIVAT`) dan Kepala Dusun Privat (`TG_CHAT_KADUS_PRIVAT`), atau gabungkan sementara ke 1 grup `TELEGRAM_CHAT_ID_PRIVATE`.
 5. Kirim 1 pesan sembarang di masing-masing grup, lalu buka URL berikut di browser (ganti `TOKEN`):
    `https://api.telegram.org/botTOKEN/getUpdates`
@@ -44,16 +44,26 @@ Jangan pakai akun Google pribadi mahasiswa KKN agar serah terima bersih.
 | `TELEGRAM_CHAT_ID_PRIVATE` | `-100yyyyyyyyyy` *(Grup Privat Kesra & Kadus / fallback privat)* | Ya |
 | `TELEGRAM_CHAT_ID_ADUAN` | `-100zzzzzzzzzz` *(Grup khusus Aduan Warga, opsional)* | Opsional |
 | `TG_CHAT_DESA` | `-100...` *(Pemerintah Desa)* | Opsional |
-| `TG_CHAT_RPB` | `-100...` *(RPB — Relawan Penanggulangan Bencana)* | Opsional |
+| `TG_CHAT_RPB` | `-100...` *(RPB — Rencana Penanggulangan Bencana)* | Opsional |
 | `TG_CHAT_KADUS` | `-100...` *(Kepala Dusun — jalur publik)* | Opsional |
 | `TG_CHAT_KESRA` | `-100...` *(Bidang Kesra / Kesejahteraan Rakyat — publik)* | Opsional |
 | `TG_CHAT_SEKDES` | `-100...` *(Sekretaris Desa / Sekdes)* | Opsional |
 | `TG_CHAT_KESRA_PRIVAT` | `-100...` *(Bidang Kesra — jalur privat)* | Opsional |
 | `TG_CHAT_KADUS_PRIVAT` | `-100...` *(Kepala Dusun — jalur privat)* | Opsional |
 | `WEB_APP_URL` | `https://script.google.com/macros/s/.../exec` *(untuk tombol status Telegram)* | Opsional |
-| `WA_GATEWAY_TOKEN` | *(Token Fonnte jika desa upgrade)* | Opsional |
-| `WA_TARGETS_PUBLIC` | `62812xxx,120363xxx@g.us` | Opsional |
-| `WA_TARGETS_PRIVATE` | `62813xxx` | Opsional |
+| `WABLAS_DOMAIN` | `https://jkt.wablas.com` *(Domain server Wablas v2)* | Opsional |
+| `WABLAS_TOKEN` | *(API Token device Wablas)* | Opsional |
+| `WABLAS_SECRET_KEY` | *(Secret Key Wablas bila aktif)* | Opsional |
+| `WA_TARGETS_PUBLIC` | `62831xxx` atau `120363xxx@g.us` *(fallback umum WA)* | Opsional |
+| `WA_TARGETS_PRIVATE` | `62851xxx` *(fallback privat WA)* | Opsional |
+| `WA_TARGET_DESA` | `62831xxx` *(Kades / Pemerintah Desa)* | Opsional |
+| `WA_TARGET_RPB` | `62878xxx` *(RPB)* | Opsional |
+| `WA_TARGET_KADUS` | `628...` *(Kepala Dusun — publik)* | Opsional |
+| `WA_TARGET_KESRA` | `62851xxx` *(Bidang Kesra — publik)* | Opsional |
+| `WA_TARGET_SEKDES` | `62819xxx` *(Sekdes)* | Opsional |
+| `WA_TARGET_KESRA_PRIVAT` | `62851xxx` *(Bidang Kesra — privat)* | Opsional |
+| `WA_TARGET_KADUS_PRIVAT` | `628...` *(Kepala Dusun — privat)* | Opsional |
+| `WA_GATEWAY_TOKEN` | *(Alternatif Token Fonnte bila tidak memakai Wablas)* | Opsional |
 
 > **Cara kerja routing multi-pihak:** Jika `TG_CHAT_*` diisi (cukup pakai 1 Bot yang sama dimasukkan ke beberapa grup), laporan otomatis dikirim **hanya ke grup instansi yang dicentang pelapor**. Jika ada instansi yang belum punya `TG_CHAT_*` sendiri, otomatis fallback ke `TELEGRAM_CHAT_ID_PUBLIC` (atau `TELEGRAM_CHAT_ID_PRIVATE` untuk laporan privat — tidak pernah bocor ke grup publik).
 

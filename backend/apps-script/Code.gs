@@ -16,7 +16,7 @@
  * 5. Tombol inline di Telegram ([Tangani] [Selesai] [Tidak Valid]) & perintah /catatan + /id
  *    yang langsung memperbarui Status & Catatan Petugas di Google Sheets secara otomatis
  * 6. Endpoint GET ?id=LAMUN-... untuk warga melacak status terbaru tanpa bocor data pelapor
- * 7. Slot opsional WA Gateway (Fonnte) via Script Properties
+ * 7. Slot opsional WA Gateway (Wablas v2 kirim foto langsung + grup, atau Fonnte) via Script Properties
  */
 
 var STATUS_OPTIONS_ = ['Menunggu', 'Ditangani', 'Selesai', 'Tidak Valid'];
@@ -99,7 +99,7 @@ function doPost(e) {
 
     // 1. Decode foto & simpan ke Google Drive Desa
     var photoBlob = null;
-    var driveResult = { url: '', path: '' };
+    var driveResult = { url: '', directImageUrl: '', path: '' };
     if (body.photoBase64) {
       photoBlob = decodeBase64Photo_(body.photoBase64, reportId + '.jpg');
       driveResult = savePhotoToDrive_(
@@ -155,22 +155,27 @@ function doPost(e) {
       photoBlob: photoBlob,
     });
 
-    // 4. Opsional: WA Gateway (Fonnte) khusus darurat jika token diisi di Script Properties
+    // 4. Opsional: WA Gateway (Wablas v2 dengan foto langsung, atau Fonnte) jika diatur di Script Properties
+    var skipWaAduan = trimProp_(props, 'WA_SKIP_ADUAN') === 'true';
     var waGatewaySent =
-      mode === 'darurat'
+      mode === 'darurat' || !skipWaAduan
         ? sendWaGatewayIfEnabled_(props, {
             appShort: appShort,
             villageName: villageName,
+            mode: mode,
             hamlet: hamlet,
+            recipientIds: recipientIds,
             recipients: recipients,
             reportId: reportId,
             waktuStr: waktuStr,
             categoryLabel: body.categoryLabel,
             isPrivate: isPrivate,
-            reporterName: body.isAnonymous ? 'Anonim' : body.reporterName || 'Warga',
+            reporterName: body.isAnonymous ? 'Anonim (Dirahasiakan)' : body.reporterName || 'Warga',
+            reporterPhone: body.isAnonymous ? '-' : body.reporterPhone || '-',
             description: body.description,
             mapsUrl: mapsUrl,
             driveUrl: driveResult.url,
+            directImageUrl: driveResult.directImageUrl,
           })
         : false;
 
@@ -417,6 +422,9 @@ function savePhotoToDrive_(props, blob, appShort, yyyyMm, mode, categoryLabel, i
 
   return {
     url: file.getUrl(),
+    directImageUrl: isPrivate
+      ? ''
+      : 'https://lh3.googleusercontent.com/d/' + file.getId() + '=w1200',
     path: '/' + root.getName() + '/' + yyyyMm + '/' + catFolderName,
   };
 }
@@ -978,33 +986,280 @@ function sendTelegramText_(token, chatId, text, replyToMessageId) {
   });
 }
 
-function sendWaGatewayIfEnabled_(props, data) {
-  var token = props.getProperty('WA_GATEWAY_TOKEN');
-  var targets = data.isPrivate
-    ? props.getProperty('WA_TARGETS_PRIVATE')
-    : props.getProperty('WA_TARGETS_PUBLIC');
+function isWaGroupId_(rawTarget) {
+  var target = String(rawTarget || '').trim();
+  return (
+    target.indexOf('@g.us') !== -1 ||
+    /^\d{8,15}-\d{8,12}$/.test(target) ||
+    /^120363\d{10,}$/.test(target)
+  );
+}
 
-  if (!token || !targets) return false;
+function normalizeWablasDomain_(rawDomain) {
+  var d = String(rawDomain || '').trim().replace(/\/+$/, '');
+  if (!d) return '';
+  if (!/^https?:\/\//i.test(d)) {
+    d = 'https://' + d;
+  }
+  return d;
+}
+
+function resolveWaTargets_(props, data) {
+  var recipientIds = Array.isArray(data.recipientIds) ? data.recipientIds : [];
+  var defaultPublic = trimProp_(props, 'WA_TARGETS_PUBLIC');
+  var defaultAduan = trimProp_(props, 'WA_TARGETS_ADUAN') || defaultPublic;
+  var defaultPrivate = trimProp_(props, 'WA_TARGETS_PRIVATE');
+
+  var publicMap = {
+    desa: ['WA_TARGET_DESA'],
+    rpb: ['WA_TARGET_RPB', 'WA_TARGET_BPBD'],
+    kadus: ['WA_TARGET_KADUS', 'WA_TARGET_DUSUN'],
+    kesra: ['WA_TARGET_KESRA'],
+    sekdes: ['WA_TARGET_SEKDES'],
+    dusun: ['WA_TARGET_DUSUN', 'WA_TARGET_KADUS'],
+    bpbd: ['WA_TARGET_BPBD', 'WA_TARGET_RPB'],
+    damkar: ['WA_TARGET_DAMKAR'],
+    polsek: ['WA_TARGET_POLSEK'],
+    bidan: ['WA_TARGET_BIDAN'],
+  };
+
+  var privateMap = {
+    kesra_privat: ['WA_TARGET_KESRA_PRIVAT'],
+    kadus_privat: ['WA_TARGET_KADUS_PRIVAT'],
+    kades_privat: ['WA_TARGET_KADES_PRIVAT'],
+    polsek: ['WA_TARGET_POLSEK_PRIVAT', 'WA_TARGET_POLSEK'],
+    satgas_ppa: ['WA_TARGET_SATGAS_PPA'],
+  };
+
+  var targets = [];
+  var needsFallback = false;
+
+  if (data.isPrivate) {
+    if (recipientIds.length === 0) {
+      needsFallback = true;
+    } else {
+      for (var i = 0; i < recipientIds.length; i++) {
+        var privKeys = privateMap[recipientIds[i]];
+        var foundPriv = '';
+        if (privKeys) {
+          for (var k = 0; k < privKeys.length; k++) {
+            var v = trimProp_(props, privKeys[k]);
+            if (v) {
+              foundPriv = v;
+              break;
+            }
+          }
+        }
+        if (foundPriv) {
+          addChatIds_(targets, foundPriv);
+        } else {
+          needsFallback = true;
+        }
+      }
+    }
+    if (needsFallback && defaultPrivate) {
+      addChatIds_(targets, defaultPrivate);
+    }
+  } else {
+    var fallbackWa = data.mode === 'aduan' ? defaultAduan : defaultPublic;
+    if (recipientIds.length === 0) {
+      needsFallback = true;
+    } else {
+      for (var j = 0; j < recipientIds.length; j++) {
+        var pubKeys = publicMap[recipientIds[j]];
+        var foundPub = '';
+        if (pubKeys) {
+          for (var m = 0; m < pubKeys.length; m++) {
+            var pv = trimProp_(props, pubKeys[m]);
+            if (pv) {
+              foundPub = pv;
+              break;
+            }
+          }
+        }
+        if (foundPub) {
+          addChatIds_(targets, foundPub);
+        } else {
+          needsFallback = true;
+        }
+      }
+    }
+    if (needsFallback && fallbackWa) {
+      addChatIds_(targets, fallbackWa);
+    }
+  }
+
+  return targets;
+}
+
+function sendViaWablasV2_(props, targets, messageText, directImageUrl) {
+  var domain = normalizeWablasDomain_(trimProp_(props, 'WABLAS_DOMAIN'));
+  var token = trimProp_(props, 'WABLAS_TOKEN');
+  var secretKey = trimProp_(props, 'WABLAS_SECRET_KEY');
+  if (!domain || !token || targets.length === 0) return false;
+
+  var authHeader = secretKey ? token + '.' + secretKey : token;
+
+  // Jika ada URL foto publik, kirim langsung sebagai pesan gambar (send-image)
+  if (directImageUrl) {
+    var imgData = [];
+    for (var i = 0; i < targets.length; i++) {
+      var item = {
+        phone: targets[i],
+        image: directImageUrl,
+        caption: messageText,
+      };
+      if (isWaGroupId_(targets[i])) {
+        item.isGroup = 'true';
+      }
+      imgData.push(item);
+    }
+
+    try {
+      var imgResp = UrlFetchApp.fetch(domain + '/api/v2/send-image', {
+        method: 'post',
+        contentType: 'application/json',
+        headers: {
+          Authorization: authHeader,
+        },
+        payload: JSON.stringify({ data: imgData }),
+        muteHttpExceptions: true,
+      });
+      var imgText = imgResp.getContentText();
+      Logger.log('Wablas send-image (' + imgResp.getResponseCode() + '): ' + imgText);
+      if (imgResp.getResponseCode() >= 200 && imgResp.getResponseCode() < 300) {
+        try {
+          var parsed = JSON.parse(imgText);
+          if (parsed && parsed.status !== false) {
+            return true;
+          }
+        } catch (e) {
+          return true;
+        }
+      }
+    } catch (err) {
+      Logger.log('Wablas send-image error, fallback ke teks: ' + err);
+    }
+  }
+
+  // Fallback teks murni (juga dipakai untuk laporan privat agar foto Drive tetap terkunci)
+  var msgData = [];
+  for (var j = 0; j < targets.length; j++) {
+    var textItem = {
+      phone: targets[j],
+      message: messageText,
+    };
+    if (isWaGroupId_(targets[j])) {
+      textItem.isGroup = 'true';
+    }
+    msgData.push(textItem);
+  }
+
+  var msgResp = UrlFetchApp.fetch(domain + '/api/v2/send-message', {
+    method: 'post',
+    contentType: 'application/json',
+    headers: {
+      Authorization: authHeader,
+    },
+    payload: JSON.stringify({ data: msgData }),
+    muteHttpExceptions: true,
+  });
+  Logger.log('Wablas send-message (' + msgResp.getResponseCode() + '): ' + msgResp.getContentText());
+  return msgResp.getResponseCode() >= 200 && msgResp.getResponseCode() < 300;
+}
+
+/**
+ * Jalankan fungsi ini 1 kali di editor Apps Script untuk mengetes koneksi WhatsApp Gateway (Wablas / Fonnte).
+ */
+function testWaSetup() {
+  var props = PropertiesService.getScriptProperties();
+  var targets = [];
+  var waKeys = [
+    'WA_TARGETS_PUBLIC',
+    'WA_TARGETS_PRIVATE',
+    'WA_TARGET_DESA',
+    'WA_TARGET_RPB',
+    'WA_TARGET_KADUS',
+    'WA_TARGET_KESRA',
+    'WA_TARGET_SEKDES',
+    'WA_TARGET_KESRA_PRIVAT',
+    'WA_TARGET_KADUS_PRIVAT',
+  ];
+  for (var i = 0; i < waKeys.length; i++) {
+    addChatIds_(targets, trimProp_(props, waKeys[i]));
+  }
+  if (targets.length === 0) {
+    throw new Error('Belum ada nomor/grup tujuan WA (isi WA_TARGETS_PUBLIC atau WA_TARGET_* di Properti Skrip).');
+  }
+
+  var text =
+    '*[TES KONEKSI WA LAMUN]*\nWhatsApp Gateway Desa Muncang berhasil terhubung dan siap menerima laporan darurat + foto.';
+
+  if (trimProp_(props, 'WABLAS_DOMAIN') && trimProp_(props, 'WABLAS_TOKEN')) {
+    var ok = sendViaWablasV2_(props, targets, text, '');
+    Logger.log('Hasil testWaSetup (Wablas v2) ke ' + targets.join(', ') + ': ' + ok);
+    return;
+  }
+
+  var fonnteToken = trimProp_(props, 'WA_GATEWAY_TOKEN');
+  if (fonnteToken) {
+    var resp = UrlFetchApp.fetch('https://api.fonnte.com/send', {
+      method: 'post',
+      headers: { Authorization: fonnteToken },
+      payload: { target: targets.join(','), message: text },
+      muteHttpExceptions: true,
+    });
+    Logger.log('Hasil testWaSetup (Fonnte): ' + resp.getContentText());
+    return;
+  }
+
+  throw new Error('Isi WABLAS_DOMAIN + WABLAS_TOKEN (atau WA_GATEWAY_TOKEN untuk Fonnte) di Properti Skrip.');
+}
+
+function sendWaGatewayIfEnabled_(props, data) {
+  var targets = resolveWaTargets_(props, data);
+  if (targets.length === 0) return false;
+
+  var headerTag = data.isPrivate
+    ? 'PRIVAT '
+    : data.mode === 'aduan'
+    ? 'ADUAN WARGA '
+    : 'DARURAT ';
 
   var lines = [
-    '*[' +
-      (data.isPrivate ? 'PRIVAT ' : 'DARURAT ') +
-      data.appShort +
-      ' · ' +
-      data.villageName.toUpperCase() +
-      ']*',
+    '*[' + headerTag + data.appShort + ' · ' + data.villageName.toUpperCase() + ']*',
     'ID: ' + data.reportId,
     'Kategori: ' + data.categoryLabel,
     'Wilayah: ' + data.hamlet,
     'Tujuan: ' + (data.recipients.length ? data.recipients.join(', ') : '-'),
     'Waktu: ' + data.waktuStr,
-    'Pelapor: ' + data.reporterName,
-    'Keterangan: ' + data.description,
+    'Pelapor: ' +
+      data.reporterName +
+      (data.reporterPhone && data.reporterPhone !== '-' ? ' (' + data.reporterPhone + ')' : ''),
+    '',
+    'Keterangan:',
+    data.description,
+    '',
     'Lokasi: ' + data.mapsUrl,
   ];
   if (!data.isPrivate && data.driveUrl) {
-    lines.push('Foto Drive: ' + data.driveUrl);
+    lines.push('Arsip Foto: ' + data.driveUrl);
   }
+  var messageText = lines.join('\n');
+
+  // Prioritas 1: Wablas v2 (mendukung kirim gambar langsung + grup WA)
+  if (trimProp_(props, 'WABLAS_DOMAIN') && trimProp_(props, 'WABLAS_TOKEN')) {
+    return sendViaWablasV2_(
+      props,
+      targets,
+      messageText,
+      data.isPrivate ? '' : data.directImageUrl || ''
+    );
+  }
+
+  // Prioritas 2: Fonnte (teks + link foto Drive)
+  var token = trimProp_(props, 'WA_GATEWAY_TOKEN');
+  if (!token) return false;
 
   var resp = UrlFetchApp.fetch('https://api.fonnte.com/send', {
     method: 'post',
@@ -1012,8 +1267,8 @@ function sendWaGatewayIfEnabled_(props, data) {
       Authorization: token,
     },
     payload: {
-      target: targets,
-      message: lines.join('\n'),
+      target: targets.join(','),
+      message: messageText,
     },
     muteHttpExceptions: true,
   });

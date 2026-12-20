@@ -7,7 +7,7 @@ import type { AgencyOption, VillageConfig } from '../types/lamun';
  */
 const MUNCANG_AGENCIES: AgencyOption[] = [
   { id: 'desa', label: 'Pemerintah Desa', allowInPublic: true, allowInPrivate: false },
-  { id: 'rpb', label: 'RPB (Relawan Penanggulangan Bencana)', allowInPublic: true, allowInPrivate: false },
+  { id: 'rpb', label: 'RPB (Rencana Penanggulangan Bencana)', allowInPublic: true, allowInPrivate: false },
   { id: 'kadus', label: 'Kepala Dusun', allowInPublic: true, allowInPrivate: false },
   { id: 'kesra', label: 'Bidang Kesra (Kesejahteraan Rakyat)', allowInPublic: true, allowInPrivate: false },
   { id: 'sekdes', label: 'Sekretaris Desa (Sekdes)', allowInPublic: true, allowInPrivate: false },
