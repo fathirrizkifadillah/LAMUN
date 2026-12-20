@@ -1,73 +1,74 @@
-# Buku Panduan LAMUN — Lapor Muncang
+# Buku Panduan Warga — LAMUN (Lapor Muncang)
 
-Versi siap cetak (layout A4 dengan ilustrasi layar HP Android & iPhone) tersedia langsung di:
+Versi siap cetak A4/PDF (lengkap dengan ilustrasi layar HP Android & iPhone) tersedia di:
 - Lokal: `public/guidebook.html`
-- Produksi: `https://lamun.vedora.my.id/guidebook.html` (tekan tombol **Cetak / Simpan PDF**).
+- Produksi: `https://lamun.vedora.my.id/guidebook.html`
+
+> **Khusus Perangkat / Admin Desa?** Lihat panduan terpisah yang lebih lengkap di [`docs/GUIDEBOOK_ADMIN.md`](./GUIDEBOOK_ADMIN.md) atau versi cetak di `https://lamun.vedora.my.id/guidebook-admin.html`.
 
 ---
 
-## 1. Pengenalan Singkat
-**LAMUN (Lapor Muncang)** adalah layanan pelaporan darurat dan aduan warga untuk Desa Muncang. Warga tidak perlu mendaftar akun atau mengunduh dari Play Store.
+## 1. Untuk Apa LAMUN Dipakai?
+**LAMUN (Lapor Muncang)** adalah layanan lapor cepat milik Desa Muncang. Warga maupun pendatang tidak perlu bikin akun, tidak perlu kata sandi, tidak perlu unduh dari Play Store, dan gratis dipakai siapa saja.
 
-Tersedia dua jalur pelaporan di bagian atas layar:
-- **Lapor Darurat:** untuk kejadian yang butuh tindakan segera (tanah longsor, banjir, kebakaran, hewan buas, tindak kriminal, dan KDRT).
-- **Aduan Warga:** untuk keluhan harian non-darurat (jalan/jembatan rusak, lampu PJU mati, saluran air/sampah, dan fasilitas umum).
+Alur kerjanya sederhana:
+1. **Warga foto kejadian di HP** (titik peta otomatis ikut terbaca).
+2. **Laporan langsung masuk ke WhatsApp perangkat desa terkait** (beserta foto dan link Google Maps).
+3. **Laporan tercatat rapi di buku catatan desa** sehingga warga bisa mengecek status penanganannya kapan saja.
+
+Ada dua tombol utama di bagian paling atas layar:
+- **Lapor Darurat (Merah):** untuk kejadian gawat yang butuh bantuan segera (tanah longsor, banjir, kebakaran, hewan buas, tindak kriminal, kekerasan/KDRT, atau darurat lain).
+- **Aduan Warga (Hitam):** untuk keluhan harian agar dijadwalkan perbaikannya (jalan/jembatan rusak, lampu jalan PJU mati, selokan/sampah, fasilitas umum, atau usulan lain).
 
 ---
 
-## 2. Cara Pasang LAMUN Jadi Aplikasi di HP (PWA)
-
-Pemasangan cukup dilakukan sekali dan ukurannya kurang dari 1 MB.
+## 2. Cara Pasang Ikon LAMUN di Layar Depan HP (Sekali Saja)
+Ukurannya di bawah 1 MB sehingga tidak membuat memori HP penuh.
 
 ### A. HP Android (Google Chrome)
-> **Catatan penting:** Jika tautan terbuka di browser bawaan WhatsApp, ketuk titik tiga di pojok kanan atas lalu pilih **Buka di Chrome** terlebih dahulu.
+> **Perhatian jika buka link dari grup WhatsApp:** Ketuk titik tiga di pojok kanan atas dulu lalu pilih **Buka di Chrome** agar menu pemasangan muncul.
 
-1. Buka `lamun.vedora.my.id` melalui aplikasi **Google Chrome**.
-2. Ketuk ikon **titik tiga vertikal** di pojok kanan atas Chrome (sebelah kotak alamat web).
+1. Buka `lamun.vedora.my.id` di aplikasi **Google Chrome**.
+2. Ketuk ikon **titik tiga** di pojok kanan atas.
 3. Pilih **Tambahkan ke layar utama** (atau **Instal aplikasi**).
-4. Ketuk **Instal / Tambahkan**. Ikon **LAMUN** akan langsung muncul di layar depan HP.
+4. Ketuk **Instal / Tambahkan**. Ikon hitam **LAMUN** langsung muncul di layar depan HP.
 
-*(Atau buka menu **Panduan** di dalam LAMUN, lalu tekan tombol **Pasang LAMUN Sekarang** jika muncul.)*
+*(Cara singkat: buka menu **Panduan** di bawah layar LAMUN lalu tekan tombol **Pasang LAMUN Sekarang** jika muncul.)*
 
-### B. iPhone (Safari)
-1. Buka `lamun.vedora.my.id` menggunakan aplikasi **Safari**.
+### B. iPhone (Wajib Pakai Safari)
+1. Buka `lamun.vedora.my.id` di aplikasi **Safari**.
 2. Ketuk ikon **Bagikan** (kotak dengan panah ke atas) di bagian bawah tengah layar.
-3. Geser menu ke bawah lalu pilih **Tambah ke Layar Utama** (*Add to Home Screen*).
-4. Ketuk **Tambah** di pojok kanan atas. Ikon **LAMUN** langsung tampil di layar depan.
+3. Geser daftar ke bawah lalu pilih **Tambah ke Layar Utama** (*Add to Home Screen*).
+4. Ketuk **Tambah** di pojok kanan atas.
 
 ---
 
-## 3. Cara Melapor (4 Langkah)
+## 3. Cara Mengirim Laporan (Cukup 3 Langkah)
 
-1. **Pilih Jalur (Lapor Darurat atau Aduan Warga)** di bagian paling atas.
-2. **Izinkan Lokasi GPS & Potret Kondisi Lapangan:**
-   - Tekan **Izinkan** saat HP meminta akses lokasi agar koordinat Google Maps langsung terkunci otomatis.
-   - Tekan **Potret Kondisi Lapangan** (atau **Pilih dari Galeri**). Foto otomatis diperkecil di HP (< 250 KB) agar tetap terkirim saat sinyal lemah.
-   - Jika GPS tidak terbaca di dalam ruangan, nyalakan fitur Lokasi di HP lalu tekan **Coba Lagi**, atau pilih **Titik Desa Muncang** dan tulis patokan alamat di keterangan.
-3. **Pilih Jenis Kejadian, Dusun, & Pihak Tujuan:**
-   - Pilih kategori yang sesuai, atau pilih **Lainnya (Tulis Sendiri)** bila kejadian/usulan di luar daftar (misalnya kecelakaan, orang hilang, atau usulan kerja bakti), lalu pilih **Wilayah / Dusun** (bagi pengendara atau pendatang yang tidak hafal dusun, pilih **Tidak tahu / Pendatang**).
-   - Pada bagian **Otomatis Dikirim Ke**, tujuan utama sudah terpilih otomatis sesuai arahan Desa Muncang. Pelapor dapat mengetuk **Ubah** untuk menambah atau melepas pilihan (Pemerintah Desa, RPB / Rencana Penanggulangan Bencana, Kepala Dusun, Bidang Kesra, Sekretaris Desa / Sekdes).
-   - Khusus **Tindak Kriminal** dan **Kekerasan / KDRT**, pilihan rahasiakan nama menyala otomatis dan grup terbuka disembunyikan — laporan hanya diteruskan ke jalur privat **Bidang Kesra (Privat)** dan **Kepala Dusun (Privat)**.
-4. **Tulis Keterangan Singkat & Kirim:**
-   - Ketuk tombol teks cepat atau tulis patokan lokasi, lalu tekan tombol kirim.
-   - Setelah muncul bukti pengiriman dan nomor ID, Anda juga dapat meneruskannya ke WhatsApp piket desa atau menghubungi nomor panggil cepat bila mendesak.
+Pilih dulu di bagian atas: **Lapor Darurat** atau **Aduan Warga**. Lalu ikuti 3 langkah bernomor:
+
+1. **Foto & Lokasi Kejadian**
+   - Ketuk kotak **Potret Kejadian Sekarang** untuk membuka kamera (atau **Pilih dari Galeri**). Foto otomatis diperkecil agar hemat kuota.
+   - Saat HP meminta izin lokasi, ketuk **Izinkan** agar muncul *Lokasi HP Terkunci*.
+   - Jika lokasi gagal terbaca, nyalakan tombol **Lokasi/GPS** di HP lalu ketuk **Coba Lagi**, atau ketuk **Titik Desa Muncang** lalu jelaskan patokan alamat di langkah ke-3.
+2. **Pilih Kejadian, Nama Dusun, & Pihak Tujuan**
+   - Ketuk jenis kejadian yang sesuai (atau **Kejadian Lainnya / Aduan Lainnya — Tulis Sendiri**).
+   - Pilih **Dusun** tempat kejadian (bila bukan warga sini dan tidak hafal, pilih **Tidak tahu / Pendatang**).
+   - Pihak penerima di kotak **Otomatis Dikirim Ke** sudah dicentang otomatis (Pemerintah Desa, RPB, Kepala Dusun, Bidang Kesra, Sekdes). Ketuk **Ubah** jika ingin menambah atau melepas pilihan.
+3. **Ceritakan Singkat & Kirim**
+   - Ketuk tombol pilihan cepat di atas kotak cerita (misal `+ Jalan tertutup total`; ketuk lagi bila ingin membatalkan) dan tambahkan patokan terdekat.
+   - Nama dan nomor WA **boleh dikosongkan**. Aktifkan **Rahasiakan Nama Saya** bila ingin tercatat sebagai *Anonim*.
+   - Pastikan 3 tanda centang (`1. Foto`, `2. Lokasi`, `3. Cerita`) sudah siap, lalu ketuk **Kirim Laporan**.
+
+### Kerahasiaan Kriminal & KDRT
+Saat memilih **Tindak Kriminal** atau **Kekerasan / KDRT**, tombol **Rahasiakan Nama Saya** otomatis aktif dan grup terbuka disembunyikan. Laporan hanya dikirim ke **Bidang Kesra (Privat)** dan **Kepala Dusun (Privat)**, serta foto di Google Drive dikunci.
+
+### Saat Sinyal Mati Total (Offline)
+Tetap foto dan tekan **Kirim**. Laporan disimpan aman di HP sebagai **Antrean Offline**. Begitu sinyal kembali, buka menu **Riwayat** lalu tekan **Kirim Ulang**. Jika mendesak tanpa internet, tekan tombol **Telepon** di pojok kanan atas untuk menghubungi langsung **112**, **110**, **113**, atau Piket Desa.
 
 ---
 
-## 4. Lacak Status & Kondisi Sinyal Mati (Offline)
-- **Cek Status Penanganan:** Buka menu **Riwayat**, lalu tekan **Cek status** pada laporan Anda atau ketik nomor ID (`LAMUN-...`) pada kotak **Lacak Status Laporan** untuk membaca status terbaru dan catatan petugas dari desa.
-- **Saat Sinyal Mati Total (0 Bar):** Laporan dan foto tetap tersimpan aman di perangkat sebagai **Antrean Offline**. Begitu sinyal kembali, buka menu **Riwayat** lalu tekan **Kirim Ulang** tanpa perlu memotret ulang.
-
----
-
-## 5. Panduan Perangkat Desa (Google Sheets & Drive)
-Seluruh arsip tersimpan di akun Google resmi desa tanpa biaya bulanan:
-- **`Log_Umum`:** laporan darurat terbuka (longsor, banjir, kebakaran, hewan buas).
-- **`Log_Aduan`:** aduan warga harian non-darurat.
-- **`Log_Privat`:** laporan kriminal dan KDRT (arsip foto di Google Drive tetap terkunci privat).
-
-**Cara memperbarui status agar terbaca di HP pelapor:**
-1. Buka Google Sheets `LOG LAPORAN LAMUN`.
-2. Ubah kolom **Status** (`Menunggu` → `Ditangani` → `Selesai`).
-3. Isi kolom **Catatan Petugas** dengan keterangan singkat tindak lanjut.
-4. Untuk laporan bulanan ke Kecamatan/BPBD, pilih **File → Download → PDF / Excel (.xlsx)**.
+## 4. Cara Cek Status Laporan
+1. Ketuk menu **Riwayat** di bagian bawah layar.
+2. Tekan tombol **Cek Status** pada kartu laporan Anda, atau masukkan Nomor ID (`LAMUN-...`) di kotak **Lacak Status Laporan**.
+3. Status terbaru dari perangkat desa (**Menunggu**, **Ditangani**, atau **Selesai**) beserta catatan petugas akan langsung tampil.

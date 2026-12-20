@@ -232,10 +232,10 @@ export function GuidebookView({
         </div>
       </section>
 
-      {/* 2. PANDUAN CARA PAKAI DETAIL */}
+      {/* 2. PANDUAN CARA PAKAI 3 LANGKAH */}
       <section className="space-y-2.5">
         <h2 className="text-xs font-bold uppercase tracking-[0.06em] text-[#5C5B57]">
-          Cara Menggunakan {village.appShortName}
+          Cara Melapor di {village.appShortName} (Cukup 3 Langkah)
         </h2>
 
         <div className="border border-[#DFDDD6] rounded-md bg-white divide-y divide-[#DFDDD6]">
@@ -245,13 +245,14 @@ export function GuidebookView({
             </span>
             <div className="space-y-1">
               <h3 className="text-sm font-bold text-[#111111]">
-                Pilih jalur: Lapor Darurat atau Aduan Warga
+                Pilih jalur, ambil foto, &amp; izinkan lokasi HP
               </h3>
               <p className="text-xs text-[#5C5B57] leading-relaxed">
-                Gunakan <strong>Lapor Darurat</strong> untuk kejadian yang butuh tindakan
-                cepat (longsor, banjir, kebakaran, hewan buas, kriminal, KDRT). Gunakan{' '}
-                <strong>Aduan Warga</strong> untuk keluhan sehari-hari seperti jalan rusak,
-                lampu jalan mati, atau saluran air tersumbat.
+                Pilih <strong>Lapor Darurat</strong> (tombol merah) untuk kejadian gawat, atau{' '}
+                <strong>Aduan Warga</strong> (tombol hitam) untuk keluhan harian. Ketuk{' '}
+                <strong>Potret Kejadian Sekarang</strong> untuk memotret (ukuran otomatis
+                diperkecil agar hemat kuota), dan tekan <strong>Izinkan</strong> saat HP meminta
+                izin lokasi.
               </p>
             </div>
           </div>
@@ -262,12 +263,13 @@ export function GuidebookView({
             </span>
             <div className="space-y-1">
               <h3 className="text-sm font-bold text-[#111111]">
-                Izinkan lokasi GPS &amp; ambil foto lapangan
+                Pilih kejadian, dusun, &amp; pihak tujuan
               </h3>
               <p className="text-xs text-[#5C5B57] leading-relaxed">
-                Saat HP meminta izin lokasi, tekan <strong>Izinkan</strong> agar titik peta
-                langsung terkunci otomatis. Kemudian potret kondisi di depan Anda. Ukuran foto
-                akan diperkecil otomatis agar tetap mudah terkirim walau sinyal sedang lemah.
+                Ketuk jenis kejadian (atau pilih <strong>Lainnya / Tulis Sendiri</strong>), lalu
+                pilih nama dusun (tamu luar desa cukup pilih <em>Tidak tahu / Pendatang</em>).
+                Pihak tujuan sudah otomatis dipilih ({publicAgencyList}); ketuk{' '}
+                <strong>Ubah</strong> bila ingin menambah atau melepas pilihan.
               </p>
             </div>
           </div>
@@ -278,31 +280,14 @@ export function GuidebookView({
             </span>
             <div className="space-y-1">
               <h3 className="text-sm font-bold text-[#111111]">
-                Pilih wilayah dusun &amp; pihak tujuan
+                Ceritakan singkat, kirim, &amp; pantau statusnya
               </h3>
               <p className="text-xs text-[#5C5B57] leading-relaxed">
-                Pilih dusun tempat kejadian (jika Anda pendatang dan tidak tahu nama dusunnya,
-                pilih <em>Tidak tahu / Pendatang</em>). Pihak tujuan sudah dipilih otomatis
-                sesuai jenis kejadian, namun Anda boleh ketuk <strong>Ubah</strong> untuk
-                menambah atau melepas pilihan ({publicAgencyList}).
-              </p>
-            </div>
-          </div>
-
-          <div className="p-4 flex items-start gap-3.5">
-            <span className="font-mono-tabular text-xs font-bold text-[#5C5B57] pt-0.5 shrink-0">
-              04
-            </span>
-            <div className="space-y-1">
-              <h3 className="text-sm font-bold text-[#111111]">
-                Kirim, teruskan ke WhatsApp, &amp; pantau statusnya
-              </h3>
-              <p className="text-xs text-[#5C5B57] leading-relaxed">
-                Setelah terkirim, Anda akan menerima nomor ID laporan. Anda bisa meneruskan
-                ringkasannya ke WhatsApp piket desa lewat tombol yang tersedia, atau memantau
-                status penanganan dari desa kapan saja lewat tab <strong>Riwayat</strong>.
-                Jika saat melapor sinyal benar-benar mati, laporan tetap tersimpan di antrean
-                offline dan bisa dikirim ulang begitu sinyal kembali.
+                Ketuk pilihan teks cepat atau tulis patokan lokasi, lalu tekan{' '}
+                <strong>Kirim Laporan</strong> (nama &amp; nomor WA boleh dikosongkan). Setelah
+                terkirim, pantau penanganan dari desa kapan saja lewat tab{' '}
+                <strong>Riwayat</strong>. Bila sinyal mati total, laporan aman di antrean offline
+                dan bisa dikirim ulang begitu sinyal kembali.
               </p>
             </div>
           </div>
@@ -348,27 +333,40 @@ export function GuidebookView({
         </div>
       </section>
 
-      {/* 5. BUKA VERSI CETAK / PDF GUIDEBOOK */}
-      <section className="border border-[#DFDDD6] rounded-md bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* 5. BUKA VERSI CETAK / PDF GUIDEBOOK (WARGA & ADMIN DESA) */}
+      <section className="border border-[#DFDDD6] rounded-md bg-white p-4 space-y-3">
         <div>
           <h2 className="text-sm font-bold text-[#111111]">
             Buku Panduan Lengkap (Siap Cetak A4 / PDF)
           </h2>
           <p className="text-xs text-[#5C5B57] mt-0.5 leading-relaxed">
-            Cocok dicetak untuk Balai Desa, Poskamling, sosialisasi warga, dan lampiran serah
-            terima ke perangkat desa.
+            Tersedia 2 versi terpisah dengan bahasa sederhana: versi warga untuk sosialisasi dan
+            versi admin desa untuk pengelolaan harian, ubah status, ganti nomor WA, serta serah
+            terima.
           </p>
         </div>
-        <a
-          href="/guidebook.html"
-          target="_blank"
-          rel="noreferrer"
-          className="pressable shrink-0 min-h-[46px] px-4 rounded-md border border-[#111111] bg-[#111111] hover:bg-[#2B2B2B] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5"
-        >
-          <Printer size={15} weight="bold" />
-          Buka Guidebook
-          <ArrowUpRight size={13} weight="bold" />
-        </a>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <a
+            href="/guidebook.html"
+            target="_blank"
+            rel="noreferrer"
+            className="pressable min-h-[46px] px-3.5 rounded-md border border-[#111111] bg-[#111111] hover:bg-[#2B2B2B] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5"
+          >
+            <Printer size={15} weight="bold" />
+            Panduan Warga
+            <ArrowUpRight size={13} weight="bold" />
+          </a>
+          <a
+            href="/guidebook-admin.html"
+            target="_blank"
+            rel="noreferrer"
+            className="pressable min-h-[46px] px-3.5 rounded-md border border-[#DFDDD6] bg-[#F7F6F3] hover:border-[#111111] text-[#111111] text-xs font-bold inline-flex items-center justify-center gap-1.5"
+          >
+            <Printer size={15} weight="bold" />
+            Panduan Admin Desa
+            <ArrowUpRight size={13} weight="bold" />
+          </a>
+        </div>
       </section>
 
       {/* Discreet Operator Trigger */}

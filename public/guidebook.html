@@ -3,17 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Buku Panduan LAMUN — Lapor Muncang</title>
+    <title>Buku Panduan Warga — LAMUN (Lapor Muncang)</title>
     <meta
       name="description"
-      content="Buku panduan lengkap warga dan perangkat Desa Muncang: cara pasang LAMUN di HP, cara melapor darurat/aduan, dan panduan pengelolaan data."
+      content="Panduan mudah untuk warga dan pendatang Desa Muncang: cara pasang LAMUN di HP, cara melapor dalam 3 langkah, dan cara cek status laporan."
     />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
     <meta property="og:type" content="article" />
-    <meta property="og:title" content="Buku Panduan LAMUN — Lapor Muncang" />
+    <meta property="og:title" content="Buku Panduan Warga — LAMUN (Lapor Muncang)" />
     <meta
       property="og:description"
-      content="Panduan cetak A4/PDF cara pakai dan pasang LAMUN untuk warga serta perangkat Desa Muncang."
+      content="Panduan praktis siap cetak A4/PDF untuk warga Desa Muncang: cara pasang di HP dan cara melapor darurat atau aduan dalam 3 langkah."
     />
     <meta property="og:image" content="https://lamun.vedora.my.id/icons/icon-512.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -31,6 +31,7 @@
         --line: #dfddd6;
         --soft: #f3f2ee;
         --accent: #b91c1c;
+        --accent-soft: #fef2f2;
       }
 
       * {
@@ -44,8 +45,8 @@
         background: var(--bg);
         color: var(--ink);
         font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-        line-height: 1.65;
-        font-size: 14.5px;
+        line-height: 1.7;
+        font-size: 15px;
       }
 
       .mono {
@@ -58,10 +59,10 @@
         position: sticky;
         top: 0;
         z-index: 10;
-        background: rgba(247, 246, 243, 0.95);
+        background: rgba(247, 246, 243, 0.96);
         backdrop-filter: blur(6px);
         border-bottom: 1px solid var(--line);
-        padding: 12px 20px;
+        padding: 12px 16px;
       }
 
       .toolbar-inner {
@@ -70,26 +71,28 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: 10px;
       }
 
       .toolbar-title {
         font-size: 13px;
-        font-weight: 700;
+        font-weight: 800;
         color: var(--ink);
       }
 
       .toolbar-actions {
         display: flex;
+        flex-wrap: wrap;
         gap: 8px;
       }
 
       .btn {
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 6px;
-        min-height: 38px;
-        padding: 0 14px;
+        min-height: 40px;
+        padding: 0 13px;
         border-radius: 6px;
         font-family: inherit;
         font-size: 12.5px;
@@ -118,7 +121,7 @@
         background: var(--paper);
         border: 1px solid var(--line);
         border-radius: 6px;
-        padding: 48px 52px;
+        padding: 46px 50px;
       }
 
       /* Header */
@@ -127,7 +130,7 @@
         align-items: flex-start;
         justify-content: space-between;
         gap: 24px;
-        padding-bottom: 24px;
+        padding-bottom: 22px;
         border-bottom: 2px solid var(--ink);
       }
 
@@ -159,21 +162,21 @@
 
       h1 {
         margin: 0;
-        font-size: 28px;
-        line-height: 1.15;
-        letter-spacing: -0.03em;
+        font-size: 27px;
+        line-height: 1.18;
+        letter-spacing: -0.025em;
         font-weight: 800;
       }
 
       .lead {
         margin: 10px 0 0;
         color: var(--muted);
-        max-width: 52ch;
+        max-width: 54ch;
       }
 
       .meta-box {
         text-align: right;
-        font-size: 12px;
+        font-size: 12.5px;
         color: var(--muted);
         flex-shrink: 0;
       }
@@ -186,7 +189,7 @@
 
       /* Sections */
       section {
-        margin-top: 34px;
+        margin-top: 32px;
       }
 
       h2 {
@@ -212,18 +215,18 @@
         color: var(--muted);
       }
 
-      /* Two-Column Comparison */
+      /* Cards & Grids */
       .two-col {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 16px;
+        gap: 14px;
         margin-top: 12px;
       }
 
       .box {
         border: 1px solid var(--line);
         border-radius: 6px;
-        padding: 16px 18px;
+        padding: 15px 17px;
         background: var(--paper);
       }
 
@@ -238,12 +241,51 @@
         border: 1px solid var(--line);
         border-left: 3px solid var(--accent);
         border-radius: 6px;
-        padding: 14px 16px;
+        padding: 15px 17px;
         background: var(--paper);
       }
 
-      .box h3 {
+      .box h3,
+      .box-accent h3,
+      .box-soft h3 {
         margin-top: 0;
+      }
+
+      /* Simple Flow Strip */
+      .flow-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-top: 14px;
+      }
+
+      .flow-card {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 14px;
+        background: var(--soft);
+      }
+
+      .flow-num {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+
+      .flow-title {
+        font-size: 13.5px;
+        font-weight: 800;
+        color: var(--ink);
+        margin-bottom: 4px;
+      }
+
+      .flow-desc {
+        font-size: 12.5px;
+        color: var(--muted);
+        line-height: 1.5;
+        margin: 0;
       }
 
       /* Step list */
@@ -257,9 +299,9 @@
 
       .steps li {
         display: grid;
-        grid-template-columns: 36px 1fr;
+        grid-template-columns: 38px 1fr;
         gap: 10px;
-        padding: 14px 16px;
+        padding: 15px 16px;
         border-bottom: 1px solid var(--line);
       }
 
@@ -271,17 +313,35 @@
         font-family: "JetBrains Mono", monospace;
         font-size: 12px;
         font-weight: 700;
-        color: var(--muted);
-        padding-top: 2px;
+        color: #ffffff;
+        background: var(--ink);
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 2px;
       }
 
       .step-title {
-        font-weight: 700;
+        font-weight: 800;
         color: var(--ink);
-        margin-bottom: 3px;
+        margin-bottom: 4px;
+        font-size: 14.5px;
       }
 
-      /* Visual Wireframe Diagrams for PWA Install */
+      .tip-line {
+        margin: 8px 0 0;
+        padding: 10px 12px;
+        border-radius: 6px;
+        background: var(--soft);
+        font-size: 12.5px;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      /* Visual Wireframe Diagrams */
       .diagram-grid {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
@@ -304,8 +364,8 @@
       }
 
       .diagram-caption {
-        font-size: 12px;
-        line-height: 1.45;
+        font-size: 12.5px;
+        line-height: 1.48;
         color: var(--ink);
       }
 
@@ -313,36 +373,26 @@
         display: block;
         font-family: "JetBrains Mono", monospace;
         font-size: 10.5px;
-        font-weight: 600;
+        font-weight: 700;
         color: var(--muted);
         margin-bottom: 2px;
       }
 
-      /* Tables */
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 10px;
-        font-size: 13px;
+      /* Simple Bullet List */
+      .clean-list {
+        margin: 6px 0 0;
+        padding-left: 18px;
+        font-size: 13.5px;
+        color: var(--muted);
       }
 
-      th,
-      td {
-        text-align: left;
-        padding: 10px 12px;
-        border: 1px solid var(--line);
-        vertical-align: top;
-      }
-
-      th {
-        background: var(--soft);
-        font-weight: 700;
-        font-size: 12px;
+      .clean-list li {
+        margin-bottom: 4px;
       }
 
       /* FAQ */
       .faq-item {
-        padding: 12px 0;
+        padding: 13px 0;
         border-bottom: 1px solid var(--line);
       }
 
@@ -351,29 +401,22 @@
       }
 
       .faq-q {
-        font-weight: 700;
+        font-weight: 800;
         margin-bottom: 4px;
+        color: var(--ink);
       }
 
-      /* Handover Fill Lines */
-      .fill-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px 20px;
-        margin-top: 12px;
-      }
-
-      .fill-row {
-        border-bottom: 1px dotted #9b9992;
-        padding-bottom: 6px;
-        font-size: 12.5px;
-      }
-
-      .fill-row span {
-        display: block;
-        font-size: 11px;
-        color: var(--muted);
-        margin-bottom: 6px;
+      /* Admin Switch Banner */
+      .switch-banner {
+        margin-top: 28px;
+        padding: 16px 18px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--soft);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
       }
 
       .page-break {
@@ -384,12 +427,6 @@
       .keep-together {
         break-inside: avoid;
         page-break-inside: avoid;
-      }
-
-      .table-wrap {
-        width: 100%;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
       }
 
       @media (max-width: 720px) {
@@ -406,8 +443,10 @@
           grid-template-columns: 1fr 1fr;
           gap: 8px;
         }
+        .toolbar-actions .btn-print {
+          grid-column: 1 / -1;
+        }
         .btn {
-          justify-content: center;
           min-height: 44px;
           padding: 0 8px;
           font-size: 12px;
@@ -419,17 +458,6 @@
           border-radius: 0;
           padding: 20px 14px 48px;
         }
-        table {
-          table-layout: fixed;
-          width: 100%;
-          font-size: 12px;
-        }
-        th,
-        td {
-          padding: 7px 6px;
-          overflow-wrap: anywhere;
-          word-break: break-word;
-        }
         .doc-header {
           flex-direction: column;
           gap: 12px;
@@ -438,9 +466,13 @@
           text-align: left;
         }
         .two-col,
-        .diagram-grid,
-        .fill-grid {
+        .flow-grid,
+        .diagram-grid {
           grid-template-columns: 1fr;
+        }
+        .switch-banner {
+          flex-direction: column;
+          align-items: stretch;
         }
       }
 
@@ -451,10 +483,12 @@
         }
         body {
           background: #ffffff;
-          font-size: 11pt;
+          font-size: 10.5pt;
+          line-height: 1.55;
         }
-        .toolbar {
-          display: none;
+        .toolbar,
+        .no-print {
+          display: none !important;
         }
         .sheet {
           margin: 0;
@@ -468,10 +502,11 @@
   <body>
     <div class="toolbar">
       <div class="toolbar-inner">
-        <div class="toolbar-title">Buku Panduan LAMUN — Lapor Muncang</div>
+        <div class="toolbar-title">Buku Panduan Warga — LAMUN</div>
         <div class="toolbar-actions">
           <a href="/" class="btn">Kembali ke Aplikasi</a>
-          <button type="button" class="btn btn-primary" onclick="window.print()">
+          <a href="/guidebook-admin.html" class="btn">Versi Admin Desa</a>
+          <button type="button" class="btn btn-primary btn-print" onclick="window.print()">
             Cetak / Simpan PDF
           </button>
         </div>
@@ -492,71 +527,108 @@
                 <circle cx="12" cy="9.5" r="2.6" fill="#B91C1C" />
               </svg>
             </div>
-            <div class="doc-kicker">Panduan Warga &amp; Perangkat Desa</div>
+            <div class="doc-kicker">Buku Panduan Untuk Warga &amp; Pendatang</div>
           </div>
-          <h1>Cara Pakai &amp; Pasang LAMUN</h1>
+          <h1>Cara Pakai &amp; Pasang LAMUN di HP</h1>
           <p class="lead">
-            LAMUN (Lapor Muncang) adalah layanan pelaporan darurat dan aduan warga untuk
-            Desa Muncang. Tidak perlu daftar akun, tidak perlu diunduh dari Play Store, dan
-            bisa dipasang di layar depan HP agar mudah dibuka saat dibutuhkan.
+            <strong>LAMUN (Lapor Muncang)</strong> adalah layanan lapor cepat milik Desa Muncang.
+            Tidak perlu bikin akun, tidak perlu ingat kata sandi, tidak perlu unduh dari Play
+            Store, dan gratis dipakai siapa saja.
           </p>
         </div>
         <div class="meta-box">
-          <strong>Alamat Resmi</strong>
+          <strong>Alamat Web Resmi</strong>
           <span class="mono">lamun.vedora.my.id</span>
           <div style="margin-top: 8px">Desa Muncang</div>
           <div>Kec. Sodonghilir, Kab. Tasikmalaya</div>
         </div>
       </header>
 
-      <!-- BAGIAN 1: PENGENALAN SINGKAT -->
+      <!-- BAGIAN 1: PENGENALAN MUDAH -->
       <section>
-        <h2>1. Apa Kegunaan LAMUN?</h2>
+        <h2>1. Untuk Apa LAMUN Dipakai?</h2>
         <p>
-          Saat terjadi longsor, kebakaran, kemunculan hewan buas, atau kerusakan jalan, warga
-          sering bingung harus menghubungi siapa dulu dan kesulitan menjelaskan titik lokasi.
-          Dengan LAMUN, Anda cukup memotret kondisi di depan mata, lalu titik peta GPS akan
-          terkunci otomatis dan laporannya diteruskan ke pihak terkait serta masuk ke arsip
-          desa.
+          Saat melihat tebing longsor, kebakaran, ular masuk rumah, atau jalan rusak, warga sering
+          bingung harus menghubungi siapa dulu dan repot menjelaskan lokasi tepatnya. Dengan LAMUN,
+          Bapak/Ibu cukup memotret dari HP, titik petanya otomatis terbaca, lalu laporannya langsung
+          masuk ke WhatsApp perangkat desa dan tercatat di arsip desa.
         </p>
 
-        <div class="two-col">
-          <div class="box-accent keep-together">
-            <h3>Jalur Lapor Darurat</h3>
-            <p class="muted" style="font-size: 13px; margin-bottom: 0">
-              Dipakai untuk kejadian mendesak yang perlu penanganan segera: tanah longsor,
-              banjir, kebakaran, hewan buas, tindak kriminal, dan kekerasan dalam rumah tangga
-              (KDRT).
+        <div class="flow-grid keep-together">
+          <div class="flow-card">
+            <div class="flow-num">TAHAP 1</div>
+            <div class="flow-title">Warga Foto di HP</div>
+            <p class="flow-desc">
+              Buka LAMUN, potret kejadiannya, lalu tulis cerita singkat. Titik peta otomatis ikut
+              terbawa.
             </p>
           </div>
-          <div class="box keep-together">
-            <h3>Jalur Aduan Warga</h3>
-            <p class="muted" style="font-size: 13px; margin-bottom: 0">
-              Dipakai untuk laporan harian non-darurat: jalan atau jembatan rusak, lampu jalan
-              (PJU) mati, selokan tersumbat, sampah, dan kerusakan fasilitas umum desa.
+          <div class="flow-card">
+            <div class="flow-num">TAHAP 2</div>
+            <div class="flow-title">Masuk WA Perangkat</div>
+            <p class="flow-desc">
+              Foto dan peta langsung masuk ke WhatsApp Kades, Sekdes, RPB, Kesra, atau Kadus
+              sesuai jenis kejadian.
             </p>
+          </div>
+          <div class="flow-card">
+            <div class="flow-num">TAHAP 3</div>
+            <div class="flow-title">Bisa Dipantau Statusnya</div>
+            <p class="flow-desc">
+              Laporan tercatat di buku catatan desa. Warga bisa mengecek apakah laporan sedang
+              ditangani atau sudah selesai.
+            </p>
+          </div>
+        </div>
+
+        <div class="two-col" style="margin-top: 14px">
+          <div class="box-accent keep-together">
+            <h3>Tombol Merah: Lapor Darurat</h3>
+            <p class="muted" style="font-size: 13.5px; margin-bottom: 6px">
+              Dipakai kalau kejadiannya <strong>gawat dan butuh bantuan cepat</strong>:
+            </p>
+            <ul class="clean-list">
+              <li>Tanah longsor atau banjir</li>
+              <li>Kebakaran rumah atau lahan</li>
+              <li>Hewan buas (ular berbisa, babi hutan, dll.)</li>
+              <li>Tindak kriminal atau kekerasan / KDRT <em>(otomatis rahasia)</em></li>
+              <li>Kejadian darurat lain (kecelakaan, pohon tumbang, orang hilang)</li>
+            </ul>
+          </div>
+          <div class="box keep-together">
+            <h3>Tombol Hitam: Aduan Warga</h3>
+            <p class="muted" style="font-size: 13.5px; margin-bottom: 6px">
+              Dipakai untuk <strong>keluhan harian</strong> agar dijadwalkan perbaikannya:
+            </p>
+            <ul class="clean-list">
+              <li>Jalan berlubang, ambles, atau jembatan rusak</li>
+              <li>Lampu jalan (PJU) mati atau kabel menjuntai</li>
+              <li>Selokan mampet atau tumpukan sampah</li>
+              <li>Kerusakan balai desa, posyandu, atau pipa air</li>
+              <li>Usulan atau aduan lainnya di luar daftar</li>
+            </ul>
           </div>
         </div>
       </section>
 
-      <!-- BAGIAN 2: CARA PASANG PWA -->
+      <!-- BAGIAN 2: CARA PASANG DI LAYAR DEPAN HP -->
       <section>
-        <h2>2. Cara Pasang LAMUN Jadi Aplikasi di HP</h2>
+        <h2>2. Cara Pasang Ikon LAMUN di Layar Depan HP (Cukup Sekali)</h2>
         <p>
-          Pemasangan ini cukup dilakukan satu kali. Ukurannya sangat kecil (tidak sampai 1 MB)
-          sehingga tidak membuat memori HP penuh. Jika suatu saat Anda sedang melintas dan
-          belum sempat memasang, LAMUN tetap bisa langsung dipakai lewat browser tanpa perlu
-          dipasang dulu.
+          Pemasangan ini tujuannya supaya ikon <strong>LAMUN</strong> muncul di layar depan HP
+          seperti WhatsApp. Jadi kalau suatu saat butuh cepat, Bapak/Ibu tinggal pencet ikonnya
+          tanpa harus mencari link lagi. Ukurannya sangat kecil (di bawah 1 MB), jadi
+          <strong>tidak membuat memori HP penuh</strong>.
         </p>
 
         <!-- ANDROID -->
         <div class="keep-together">
-          <h3>A. Untuk HP Android (Pakai Google Chrome)</h3>
+          <h3>A. Untuk HP Android (Samsung, Oppo, Vivo, Xiaomi, Realme, dll.)</h3>
           <div class="box-soft" style="font-size: 13px; margin-bottom: 10px">
-            <strong>Penting:</strong> Bila Anda menerima tautan LAMUN dari grup WhatsApp dan
-            terbuka di layar dalam WhatsApp, ketuk dulu titik tiga di pojok kanan atas lalu
-            pilih <strong>Buka di Chrome</strong>. Menu pemasangan hanya muncul di Google
-            Chrome.
+            <strong>Perhatian jika membuka dari grup WhatsApp:</strong> Kadang link terbuka di
+            layar dalam WhatsApp sehingga menu pemasangan belum muncul. Ketuk dulu
+            <strong>titik tiga</strong> di pojok kanan atas, lalu pilih
+            <strong>Buka di Chrome</strong>.
           </div>
 
           <div class="diagram-grid">
@@ -576,8 +648,8 @@
               </svg>
               <div class="diagram-caption">
                 <span class="diagram-step">LANGKAH 1</span>
-                Buka <span class="mono">lamun.vedora.my.id</span> di Chrome, lalu ketuk ikon
-                <strong>titik tiga</strong> di pojok kanan atas.
+                Buka <span class="mono">lamun.vedora.my.id</span> di <strong>Google Chrome</strong>,
+                lalu ketuk <strong>titik tiga</strong> di pojok kanan atas.
               </div>
             </div>
 
@@ -593,7 +665,7 @@
               </svg>
               <div class="diagram-caption">
                 <span class="diagram-step">LANGKAH 2</span>
-                Pilih menu <strong>Tambahkan ke layar utama</strong> (atau tulisan
+                Pilih tulisan <strong>Tambahkan ke layar utama</strong> (di sebagian HP tulisannya
                 <strong>Instal aplikasi</strong>).
               </div>
             </div>
@@ -613,20 +685,21 @@
               </svg>
               <div class="diagram-caption">
                 <span class="diagram-step">LANGKAH 3</span>
-                Tekan <strong>Instal / Tambahkan</strong>. Ikon hitam <strong>LAMUN</strong>
-                langsung muncul di layar depan HP Anda.
+                Ketuk <strong>Instal / Tambahkan</strong>. Tunggu 3 detik, ikon hitam
+                <strong>LAMUN</strong> langsung muncul di layar depan HP.
               </div>
             </div>
           </div>
-          <p class="muted" style="font-size: 12.5px">
-            Cara cepat lainnya: buka menu <strong>Panduan</strong> di dalam web LAMUN, lalu
-            ketuk tombol hitam <strong>Pasang LAMUN Sekarang</strong> jika tombolnya muncul.
+          <p class="muted" style="font-size: 13px">
+            <strong>Cara lebih singkat:</strong> Buka menu <strong>Panduan</strong> di bagian bawah
+            layar LAMUN, lalu tekan tombol hitam <strong>Pasang LAMUN Sekarang</strong> bila
+            tombolnya muncul.
           </p>
         </div>
 
         <!-- IPHONE -->
         <div class="keep-together" style="margin-top: 20px">
-          <h3>B. Untuk iPhone (Pakai Browser Safari)</h3>
+          <h3>B. Untuk HP iPhone (Wajib Pakai Aplikasi Safari)</h3>
           <div class="diagram-grid">
             <div class="diagram-card">
               <svg viewBox="0 0 180 112" fill="none" aria-hidden="true">
@@ -639,8 +712,8 @@
               </svg>
               <div class="diagram-caption">
                 <span class="diagram-step">LANGKAH 1</span>
-                Buka <span class="mono">lamun.vedora.my.id</span> lewat <strong>Safari</strong>,
-                lalu ketuk ikon <strong>Bagikan</strong> di bawah tengah.
+                Buka <span class="mono">lamun.vedora.my.id</span> di <strong>Safari</strong>, lalu
+                ketuk ikon <strong>Bagikan</strong> (kotak panah ke atas) di bawah tengah.
               </div>
             </div>
 
@@ -656,7 +729,7 @@
               </svg>
               <div class="diagram-caption">
                 <span class="diagram-step">LANGKAH 2</span>
-                Geser daftar ke bawah lalu pilih <strong>Tambah ke Layar Utama</strong>
+                Geser menu ke bawah lalu ketuk <strong>Tambah ke Layar Utama</strong>
                 (<em>Add to Home Screen</em>).
               </div>
             </div>
@@ -676,268 +749,175 @@
               </svg>
               <div class="diagram-caption">
                 <span class="diagram-step">LANGKAH 3</span>
-                Ketuk <strong>Tambah</strong> di pojok kanan atas. Ikon LAMUN langsung
-                terpasang di layar depan iPhone.
+                Ketuk <strong>Tambah</strong> di pojok kanan atas. Ikon LAMUN langsung terpasang di
+                layar depan iPhone.
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- BAGIAN 3: CARA MELAPOR DETAIL -->
+      <!-- BAGIAN 3: CARA MELAPOR DALAM 3 LANGKAH -->
       <section class="page-break">
-        <h2>3. Langkah Melapor (Darurat Maupun Aduan Warga)</h2>
+        <h2>3. Cara Mengirim Laporan (Cukup 3 Langkah)</h2>
         <p>
-          Saat membuka LAMUN, Anda tidak perlu masuk atau mengisi kata sandi. Ikuti empat
-          langkah berikut secara berurutan:
+          Saat membuka LAMUN, di bagian paling atas pilih dulu tombol <strong>Lapor Darurat</strong>
+          (merah) atau <strong>Aduan Warga</strong> (hitam). Setelah itu ikuti 3 langkah bernomor
+          yang tampil di layar:
         </p>
 
         <ol class="steps">
           <li class="keep-together">
-            <div class="step-num">01</div>
+            <div class="step-num">1</div>
             <div>
-              <div class="step-title">Pilih jalur: Lapor Darurat atau Aduan Warga</div>
+              <div class="step-title">Foto &amp; Lokasi Kejadian</div>
               <p class="muted" style="margin: 0">
-                Di bagian paling atas layar ada dua tombol. Pilih <strong>Lapor Darurat</strong>
-                bila kejadian mendesak (longsor, banjir, kebakaran, hewan buas, kriminal, KDRT).
-                Pilih <strong>Aduan Warga</strong> untuk keluhan biasa (jalan rusak, lampu jalan
-                mati, selokan mampet, fasilitas umum).
+                Ketuk kotak besar <strong>Potret Kejadian Sekarang</strong> untuk memotret langsung
+                (atau tekan <strong>Pilih dari Galeri</strong> bila fotonya sudah ada di HP).
+                Saat HP bertanya izin lokasi, tekan <strong>Izinkan</strong> supaya muncul tulisan
+                <em>Lokasi HP Terkunci</em>.
               </p>
+              <div class="tip-line">
+                <strong>Kalau lokasi HP tidak terbaca:</strong> tarik layar atas HP Anda, pastikan
+                tombol <strong>Lokasi / GPS</strong> menyala, lalu ketuk <strong>Coba Lagi</strong>.
+                Jika masih gagal di dalam rumah, ketuk <strong>Titik Desa Muncang</strong> lalu
+                tulis patokan alamat di langkah ke-3.
+              </div>
             </div>
           </li>
 
           <li class="keep-together">
-            <div class="step-num">02</div>
+            <div class="step-num">2</div>
             <div>
-              <div class="step-title">Izinkan lokasi GPS &amp; potret kondisi lapangan</div>
+              <div class="step-title">Pilih Kejadian, Nama Dusun, &amp; Pihak Tujuan</div>
               <p class="muted" style="margin: 0">
-                Begitu halaman terbuka, HP akan menanyakan izin lokasi. Tekan
-                <strong>Izinkan</strong> agar titik peta langsung terkunci otomatis (tampil
-                <em>Lokasi HP Terkunci</em>). Lalu tekan kotak <strong>Potret Kejadian
-                Sekarang</strong> untuk memotret (atau <strong>Pilih dari Galeri</strong>).
-                Foto akan diperkecil otomatis agar hemat kuota dan tetap terkirim di sinyal lemah.
+                Ketuk kotak jenis kejadian yang sesuai. Jika kejadiannya belum ada di daftar, ketuk
+                <strong>Kejadian Lainnya (Tulis Sendiri)</strong> atau
+                <strong>Aduan Lainnya (Tulis Sendiri)</strong>. Lalu pilih nama
+                <strong>Dusun</strong> tempat kejadian (kalau sedang melintas dan tidak hafal, pilih
+                <strong>Tidak tahu / Pendatang</strong>).
               </p>
-              <p class="muted" style="margin: 6px 0 0; font-size: 12.5px">
-                <em>Jika GPS gagal terkunci:</em> tarik layar atas HP, pastikan tombol
-                <strong>Lokasi</strong> menyala, lalu tekan <strong>Coba Lagi</strong> (atau
-                <strong>Ambil Ulang GPS</strong> bila titik kurang pas). Jika tetap tidak
-                terbaca di dalam ruangan, tekan <strong>Titik Desa Muncang</strong> lalu
-                jelaskan patokan alamat di kolom keterangan.
-              </p>
+              <div class="tip-line">
+                Di bagian <strong>Otomatis Dikirim Ke</strong>, pihak desa yang berwenang sudah
+                terpilih otomatis (Pemerintah Desa, RPB, Kepala Dusun, Bidang Kesra, Sekdes). Jika
+                ingin menambah atau melepas pilihan, ketuk tombol <strong>Ubah</strong>.
+              </div>
             </div>
           </li>
 
           <li class="keep-together">
-            <div class="step-num">03</div>
+            <div class="step-num">3</div>
             <div>
-              <div class="step-title">Pilih jenis kejadian, dusun, &amp; pihak tujuan</div>
+              <div class="step-title">Ceritakan Singkat &amp; Tekan Tombol Kirim</div>
               <p class="muted" style="margin: 0">
-                Ketuk kotak jenis kejadian yang sesuai — atau pilih
-                <strong>Kejadian Lainnya (Tulis Sendiri)</strong> /
-                <strong>Aduan Lainnya (Tulis Sendiri)</strong> bila tidak ada di daftar
-                (seperti kecelakaan, orang hilang, atau usulan lain). Lalu pilih nama
-                <strong>Dusun</strong> (atau <strong>Tidak tahu / Pendatang</strong> bagi tamu
-                luar desa). Pihak penerima sudah otomatis dipilih; ketuk tombol
-                <strong>Ubah</strong> bila ingin menambah atau melepas tujuan (Pemerintah Desa,
-                RPB, Kepala Dusun, Bidang Kesra, atau Sekretaris Desa / Sekdes).
+                Kalau sedang panik atau malas mengetik panjang, cukup ketuk tombol pilihan cepat di
+                atas kolom cerita (misalnya <em>+ Jalan tertutup total</em> — bisa diketuk ulang
+                bila salah pilih), lalu tambahkan patokan terdekat seperti
+                <em>&ldquo;dekat masjid&rdquo;</em> atau <em>&ldquo;depan jembatan&rdquo;</em>.
+                Nama dan nomor WA <strong>boleh dikosongkan</strong>. Terakhir, tekan tombol
+                <strong>Kirim Laporan</strong> di paling bawah.
               </p>
-            </div>
-          </li>
-
-          <li class="keep-together">
-            <div class="step-num">04</div>
-            <div>
-              <div class="step-title">Tulis keterangan singkat &amp; tekan tombol Kirim</div>
-              <p class="muted" style="margin: 0">
-                Bila sedang terburu-buru, ketuk pilihan teks cepat di atas kotak keterangan
-                (misalnya <em>+ Jalan tertutup total</em>), tambahkan patokan dekat mana
-                kejadiannya, lalu tekan tombol <strong>Kirim Laporan</strong>. Nama dan nomor
-                WhatsApp bersifat opsional.
-              </p>
+              <div class="tip-line">
+                <strong>Bingung kenapa tombol Kirim tidak lanjut?</strong> Lihat 3 kotak kecil tepat
+                di atas tombol Kirim (<strong>1. Foto</strong>, <strong>2. Lokasi</strong>,
+                <strong>3. Cerita</strong>). Kotak yang belum dicentang bisa langsung diketuk agar
+                layar mengarah ke bagian yang masih kosong.
+              </div>
             </div>
           </li>
         </ol>
 
         <div class="two-col" style="margin-top: 16px">
           <div class="box-accent keep-together">
-            <h3>Kerahasiaan Kriminal &amp; KDRT</h3>
+            <h3>Laporan Rahasia (Kriminal &amp; KDRT)</h3>
             <p class="muted" style="font-size: 13px; margin-bottom: 0">
-              Jika Anda memilih <strong>Tindak Kriminal</strong> atau
-              <strong>Kekerasan / KDRT</strong>, mode rahasiakan nama otomatis aktif dan pilihan
-              grup terbuka langsung disembunyikan. Laporan hanya diteruskan ke jalur privat
-              <strong>Bidang Kesra (Privat)</strong> dan <strong>Kepala Dusun (Privat)</strong>,
-              dan file fotonya tidak dibuka untuk umum.
+              Begitu Anda memilih <strong>Tindak Kriminal</strong> atau
+              <strong>Kekerasan / KDRT</strong>, tombol <strong>Rahasiakan Nama Saya</strong>
+              langsung menyala otomatis dan grup umum disembunyikan. Laporan hanya dikirim ke jalur
+              tertutup <strong>Bidang Kesra (Privat)</strong> dan
+              <strong>Kepala Dusun (Privat)</strong>, serta fotonya dikunci tidak untuk umum.
             </p>
           </div>
           <div class="box keep-together">
-            <h3>Bagaimana Jika Sinyal Mati Total?</h3>
+            <h3>Sinyal Mati Total Saat Melapor?</h3>
             <p class="muted" style="font-size: 13px; margin-bottom: 0">
-              Jika saat menekan Kirim sinyal seluler sedang hilang (0 bar), laporan dan foto
-              tetap disimpan aman di HP sebagai <strong>Antrean Offline</strong>. Begitu
-              sinyal kembali, buka menu <strong>Riwayat</strong> lalu tekan
-              <strong>Kirim Ulang</strong> tanpa perlu memotret lagi.
+              Tetap foto dan tekan <strong>Kirim</strong>. Laporan tidak akan hilang, melainkan
+              tersimpan aman di HP sebagai <strong>Antrean Offline</strong>. Begitu dapat sinyal,
+              buka menu <strong>Riwayat</strong> di bawah lalu tekan <strong>Kirim Ulang</strong>.
+              Bila mendesak sekali, ketuk tombol <strong>Telepon</strong> di pojok kanan atas untuk
+              menelepon langsung <strong>112</strong>, <strong>110</strong>, atau
+              <strong>113</strong>.
             </p>
           </div>
         </div>
       </section>
 
-      <!-- BAGIAN 4: LACAK STATUS & TANYA JAWAB -->
+      <!-- BAGIAN 4: CARA CEK STATUS & PERTANYAAN UMUM -->
       <section>
-        <h2>4. Cara Cek Status Laporan &amp; Pertanyaan Umum</h2>
+        <h2>4. Cara Cek Status Laporan &amp; Pertanyaan yang Sering Ditanyakan</h2>
         <p>
-          Setelah laporan terkirim, layar akan menampilkan nomor ID (contoh:
-          <span class="mono">LAMUN-261211-110815</span>). Buka menu <strong>Riwayat</strong> di
-          bagian bawah layar untuk melihat laporan yang pernah Anda kirim, mengetuk
-          <strong>Cek status</strong> guna melihat pembaruan dari perangkat desa, atau mengetik
-          nomor ID laporan di kotak <strong>Lacak Status Laporan</strong>.
+          Setiap laporan yang berhasil dikirim akan mendapat <strong>Nomor ID</strong> (contoh:
+          <span class="mono">LAMUN-261220-143015-AB</span>). Untuk mengecek apakah perangkat desa
+          sudah menindaklanjuti laporan Anda:
         </p>
 
-        <div class="faq-item keep-together">
-          <div class="faq-q">Apakah pakai LAMUN berbayar atau menyedot banyak kuota?</div>
-          <p class="muted" style="margin: 0">
-            Gratis. Karena setiap foto diperkecil di HP sebelum dikirim (rata-rata di bawah
-            250 KB), mengirim satu laporan hanya memakai kuota sangat kecil, setara mengirim
-            satu foto lewat WhatsApp.
-          </p>
+        <div class="box-soft keep-together" style="font-size: 13.5px; margin-bottom: 14px">
+          1. Ketuk menu <strong>Riwayat</strong> di bagian bawah layar HP.<br />
+          2. Ketuk tombol <strong>Cek Status</strong> di kartu laporan Anda (atau ketik nomor ID di
+          kotak <strong>Lacak Status Laporan</strong>).<br />
+          3. Akan tampil status terbaru dari desa: <strong>Menunggu</strong>,
+          <strong>Ditangani</strong>, atau <strong>Selesai</strong>, beserta catatan petugas.
         </div>
 
         <div class="faq-item keep-together">
-          <div class="faq-q">Orang luar desa yang kebetulan melintas, apakah perlu pasang dulu?</div>
+          <div class="faq-q">Apakah pakai LAMUN bayar atau bikin kuota cepat habis?</div>
           <p class="muted" style="margin: 0">
-            Tidak perlu. Pengendara atau tamu luar desa cukup memindai kode QR di plang desa
-            atau membuka <span class="mono">lamun.vedora.my.id</span>, langsung foto, pilih
-            <em>Tidak tahu / Pendatang</em>, lalu kirim.
+            <strong>Gratis.</strong> Setiap foto otomatis diperkecil di HP sebelum dikirim (sekitar
+            200 KB), jadi kuota yang terpakai sangat kecil, setara mengirim 1 foto biasa di WhatsApp.
           </p>
         </div>
 
         <div class="faq-item keep-together">
-          <div class="faq-q">Apa bedanya dengan mengirim pesan WhatsApp biasa ke Pak Kades?</div>
+          <div class="faq-q">Bolehkah melapor tanpa menuliskan nama dan nomor HP?</div>
           <p class="muted" style="margin: 0">
-            Di LAMUN, satu kali kirim langsung meneruskan foto + titik peta Google Maps akurat
-            ke beberapa pihak sekaligus dan langsung tercatat rapi di arsip desa. Bila tetap
-            ingin meneruskan ke WhatsApp piket desa, tombol WhatsApp instan sudah tersedia di
-            halaman bukti pengiriman.
+            <strong>Boleh.</strong> Nama dan nomor WA bersifat pilihan. Anda juga bisa mengaktifkan
+            tombol <strong>Rahasiakan Nama Saya</strong> agar nama Anda tercatat sebagai
+            <em>Anonim</em>.
           </p>
         </div>
-      </section>
 
-      <!-- BAGIAN 5: PANDUAN PERANGKAT DESA & SERAH TERIMA -->
-      <section class="page-break">
-        <h2>5. Panduan Perangkat Desa &amp; Serah Terima Sistem</h2>
-        <p>
-          Seluruh data laporan LAMUN disimpan di akun Google resmi Desa Muncang (Google Drive
-          dan Google Sheets) dengan biaya operasional server <strong>Rp0 per bulan</strong>.
-          Perangkat desa tidak perlu mempelajari panel admin baru.
-        </p>
-
-        <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 24%">Tab Google Sheets</th>
-              <th style="width: 36%">Isi Laporan</th>
-              <th style="width: 40%">Penyaluran &amp; Akses Foto Drive</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="mono"><strong>Log_Umum</strong></td>
-              <td>Darurat: longsor, banjir, kebakaran, hewan buas.</td>
-              <td>
-                Masuk WhatsApp pihak terkait + foto tersimpan di folder
-                <span class="mono">/LAMUN_ARSIP/YYYY-MM/</span> (tautan bisa dibuka tim
-                lapangan).
-              </td>
-            </tr>
-            <tr>
-              <td class="mono"><strong>Log_Aduan</strong></td>
-              <td>Aduan warga non-darurat: jalan rusak, PJU, saluran, fasilitas umum.</td>
-              <td>
-                Tercatat rapi untuk agenda kerja bakti/perbaikan desa tanpa mengganggu grup
-                darurat (bisa diarahkan ke grup aduan terpisah bila diinginkan).
-              </td>
-            </tr>
-            <tr>
-              <td class="mono"><strong>Log_Privat</strong></td>
-              <td>Kasus sensitif: tindak kriminal dan kekerasan / KDRT.</td>
-              <td>
-                Hanya masuk jalur WhatsApp Privat (Bidang Kesra Privat &amp; Kepala Dusun
-                Privat). Foto di Google Drive tetap terkunci privat.
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="faq-item keep-together">
+          <div class="faq-q">Pengendara atau tamu luar desa yang melintas, apakah perlu pasang dulu?</div>
+          <p class="muted" style="margin: 0">
+            <strong>Tidak perlu.</strong> Tamu luar desa cukup scan kode QR di plang desa atau buka
+            <span class="mono">lamun.vedora.my.id</span> di browser HP, pilih dusun
+            <em>Tidak tahu / Pendatang</em>, lalu langsung kirim laporan.
+          </p>
         </div>
 
-        <h3>Cara Memperbarui Status Penanganan (Agar Terbaca di HP Warga)</h3>
-        <ol class="steps">
-          <li class="keep-together">
-            <div class="step-num">01</div>
-            <div>
-              <div class="step-title">Buka Google Sheets <span class="mono">LOG LAPOR MUNCANG</span></div>
-              <p class="muted" style="margin: 0">
-                Dapat dibuka dari HP (aplikasi Google Sheets) maupun laptop kantor desa dengan
-                akun Gmail resmi desa.
-              </p>
-            </div>
-          </li>
-          <li class="keep-together">
-            <div class="step-num">02</div>
-            <div>
-              <div class="step-title">Pilih dropdown Status &amp; isi Catatan Petugas</div>
-              <p class="muted" style="margin: 0">
-                Pilih status lewat dropdown di kolom <strong>Status</strong>
-                (<em>Menunggu</em>, <em>Ditangani</em>, <em>Selesai</em>, <em>Tidak Valid</em>),
-                lalu tulis keterangan tindak lanjut di kolom <strong>Catatan Petugas</strong>
-                (contoh: <em>Tim RPB dan perangkat desa sudah di lokasi</em>). Warga yang mengetuk
-                <strong>Cek Status</strong> akan langsung melihat pembaruannya.
-              </p>
-            </div>
-          </li>
-          <li class="keep-together">
-            <div class="step-num">03</div>
-            <div>
-              <div class="step-title">Unduh rekap bulanan bila diperlukan</div>
-              <p class="muted" style="margin: 0">
-                Pilih menu <strong>File &rarr; Download &rarr; PDF / Excel (.xlsx)</strong>
-                untuk lampiran laporan desa ke Kecamatan atau instansi terkait.
-              </p>
-            </div>
-          </li>
-        </ol>
-
-        <div class="box keep-together" style="margin-top: 22px">
-          <h3>Lembar Serah Terima Aset Digital Desa</h3>
-          <p class="muted" style="font-size: 12.5px">
-            Diisi saat serah terima program KKN kepada Pemerintah Desa agar pengelolaan tetap
-            berjalan mandiri.
+        <div class="faq-item keep-together">
+          <div class="faq-q">Apa bedanya dengan kirim pesan WhatsApp biasa ke perangkat desa?</div>
+          <p class="muted" style="margin: 0">
+            Lewat LAMUN, satu kali kirim langsung mengantar <strong>foto + titik Google Maps</strong>
+            ke beberapa pihak terkait sekaligus dan langsung masuk ke buku arsip desa agar tidak
+            tenggelam di tumpukan chat. Setelah terkirim pun tetap tersedia tombol untuk meneruskan
+            ringkasan ke WhatsApp piket desa.
           </p>
-          <div class="fill-grid">
-            <div class="fill-row">
-              <span>Alamat Web Resmi LAMUN</span>
-              <span class="mono" style="color: #111111; margin: 0">https://lamun.vedora.my.id</span>
+        </div>
+
+        <div class="switch-banner no-print">
+          <div>
+            <div style="font-weight: 800; font-size: 14px">
+              Anda Perangkat Desa atau Pengelola LAMUN?
             </div>
-            <div class="fill-row">
-              <span>Akun Gmail Resmi Desa</span>
-              &nbsp;
-            </div>
-            <div class="fill-row">
-              <span>Nomor Bot WhatsApp (Wablas)</span>
-              &nbsp;
-            </div>
-            <div class="fill-row">
-              <span>Nomor WA Piket Desa</span>
-              &nbsp;
-            </div>
-            <div class="fill-row">
-              <span>PIC Perangkat Desa (Nama &amp; Jabatan)</span>
-              &nbsp;
-            </div>
-            <div class="fill-row">
-              <span>Tanggal Serah Terima</span>
-              &nbsp;
+            <div class="muted" style="font-size: 12.5px">
+              Buka buku panduan khusus admin: cara ubah status di Google Sheets, ganti nomor WA
+              pejabat, jaga Wablas tetap aktif, dan lembar serah terima.
             </div>
           </div>
+          <a href="/guidebook-admin.html" class="btn btn-primary" style="flex-shrink: 0">
+            Buka Panduan Admin Desa
+          </a>
         </div>
       </section>
     </article>

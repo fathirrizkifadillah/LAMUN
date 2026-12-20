@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowsLeftRight, Check, Trash, X } from '@phosphor-icons/react';
+import { ArrowsLeftRight, ArrowUpRight, BookOpen, Check, Trash, X } from '@phosphor-icons/react';
 import { API_ENDPOINT, VILLAGES } from '../config/villages';
 import type { ReportRecord, VillageConfig } from '../types/lamun';
 
@@ -197,6 +197,22 @@ export function OperatorModal({
               </pre>
             </div>
           ) : null}
+
+          {/* Admin Guidebook Shortcut */}
+          <div className="pt-3 border-t border-[#DFDDD6]">
+            <a
+              href="/guidebook-admin.html"
+              target="_blank"
+              rel="noreferrer"
+              className="pressable w-full min-h-[46px] px-3.5 rounded-md border border-[#111111] bg-[#111111] hover:bg-[#2B2B2B] text-white text-xs font-bold flex items-center justify-between gap-2"
+            >
+              <span className="inline-flex items-center gap-2">
+                <BookOpen size={15} weight="bold" />
+                Buka Buku Panduan Admin Desa (A4 / PDF)
+              </span>
+              <ArrowUpRight size={14} weight="bold" />
+            </a>
+          </div>
 
           {/* Reset Local Cache (2-step confirmation) */}
           <div className="pt-3 border-t border-[#DFDDD6] flex items-center justify-between gap-3">
