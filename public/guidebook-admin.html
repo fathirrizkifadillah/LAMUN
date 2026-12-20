@@ -954,10 +954,9 @@
               </li>
             </ul>
             <div class="box-soft" style="margin-top: 12px; font-size: 12.5px">
-              <strong>Mengenal 3 lembar (tab) arsip di Google Sheets:</strong><br />
-              • <span class="mono"><strong>Log_Umum</strong></span> = Semua laporan Darurat (Longsor, Banjir, Kebakaran, Hewan Buas).<br />
-              • <span class="mono"><strong>Log_Aduan</strong></span> = Keluhan harian (Jalan rusak, Lampu PJU, Selokan, Fasilitas umum).<br />
-              • <span class="mono"><strong>Log_Privat</strong></span> = <strong>KHUSUS RAHASIA</strong> (Kriminal &amp; KDRT — foto terkunci, dilarang disebar).
+              <strong>Mengenal 2 lembar (tab) arsip di Google Sheets:</strong><br />
+              • <span class="mono"><strong>Log_Umum</strong></span> = Semua <strong>Laporan Umum</strong> (kejadian mendesak seperti Longsor/Kebakaran bertanda <em>UMUM (DARURAT)</em>, maupun keluhan Jalan/Lampu PJU/Fasilitas bertanda <em>UMUM</em>).<br />
+              • <span class="mono"><strong>Log_Privat</strong></span> = <strong>KHUSUS LAPORAN RAHASIA</strong> (Kriminal, KDRT, Masalah Sosial — foto Drive terkunci, dilarang disebar ke grup umum).
             </div>
           </div>
         </div>
@@ -1035,16 +1034,14 @@
             <!-- Clicking Cursor right on "Ditangani" -->
             <use href="#icon-click-cursor" transform="translate(428, 121)" />
 
-            <!-- Bottom Tabs Bar -->
+            <!-- Bottom Tabs Bar (2 Tab Sederhana: Log_Umum & Log_Privat) -->
             <rect x="2" y="194" width="696" height="30" rx="4" fill="#F3F2EE" />
             <line x1="2" y1="194" x2="698" y2="194" stroke="#DFDDD6" />
-            <rect x="14" y="199" width="84" height="21" rx="3" fill="#FFFFFF" stroke="#111111" stroke-width="1.2" />
-            <text x="56" y="213" text-anchor="middle" font-family="monospace" font-size="9.2" font-weight="700" fill="#111111">Log_Umum</text>
-            <rect x="104" y="199" width="84" height="21" rx="3" fill="#EFEEE9" stroke="#DFDDD6" />
-            <text x="146" y="213" text-anchor="middle" font-family="monospace" font-size="9.2" fill="#555450">Log_Aduan</text>
-            <rect x="194" y="199" width="90" height="21" rx="3" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1" />
-            <text x="239" y="213" text-anchor="middle" font-family="monospace" font-size="9.2" font-weight="700" fill="#B91C1C">Log_Privat</text>
-            <text x="302" y="213" font-family="sans-serif" font-size="9" fill="#555450">← Pilih lembar (tab) di bagian paling bawah</text>
+            <rect x="14" y="199" width="96" height="21" rx="3" fill="#FFFFFF" stroke="#111111" stroke-width="1.2" />
+            <text x="62" y="213" text-anchor="middle" font-family="monospace" font-size="9.2" font-weight="700" fill="#111111">Log_Umum</text>
+            <rect x="118" y="199" width="98" height="21" rx="3" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1" />
+            <text x="167" y="213" text-anchor="middle" font-family="monospace" font-size="9.2" font-weight="700" fill="#B91C1C">Log_Privat</text>
+            <text x="234" y="213" font-family="sans-serif" font-size="9" fill="#555450">← Cukup 2 lembar: Umum &amp; Rahasia (Privat)</text>
           </svg>
         </div>
 
@@ -1190,52 +1187,47 @@
               <tr>
                 <td class="mono"><strong>WA_TARGET_DESA</strong></td>
                 <td>Kepala Desa / Pemerintah Desa</td>
-                <td>Darurat &amp; Aduan (Umum)</td>
+                <td>Laporan Umum</td>
               </tr>
               <tr>
                 <td class="mono"><strong>WA_TARGET_RPB</strong></td>
                 <td>Tim RPB (Rencana Penanggulangan Bencana)</td>
-                <td>Darurat (Umum)</td>
+                <td>Laporan Umum (Mendesak / Bencana)</td>
               </tr>
               <tr>
                 <td class="mono"><strong>WA_TARGET_KADUS</strong></td>
                 <td>Kepala Dusun / Grup Para Kadus</td>
-                <td>Darurat &amp; Aduan (Umum)</td>
+                <td>Laporan Umum</td>
               </tr>
               <tr>
                 <td class="mono"><strong>WA_TARGET_KESRA</strong></td>
                 <td>Bidang Kesra (Kesejahteraan Rakyat)</td>
-                <td>Darurat &amp; Aduan (Umum)</td>
+                <td>Laporan Umum</td>
               </tr>
               <tr>
                 <td class="mono"><strong>WA_TARGET_SEKDES</strong></td>
                 <td>Sekretaris Desa (Sekdes)</td>
-                <td>Darurat &amp; Aduan (Umum)</td>
+                <td>Laporan Umum</td>
               </tr>
               <tr>
                 <td class="mono"><strong>WA_TARGET_KESRA_PRIVAT</strong></td>
                 <td>Bidang Kesra (Jalur Tertutup)</td>
-                <td><strong>Hanya Kriminal &amp; KDRT</strong></td>
+                <td><strong>Hanya Laporan Rahasia (Privat)</strong></td>
               </tr>
               <tr>
                 <td class="mono"><strong>WA_TARGET_KADUS_PRIVAT</strong></td>
                 <td>Kepala Dusun (Jalur Tertutup)</td>
-                <td><strong>Hanya Kriminal &amp; KDRT</strong></td>
+                <td><strong>Hanya Laporan Rahasia (Privat)</strong></td>
               </tr>
               <tr>
                 <td class="mono"><strong>WA_TARGETS_PUBLIC</strong></td>
-                <td>Nomor cadangan darurat umum</td>
+                <td>Nomor cadangan Laporan Umum</td>
                 <td>Dipakai otomatis jika kode di atas kosong</td>
               </tr>
               <tr>
                 <td class="mono"><strong>WA_TARGETS_PRIVATE</strong></td>
-                <td>Nomor cadangan khusus rahasia</td>
+                <td>Nomor cadangan khusus Rahasia</td>
                 <td>Dipakai jika jalur privat di atas kosong</td>
-              </tr>
-              <tr>
-                <td class="mono"><strong>WA_SKIP_ADUAN</strong></td>
-                <td>Opsional: isi <span class="mono">true</span> agar Aduan hanya masuk Sheets tanpa bunyikan WA</td>
-                <td>Pengaturan tambahan</td>
               </tr>
             </tbody>
           </table>
@@ -1423,6 +1415,15 @@
                 <td>
                   <strong>Jangan hapus barisnya.</strong> Ubah kolom <strong>Status</strong> jadi
                   <em>Tidak Valid</em> dan tulis keterangan singkat di <strong>Catatan Petugas</strong>.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Warga datang ke Balai Desa membawa Bukti Gambar / PDF laporan</strong></td>
+                <td>
+                  Lihat <strong>Nomor ID</strong> di bagian atas gambar/PDF (contoh:
+                  <span class="mono">LAMUN-261220-091522-K4</span>), lalu tekan
+                  <strong>Ctrl + F</strong> di Google Sheets <span class="mono">LOG LAPOR MUNCANG</span>
+                  untuk langsung menemukan baris laporan dan memperbarui statusnya.
                 </td>
               </tr>
               <tr>

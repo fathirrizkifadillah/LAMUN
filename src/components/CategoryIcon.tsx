@@ -2,6 +2,7 @@ import {
   Buildings,
   Drop,
   Flame,
+  HandHeart,
   HouseLine,
   Lightbulb,
   Mountains,
@@ -36,6 +37,8 @@ export function CategoryIcon({ name, size = 20, className = '' }: CategoryIconPr
       return <ShieldWarning {...props} />;
     case 'domestic':
       return <HouseLine {...props} />;
+    case 'social':
+      return <HandHeart {...props} />;
     case 'storm':
       return <Wind {...props} />;
     case 'infrastructure':

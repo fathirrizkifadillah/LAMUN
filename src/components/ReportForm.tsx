@@ -52,17 +52,24 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
   const customTitleRef = useRef<HTMLInputElement>(null);
   const descRef = useRef<HTMLTextAreaElement>(null);
 
-  const [mode, setMode] = useState<ReportMode>('darurat');
+  const [mode, setMode] = useState<ReportMode>('umum');
   const modeCategories = useMemo(
     () => village.categories.filter((c) => c.mode === mode),
     [village.categories, mode]
   );
+  const urgentPublicCategories = useMemo(
+    () => modeCategories.filter((c) => c.group === 'mendesak'),
+    [modeCategories]
+  );
+  const environmentPublicCategories = useMemo(
+    () => modeCategories.filter((c) => c.group !== 'mendesak'),
+    [modeCategories]
+  );
 
   const [selectedCategory, setSelectedCategory] = useState<IncidentCategory>(
-    () => village.categories.find((c) => c.mode === 'darurat') ?? village.categories[0]
+    () => village.categories.find((c) => c.mode === 'umum') ?? village.categories[0]
   );
   const [customTitle, setCustomTitle] = useState('');
-  const [customPrivate, setCustomPrivate] = useState(false);
   const [selectedAgencyIds, setSelectedAgencyIds] = useState<string[]>(
     () => selectedCategory.defaultAgencyIds
   );
@@ -130,13 +137,12 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
 
   // Reset saat desa berubah + otomatis kunci GPS
   useEffect(() => {
-    const firstDarurat =
-      village.categories.find((c) => c.mode === 'darurat') ?? village.categories[0];
-    setMode('darurat');
-    setSelectedCategory(firstDarurat);
+    const firstUmum =
+      village.categories.find((c) => c.mode === 'umum') ?? village.categories[0];
+    setMode('umum');
+    setSelectedCategory(firstUmum);
     setCustomTitle('');
-    setCustomPrivate(false);
-    setSelectedAgencyIds(firstDarurat.defaultAgencyIds);
+    setSelectedAgencyIds(firstUmum.defaultAgencyIds);
     setAgenciesExpanded(false);
     setAgencyHint(null);
     const savedHamlet = loadReporterProfile().hamlet;
@@ -145,7 +151,7 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
         ? savedHamlet
         : village.hamlets[0] ?? 'Tidak tahu / Pendatang'
     );
-    setIsAnonymous(firstDarurat.privacy === 'private_restricted');
+    setIsAnonymous(firstUmum.privacy === 'private_restricted');
     setLocation(null);
     setFormError(null);
     setMissingField(null);
@@ -158,10 +164,9 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
     const first = village.categories.find((c) => c.mode === nextMode) ?? village.categories[0];
     setSelectedCategory(first);
     setCustomTitle('');
-    setCustomPrivate(false);
     setSelectedAgencyIds(first.defaultAgencyIds);
     setAgencyHint(null);
-    setIsAnonymous(first.privacy === 'private_restricted');
+    setIsAnonymous(nextMode === 'privat' || first.privacy === 'private_restricted');
     setFormError(null);
     setMissingField(null);
   };
@@ -171,11 +176,10 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
     setSelectedCategory(cat);
     if (!cat.isCustom) {
       setCustomTitle('');
-      setCustomPrivate(false);
     }
     setSelectedAgencyIds(cat.defaultAgencyIds);
     setAgencyHint(null);
-    setIsAnonymous(cat.privacy === 'private_restricted');
+    setIsAnonymous(mode === 'privat' || cat.privacy === 'private_restricted');
     setFormError(null);
     setMissingField((prev) => (prev === 'customTitle' ? null : prev));
   };
@@ -195,25 +199,7 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
     [privateAgencies]
   );
 
-  const handleToggleCustomPrivate = () => {
-    triggerHaptic(12);
-    const next = !customPrivate;
-    setCustomPrivate(next);
-    setAgencyHint(null);
-    if (next) {
-      setSelectedAgencyIds(
-        defaultPrivateIds.length > 0 ? defaultPrivateIds : selectedCategory.defaultAgencyIds
-      );
-      setIsAnonymous(true);
-    } else {
-      setSelectedAgencyIds(selectedCategory.defaultAgencyIds);
-      setIsAnonymous(false);
-    }
-  };
-
-  const isPrivate =
-    selectedCategory.privacy === 'private_restricted' ||
-    (Boolean(selectedCategory.isCustom) && customPrivate);
+  const isPrivate = mode === 'privat' || selectedCategory.privacy === 'private_restricted';
 
   const availableAgencies = useMemo(
     () =>
@@ -465,44 +451,56 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
         className="hidden"
       />
 
-      {/* MODE SWITCHER: DARURAT vs ADUAN WARGA */}
-      <div
-        role="tablist"
-        aria-label="Jenis pelaporan"
-        className="mb-4 grid grid-cols-2 gap-px bg-[#DFDDD6] border border-[#DFDDD6] rounded-md overflow-hidden"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === 'darurat'}
-          onClick={() => handleChangeMode('darurat')}
-          className={`pressable cursor-pointer min-h-[48px] px-3 py-2 text-[13px] font-bold flex items-center justify-center gap-2 ${
-            mode === 'darurat'
-              ? 'bg-[#B91C1C] text-white'
-              : 'bg-white text-[#5C5B57] hover:text-[#111111]'
-          }`}
+      {/* MODE SWITCHER: LAPORAN UMUM vs LAPORAN RAHASIA (PRIVAT) */}
+      <div className="mb-4 space-y-2.5">
+        <div
+          role="tablist"
+          aria-label="Jalur pelaporan"
+          className="grid grid-cols-2 gap-px bg-[#DFDDD6] border border-[#DFDDD6] rounded-md overflow-hidden"
         >
-          <span
-            className={`w-2 h-2 rounded-full ${
-              mode === 'darurat' ? 'bg-white' : 'bg-[#B91C1C]'
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'umum'}
+            onClick={() => handleChangeMode('umum')}
+            className={`pressable cursor-pointer min-h-[48px] px-3 py-2 text-[13px] font-bold flex items-center justify-center gap-2 ${
+              mode === 'umum'
+                ? 'bg-[#111111] text-white'
+                : 'bg-white text-[#5C5B57] hover:text-[#111111]'
             }`}
-          />
-          Lapor Darurat
-        </button>
+          >
+            Laporan Umum
+          </button>
 
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === 'aduan'}
-          onClick={() => handleChangeMode('aduan')}
-          className={`pressable cursor-pointer min-h-[48px] px-3 py-2 text-[13px] font-bold flex items-center justify-center gap-2 ${
-            mode === 'aduan'
-              ? 'bg-[#111111] text-white'
-              : 'bg-white text-[#5C5B57] hover:text-[#111111]'
-          }`}
-        >
-          Aduan Warga
-        </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'privat'}
+            onClick={() => handleChangeMode('privat')}
+            className={`pressable cursor-pointer min-h-[48px] px-3 py-2 text-[13px] font-bold flex items-center justify-center gap-1.5 ${
+              mode === 'privat'
+                ? 'bg-[#B91C1C] text-white'
+                : 'bg-white text-[#5C5B57] hover:text-[#111111]'
+            }`}
+          >
+            <LockSimple
+              size={14}
+              weight="bold"
+              className={mode === 'privat' ? 'text-white' : 'text-[#B91C1C]'}
+            />
+            Laporan Rahasia
+          </button>
+        </div>
+
+        {mode === 'privat' ? (
+          <div className="rounded-md border border-[#B91C1C]/35 bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#991B1B] flex items-start gap-2 leading-relaxed">
+            <LockSimple size={15} weight="bold" className="shrink-0 mt-0.5 text-[#B91C1C]" />
+            <span>
+              <strong>Jalur tertutup:</strong> Nama Anda otomatis dirahasiakan dan laporan hanya
+              dikirim ke <strong>{privateAgencySummary || 'pihak berwenang'}</strong>.
+            </span>
+          </div>
+        ) : null}
       </div>
 
       {/* LANGKAH 1: FOTO & LOKASI */}
@@ -590,9 +588,9 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
                 </span>
                 <div>
                   <div className="text-[15px] font-bold tracking-tight text-[#111111]">
-                    {mode === 'darurat'
-                      ? 'Potret Kejadian Sekarang'
-                      : 'Potret Bagian yang Dilaporkan'}
+                    {mode === 'privat'
+                      ? 'Potret Bukti Kejadian'
+                      : 'Potret Kejadian Sekarang'}
                   </div>
                   <div className="text-xs text-[#5C5B57] mt-0.5 leading-snug">
                     Ketuk di sini untuk membuka kamera HP Anda
@@ -751,124 +749,178 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
             <span className="font-mono-tabular w-5 h-5 rounded-md bg-[#111111] text-white inline-flex items-center justify-center text-[11px]">
               2
             </span>
-            {mode === 'darurat' ? 'Apa yang Terjadi?' : 'Apa yang Dilaporkan?'}
+            {mode === 'privat' ? 'Apa yang Ingin Dilaporkan?' : 'Apa yang Terjadi?'}
           </h2>
-          <span className="text-xs font-medium text-[#5C5B57]">
-            {mode === 'aduan' ? 'Aduan Biasa' : isPrivate ? 'Jalur Rahasia' : 'Respon Cepat'}
+          <span
+            className={`text-xs font-semibold ${
+              isPrivate ? 'text-[#B91C1C]' : 'text-[#5C5B57]'
+            }`}
+          >
+            {isPrivate ? 'Jalur Rahasia' : selectedCategory.isUrgent ? 'Respon Cepat' : 'Jalur Umum'}
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-px bg-[#DFDDD6] border border-[#DFDDD6] rounded-md overflow-hidden">
-          {modeCategories.map((cat) => {
-            const active = selectedCategory.id === cat.id;
-            const catPrivate =
-              cat.privacy === 'private_restricted' || (Boolean(cat.isCustom) && customPrivate);
+        {mode === 'umum' ? (
+          <div className="space-y-3">
+            {/* Sekat 1: Kejadian Mendesak / Bencana */}
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-bold uppercase tracking-[0.05em] text-[#B91C1C]">
+                Kejadian Mendesak / Bencana
+              </div>
+              <div className="grid grid-cols-2 gap-px bg-[#DFDDD6] border border-[#DFDDD6] rounded-md overflow-hidden">
+                {urgentPublicCategories.map((cat) => {
+                  const active = selectedCategory.id === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => handleSelectCategory(cat)}
+                      className={`pressable cursor-pointer text-left p-3.5 min-h-[84px] flex flex-col justify-between ${
+                        active
+                          ? 'bg-[#111111] text-white'
+                          : 'bg-white text-[#111111] hover:bg-[#F7F6F3]'
+                      }`}
+                    >
+                      <CategoryIcon
+                        name={cat.icon}
+                        size={20}
+                        className={active ? 'text-white' : 'text-[#111111]'}
+                      />
+                      <div className="mt-2">
+                        <div className="text-sm font-bold leading-snug">{cat.label}</div>
+                        <div
+                          className={`text-xs leading-snug mt-0.5 ${
+                            active ? 'text-white/85' : 'text-[#5C5B57]'
+                          }`}
+                        >
+                          {cat.shortHint}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => handleSelectCategory(cat)}
-                className={`pressable cursor-pointer text-left p-3.5 min-h-[84px] flex flex-col justify-between ${
-                  cat.isCustom ? 'col-span-2' : ''
-                } ${
-                  active
-                    ? catPrivate
+            {/* Sekat 2: Lingkungan, Fasilitas & Lainnya */}
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-bold uppercase tracking-[0.05em] text-[#5C5B57]">
+                Lingkungan, Fasilitas, &amp; Lainnya
+              </div>
+              <div className="grid grid-cols-2 gap-px bg-[#DFDDD6] border border-[#DFDDD6] rounded-md overflow-hidden">
+                {environmentPublicCategories.map((cat) => {
+                  const active = selectedCategory.id === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => handleSelectCategory(cat)}
+                      className={`pressable cursor-pointer text-left p-3.5 min-h-[84px] flex flex-col justify-between ${
+                        cat.isCustom ? 'col-span-2' : ''
+                      } ${
+                        active
+                          ? 'bg-[#111111] text-white'
+                          : 'bg-white text-[#111111] hover:bg-[#F7F6F3]'
+                      }`}
+                    >
+                      <CategoryIcon
+                        name={cat.icon}
+                        size={20}
+                        className={active ? 'text-white' : 'text-[#111111]'}
+                      />
+                      <div className="mt-2">
+                        <div className="text-sm font-bold leading-snug">{cat.label}</div>
+                        <div
+                          className={`text-xs leading-snug mt-0.5 ${
+                            active ? 'text-white/85' : 'text-[#5C5B57]'
+                          }`}
+                        >
+                          {cat.shortHint}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-px bg-[#DFDDD6] border border-[#DFDDD6] rounded-md overflow-hidden">
+            {modeCategories.map((cat) => {
+              const active = selectedCategory.id === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => handleSelectCategory(cat)}
+                  className={`pressable cursor-pointer text-left p-3.5 min-h-[88px] flex flex-col justify-between ${
+                    active
                       ? 'bg-[#B91C1C] text-white'
-                      : 'bg-[#111111] text-white'
-                    : 'bg-white text-[#111111] hover:bg-[#F7F6F3]'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <CategoryIcon
-                    name={cat.icon}
-                    size={20}
-                    className={active ? 'text-white' : 'text-[#111111]'}
-                  />
-                  {catPrivate ? (
+                      : 'bg-white text-[#111111] hover:bg-[#FEF2F2]/60'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <CategoryIcon
+                      name={cat.icon}
+                      size={20}
+                      className={active ? 'text-white' : 'text-[#111111]'}
+                    />
                     <span
                       className={`inline-flex items-center gap-1 text-xs font-semibold ${
                         active ? 'text-white' : 'text-[#B91C1C]'
                       }`}
                     >
                       <LockSimple size={12} weight="bold" />
-                      Rahasia
+                      Privat
                     </span>
-                  ) : null}
-                </div>
-
-                <div className="mt-2">
-                  <div className="text-sm font-bold leading-snug">{cat.label}</div>
-                  <div
-                    className={`text-xs leading-snug mt-0.5 ${
-                      active ? 'text-white/85' : 'text-[#5C5B57]'
-                    }`}
-                  >
-                    {cat.shortHint}
                   </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+                  <div className="mt-2">
+                    <div className="text-sm font-bold leading-snug">{cat.label}</div>
+                    <div
+                      className={`text-xs leading-snug mt-0.5 ${
+                        active ? 'text-white/85' : 'text-[#5C5B57]'
+                      }`}
+                    >
+                      {cat.shortHint}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Input khusus saat memilih "Lainnya (Tulis Sendiri)" */}
         {selectedCategory.isCustom ? (
-          <div className="pt-1 space-y-2.5">
-            <div className="space-y-1.5">
-              <label
-                htmlFor="custom-category-title"
-                className="block text-xs font-bold text-[#111111]"
-              >
-                {mode === 'darurat'
-                  ? 'Tulis Jenis Kejadian Darurat'
-                  : 'Tulis Topik Aduan atau Usulan'}
-              </label>
-              <input
-                ref={customTitleRef}
-                id="custom-category-title"
-                type="text"
-                maxLength={80}
-                value={customTitle}
-                onChange={(e) => {
-                  setCustomTitle(e.target.value);
-                  setFormError(null);
-                  setMissingField((prev) => (prev === 'customTitle' ? null : prev));
-                }}
-                placeholder={
-                  mode === 'darurat'
-                    ? 'Misal: Kecelakaan, pohon tumbang...'
-                    : 'Misal: Air mati, usulan kerja bakti...'
-                }
-                className={`w-full min-h-[48px] rounded-md border bg-white px-3.5 text-base sm:text-sm text-[#111111] placeholder:text-[#8A8882] focus:outline-none ${
-                  missingField === 'customTitle' ? 'border-[#B91C1C]' : 'border-[#111111]'
-                }`}
-              />
-            </div>
-
-            {mode === 'darurat' ? (
-              <button
-                type="button"
-                role="checkbox"
-                aria-checked={customPrivate}
-                onClick={handleToggleCustomPrivate}
-                className="pressable cursor-pointer w-full min-h-[48px] px-3.5 py-2.5 rounded-md border border-[#DFDDD6] bg-white hover:border-[#111111] flex items-center gap-3 text-left text-xs"
-              >
-                <span
-                  className={`w-5 h-5 rounded-[4px] border flex items-center justify-center shrink-0 ${
-                    customPrivate
-                      ? 'bg-[#B91C1C] border-[#B91C1C] text-white'
-                      : 'bg-white border-[#C5C2B8]'
-                  }`}
-                >
-                  {customPrivate ? <Check size={12} weight="bold" /> : null}
-                </span>
-                <span className="font-semibold text-[#111111] leading-snug">
-                  Rahasiakan jalur laporan ini (hanya dikirim ke{' '}
-                  {privateAgencySummary || 'pihak berwenang'})
-                </span>
-              </button>
-            ) : null}
+          <div className="pt-1 space-y-1.5">
+            <label
+              htmlFor="custom-category-title"
+              className="block text-xs font-bold text-[#111111]"
+            >
+              {mode === 'privat'
+                ? 'Tulis Singkat Topik Laporan Rahasia'
+                : 'Tulis Singkat Jenis Kejadian atau Keluhan'}
+            </label>
+            <input
+              ref={customTitleRef}
+              id="custom-category-title"
+              type="text"
+              maxLength={80}
+              value={customTitle}
+              onChange={(e) => {
+                setCustomTitle(e.target.value);
+                setFormError(null);
+                setMissingField((prev) => (prev === 'customTitle' ? null : prev));
+              }}
+              placeholder={
+                mode === 'privat'
+                  ? 'Misal: Sengketa warga, butuh pendampingan...'
+                  : 'Misal: Kecelakaan, pohon tumbang, air mati...'
+              }
+              className={`w-full min-h-[48px] rounded-md border bg-white px-3.5 text-base sm:text-sm text-[#111111] placeholder:text-[#8A8882] focus:outline-none ${
+                missingField === 'customTitle' ? 'border-[#B91C1C]' : 'border-[#111111]'
+              }`}
+            />
           </div>
         ) : null}
 
@@ -1039,9 +1091,9 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
               setMissingField((prev) => (prev === 'description' ? null : prev));
             }}
             placeholder={
-              mode === 'darurat'
-                ? `Tulis keadaan dan patokan terdekat (misal: dekat masjid / jembatan)...`
-                : `Jelaskan kerusakan atau keluhan dan patokan lokasinya...`
+              mode === 'privat'
+                ? 'Ceritakan kejadian secara singkat agar petugas bisa membantu dengan aman...'
+                : 'Tulis keadaan dan patokan terdekat (misal: dekat masjid / jembatan)...'
             }
             className={`w-full rounded-md border bg-white px-3.5 py-3 text-base sm:text-sm text-[#111111] placeholder:text-[#8A8882] focus:border-[#111111] focus:outline-none ${
               missingField === 'description' ? 'border-[#B91C1C]' : 'border-[#DFDDD6]'
@@ -1252,7 +1304,7 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
           type="submit"
           disabled={submitting}
           className={`pressable cursor-pointer w-full min-h-[56px] rounded-md text-white px-5 py-3.5 flex items-center justify-center gap-2 text-[15px] font-bold tracking-tight disabled:opacity-60 ${
-            mode === 'darurat'
+            isPrivate || selectedCategory.isUrgent
               ? 'bg-[#B91C1C] hover:bg-[#991B1B]'
               : 'bg-[#111111] hover:bg-[#2B2B2B]'
           }`}
@@ -1262,9 +1314,9 @@ export function ReportForm({ village, operatorMode, onSubmitted }: ReportFormPro
             ? 'Sedang Mengirim...'
             : isPrivate
             ? 'Kirim Laporan Rahasia'
-            : mode === 'aduan'
-            ? 'Kirim Aduan Warga'
-            : 'Kirim Laporan Darurat'}
+            : selectedCategory.isUrgent
+            ? 'Kirim Laporan Darurat'
+            : 'Kirim Laporan Umum'}
         </button>
       </div>
     </form>

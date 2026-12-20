@@ -32,11 +32,14 @@ export function loadVillageReports(villageId: string): ReportRecord[] {
     const raw = localStorage.getItem(`${STORAGE_KEY_PREFIX}${villageId}`);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as Partial<ReportRecord>[];
-    return parsed.map((item) => ({
-      ...(item as ReportRecord),
-      mode: item.mode ?? 'darurat',
-      hamlet: item.hamlet ?? 'Tidak tahu / Pendatang',
-    }));
+    return parsed.map((item) => {
+      const isPrivate = item.privacy === 'private_restricted' || item.mode === 'privat';
+      return {
+        ...(item as ReportRecord),
+        mode: isPrivate ? 'privat' : 'umum',
+        hamlet: item.hamlet ?? 'Tidak tahu / Pendatang',
+      };
+    });
   } catch {
     return [];
   }
@@ -125,7 +128,12 @@ export function buildWhatsappFallbackUrl(
     ? `Foto Bukti: ${report.drivePhotoUrl}`
     : `Arsip Foto: ${report.drivePath}/${report.photo.fileName}`;
 
-  const prefix = report.mode === 'aduan' ? 'ADUAN' : 'DARURAT';
+  const prefix =
+    report.privacy === 'private_restricted' || report.mode === 'privat'
+      ? 'RAHASIA'
+      : report.isUrgent
+      ? 'DARURAT'
+      : 'LAPORAN UMUM';
 
   const lines = [
     `*[${prefix} ${village.appShortName} · ${village.villageName.toUpperCase()}]*`,

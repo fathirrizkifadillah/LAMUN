@@ -240,7 +240,7 @@ export function App() {
                   {village.appFullName}
                 </h1>
                 <p className="text-sm text-[#5C5B57] mt-2 leading-relaxed">
-                  Layanan pelaporan darurat dan aduan warga {village.villageName} (
+                  Layanan pelaporan umum dan laporan rahasia warga {village.villageName} (
                   {village.districtInfo}). Foto dan koordinat GPS diteruskan langsung ke
                   dusun, perangkat desa, dan pihak terkait.
                 </p>

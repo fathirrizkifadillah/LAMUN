@@ -84,11 +84,8 @@ function generateLocalReportId(appShortName: string): string {
 }
 
 function buildTargetLabel(village: VillageConfig, category: IncidentCategory): string {
-  if (category.privacy === 'private_restricted') {
+  if (category.privacy === 'private_restricted' || category.mode === 'privat') {
     return village.telegramPrivateChannel;
-  }
-  if (category.mode === 'aduan') {
-    return `Arsip Aduan ${village.villageName}`;
   }
   return village.telegramPublicGroup;
 }
@@ -104,11 +101,9 @@ export async function submitEmergencyReport(
   const { village, category, hamlet, recipientIds, recipients, location, photo, isAnonymous } = input;
   const now = new Date();
   const yyyyMm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  const isPrivate = category.privacy === 'private_restricted';
+  const isPrivate = category.privacy === 'private_restricted' || category.mode === 'privat';
   const defaultDrivePath = isPrivate
     ? `${village.driveFolderPath}/${yyyyMm}/_PRIVAT_${category.id.toUpperCase()}`
-    : category.mode === 'aduan'
-    ? `${village.driveFolderPath}/${yyyyMm}/Aduan_${category.label.replace(/\s+/g, '_')}`
     : `${village.driveFolderPath}/${yyyyMm}/${category.label.replace(/\s+/g, '_')}`;
 
   const cleanName = isAnonymous ? 'Anonim' : input.reporterName.trim() || 'Warga';
@@ -119,7 +114,8 @@ export async function submitEmergencyReport(
   const baseRecord: ReportRecord = {
     id: generateLocalReportId(village.appShortName),
     villageId: village.id,
-    mode: category.mode,
+    mode: isPrivate ? 'privat' : 'umum',
+    isUrgent: Boolean(category.isUrgent),
     createdAt: now.toISOString(),
     categoryId: category.id,
     categoryLabel: category.label,
@@ -202,6 +198,7 @@ async function postRecordToBackend(
         villageName: village.villageName,
         appShortName: village.appShortName,
         mode: record.mode,
+        isUrgent: Boolean(record.isUrgent),
         hamlet: record.hamlet,
         categoryId: record.categoryId,
         categoryLabel: record.categoryLabel,

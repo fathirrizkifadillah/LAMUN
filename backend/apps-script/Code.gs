@@ -3,14 +3,13 @@
  *
  * Fitur:
  * 1. Simpan foto bukti ke Google Drive Resmi Desa (/YYYY-MM/Kategori)
- * 2. Pisahkan log ke 3 tab Google Sheets (dengan dropdown & warna Status otomatis):
- *    - Log_Umum   (Darurat: Bencana, Kebakaran, Hewan Buas, Lainnya)
- *    - Log_Privat (Sensitif: Kriminal, KDRT, atau laporan rahasia — foto Drive terkunci)
- *    - Log_Aduan  (Aduan Warga non-darurat: Jalan, PJU, Saluran, Fasilitas)
+ * 2. Pisahkan log ke 2 tab Google Sheets (dengan dropdown & warna Status otomatis):
+ *    - Log_Umum   (Laporan Umum: bencana mendesak, keluhan jalan/PJU/saluran/fasilitas, lainnya)
+ *    - Log_Privat (Laporan Rahasia: Kriminal, KDRT, Masalah Sosial — foto Drive terkunci)
  * 3. Routing WhatsApp otomatis via Wablas v2 (kirim FOTO langsung + support nomor pribadi & grup WA):
- *    - Publik: WA_TARGET_DESA, WA_TARGET_RPB, WA_TARGET_KADUS, WA_TARGET_KESRA, WA_TARGET_SEKDES
+ *    - Umum: WA_TARGET_DESA, WA_TARGET_RPB, WA_TARGET_KADUS, WA_TARGET_KESRA, WA_TARGET_SEKDES
  *    - Privat: WA_TARGET_KESRA_PRIVAT, WA_TARGET_KADUS_PRIVAT
- *    - Fallback: WA_TARGETS_PUBLIC / WA_TARGETS_ADUAN / WA_TARGETS_PRIVATE
+ *    - Fallback: WA_TARGETS_PUBLIC / WA_TARGETS_PRIVATE
  * 4. Endpoint GET ?id=LAMUN-... untuk warga melacak status terbaru & catatan petugas dari Sheets
  */
 
@@ -94,8 +93,9 @@ function doPost(e) {
       body.villageName || props.getProperty('VILLAGE_NAME') || 'Desa Muncang',
       80
     );
-    var mode = body.mode === 'aduan' ? 'aduan' : 'darurat';
-    var isPrivate = body.privacy === 'private_restricted';
+    var isPrivate = body.privacy === 'private_restricted' || body.mode === 'privat';
+    var isUrgent = body.isUrgent === true || body.mode === 'darurat';
+    var mode = isPrivate ? 'privat' : 'umum';
     var hamlet = clampText_(body.hamlet || 'Tidak disebutkan', 80);
     var reporterName = body.isAnonymous
       ? 'Anonim'
@@ -135,12 +135,13 @@ function doPost(e) {
       }
     }
 
-    // 2. Simpan ke tab Google Sheets dengan sanitasi anti Formula Injection + LockService
-    var tabName = isPrivate ? 'Log_Privat' : mode === 'aduan' ? 'Log_Aduan' : 'Log_Umum';
+    // 2. Simpan ke 2 tab Google Sheets (Log_Umum / Log_Privat) dengan sanitasi anti Formula Injection + LockService
+    var tabName = isPrivate ? 'Log_Privat' : 'Log_Umum';
+    var modeLabel = isPrivate ? 'PRIVAT' : isUrgent ? 'UMUM (DARURAT)' : 'UMUM';
     appendToSheet_(props, tabName, [
       waktuStr,
       reportId,
-      mode === 'aduan' ? 'ADUAN' : 'DARURAT',
+      modeLabel,
       sanitizeSheetCell_(hamlet),
       sanitizeSheetCell_(rawCategory),
       isPrivate ? 'PRIVAT' : 'UMUM',
@@ -156,28 +157,25 @@ function doPost(e) {
     ]);
 
     // 3. Kirim notifikasi WhatsApp otomatis via Wablas v2 (atau Fonnte bila diatur)
-    var skipWaAduan = trimProp_(props, 'WA_SKIP_ADUAN') === 'true';
-    var waResult =
-      mode === 'darurat' || !skipWaAduan
-        ? sendWaNotification_(props, {
-            appShort: appShort,
-            villageName: villageName,
-            mode: mode,
-            hamlet: hamlet,
-            recipientIds: recipientIds,
-            recipients: recipients,
-            reportId: reportId,
-            waktuStr: waktuStr,
-            categoryLabel: rawCategory,
-            isPrivate: isPrivate,
-            reporterName: body.isAnonymous ? 'Anonim (Dirahasiakan)' : reporterName,
-            reporterPhone: reporterPhone,
-            description: rawDesc,
-            mapsUrl: mapsUrl,
-            driveUrl: driveResult.url,
-            directImageUrl: driveResult.directImageUrl,
-          })
-        : { sent: false, count: 0 };
+    var waResult = sendWaNotification_(props, {
+      appShort: appShort,
+      villageName: villageName,
+      mode: mode,
+      isUrgent: isUrgent,
+      hamlet: hamlet,
+      recipientIds: recipientIds,
+      recipients: recipients,
+      reportId: reportId,
+      waktuStr: waktuStr,
+      categoryLabel: rawCategory,
+      isPrivate: isPrivate,
+      reporterName: body.isAnonymous ? 'Anonim (Dirahasiakan)' : reporterName,
+      reporterPhone: reporterPhone,
+      description: rawDesc,
+      mapsUrl: mapsUrl,
+      driveUrl: driveResult.url,
+      directImageUrl: driveResult.directImageUrl,
+    });
 
     return jsonOutput_({
       ok: true,
@@ -205,10 +203,9 @@ function testSetup() {
   var props = PropertiesService.getScriptProperties();
   var ss = getSpreadsheet_(props);
   applyStatusFormatting_(ensureTabWithHeader_(ss, 'Log_Umum'));
-  applyStatusFormatting_(ensureTabWithHeader_(ss, 'Log_Aduan'));
   applyStatusFormatting_(ensureTabWithHeader_(ss, 'Log_Privat'));
   var root = getOrCreateRootFolder_(props, props.getProperty('APP_SHORT_NAME') || 'LAMUN');
-  Logger.log('Spreadsheet OK (dropdown & warna Status aktif): ' + ss.getUrl());
+  Logger.log('Spreadsheet OK (Log_Umum & Log_Privat + dropdown Status aktif): ' + ss.getUrl());
   Logger.log('Drive Folder OK: ' + root.getUrl());
 
   testWaSetup();
@@ -701,9 +698,9 @@ function sendWaNotification_(props, data) {
 
   var headerTag = data.isPrivate
     ? 'PRIVAT '
-    : data.mode === 'aduan'
-    ? 'ADUAN WARGA '
-    : 'DARURAT ';
+    : data.isUrgent
+    ? 'DARURAT '
+    : 'LAPORAN UMUM ';
 
   var lines = [
     '*[' + headerTag + data.appShort + ' · ' + data.villageName.toUpperCase() + ']*',

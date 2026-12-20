@@ -248,11 +248,10 @@ export function GuidebookView({
                 Pilih jalur, ambil foto, &amp; izinkan lokasi HP
               </h3>
               <p className="text-xs text-[#5C5B57] leading-relaxed">
-                Pilih <strong>Lapor Darurat</strong> (tombol merah) untuk kejadian gawat, atau{' '}
-                <strong>Aduan Warga</strong> (tombol hitam) untuk keluhan harian. Ketuk{' '}
-                <strong>Potret Kejadian Sekarang</strong> untuk memotret (ukuran otomatis
-                diperkecil agar hemat kuota), dan tekan <strong>Izinkan</strong> saat HP meminta
-                izin lokasi.
+                Pilih <strong>Laporan Umum</strong> untuk kejadian bencana maupun keluhan
+                fasilitas desa, atau pilih <strong>Laporan Rahasia</strong> untuk hal sensitif
+                (Kriminal, KDRT, Masalah Sosial). Ketuk <strong>Potret Kejadian Sekarang</strong>{' '}
+                untuk memotret, dan tekan <strong>Izinkan</strong> saat HP meminta izin lokasi.
               </p>
             </div>
           </div>
@@ -283,11 +282,12 @@ export function GuidebookView({
                 Ceritakan singkat, kirim, &amp; pantau statusnya
               </h3>
               <p className="text-xs text-[#5C5B57] leading-relaxed">
-                Ketuk pilihan teks cepat atau tulis patokan lokasi, lalu tekan{' '}
-                <strong>Kirim Laporan</strong> (nama &amp; nomor WA boleh dikosongkan). Setelah
-                terkirim, pantau penanganan dari desa kapan saja lewat tab{' '}
-                <strong>Riwayat</strong>. Bila sinyal mati total, laporan aman di antrean offline
-                dan bisa dikirim ulang begitu sinyal kembali.
+                Ketuk pilihan teks cepat atau tulis patokan lokasi, lalu tekan tombol{' '}
+                <strong>Kirim</strong> (nama &amp; nomor WA boleh dikosongkan). Setelah
+                terkirim, Anda bisa mengunduh salinan bukti sebagai{' '}
+                <strong>Gambar (PNG)</strong> atau <strong>PDF</strong>, dan memantau statusnya
+                lewat tab <strong>Riwayat</strong>. Bila sinyal mati total, laporan aman di
+                antrean offline dan bisa dikirim ulang begitu sinyal kembali.
               </p>
             </div>
           </div>
@@ -297,14 +297,13 @@ export function GuidebookView({
       {/* 3. KERAHASIAAN KASUS SENSITIF */}
       <section className="border border-[#DFDDD6] rounded-md bg-white p-4 space-y-1.5">
         <h2 className="text-sm font-bold text-[#111111]">
-          Bagaimana dengan laporan Kriminal atau KDRT?
+          Bagaimana cara kerja jalur Laporan Rahasia?
         </h2>
         <p className="text-xs text-[#5C5B57] leading-relaxed">
-          Begitu Anda memilih kategori <strong>Tindak Kriminal</strong> atau{' '}
-          <strong>Kekerasan / KDRT</strong>, pilihan rahasiakan nama otomatis menyala dan
-          tujuan grup terbuka langsung dikunci. Laporan tersebut tidak pernah masuk ke grup
-          umum, hanya diteruskan ke <strong>{privateAgencyList}</strong> dengan arsip foto
-          yang tertutup.
+          Begitu Anda membuka tab <strong>Laporan Rahasia</strong> (Tindak Kriminal, Kekerasan /
+          KDRT, Masalah Sosial, atau Rahasia Lainnya), tombol rahasiakan nama otomatis menyala dan
+          grup umum langsung disembunyikan. Laporan hanya diteruskan ke{' '}
+          <strong>{privateAgencyList}</strong> dengan arsip foto yang tertutup.
         </p>
       </section>
 

@@ -4,16 +4,20 @@ import {
   ArrowUpRight,
   ClockCounterClockwise,
   CloudArrowUp,
+  DownloadSimple,
+  FilePdf,
   LockSimple,
   MagnifyingGlass,
   MapPin,
   WhatsappLogo,
 } from '@phosphor-icons/react';
 import { formatBytes } from '../lib/compressImage';
+import { downloadReportAsImage, downloadReportAsPdf } from '../lib/exportReport';
 import {
   buildGoogleMapsUrl,
   buildWhatsappFallbackUrl,
   formatIndoTime,
+  triggerHaptic,
 } from '../lib/reportStore';
 import { lookupReportStatus } from '../lib/submitReport';
 import type {
@@ -71,6 +75,7 @@ export function HistoryView({
   const [lookupResult, setLookupResult] = useState<StatusLookupResult | null>(null);
   const [lookupError, setLookupError] = useState<string | null>(null);
   const [syncingId, setSyncingId] = useState<string | null>(null);
+  const [exportingId, setExportingId] = useState<string | null>(null);
   const [itemFeedback, setItemFeedback] = useState<{ id: string; text: string } | null>(
     null
   );
@@ -122,6 +127,35 @@ export function HistoryView({
     } finally {
       setSyncingId(null);
     }
+  };
+
+  const handleDownloadImage = async (item: ReportRecord) => {
+    triggerHaptic(10);
+    setExportingId(item.id);
+    setItemFeedback(null);
+    try {
+      await downloadReportAsImage(village, item);
+      setItemFeedback({
+        id: item.id,
+        text: `Bukti gambar Bukti-${item.id}.png berhasil disimpan ke HP.`,
+      });
+    } catch (err) {
+      setItemFeedback({
+        id: item.id,
+        text: err instanceof Error ? err.message : 'Gagal membuat gambar bukti.',
+      });
+    } finally {
+      setExportingId(null);
+    }
+  };
+
+  const handleDownloadPdf = (item: ReportRecord) => {
+    triggerHaptic(10);
+    setItemFeedback({
+      id: item.id,
+      text: 'Jendela cetak dibuka — pilih "Simpan sebagai PDF" untuk menyimpan berkas.',
+    });
+    downloadReportAsPdf(village, item);
   };
 
   return (
@@ -248,8 +282,8 @@ export function HistoryView({
               Belum ada laporan dari perangkat ini
             </h3>
             <p className="text-xs text-[#5C5B57] max-w-xs mx-auto leading-relaxed">
-              Setiap laporan darurat atau aduan yang kamu kirim di {village.villageName} akan
-              tersimpan di sini agar mudah dipantau.
+              Setiap laporan umum atau laporan rahasia yang kamu kirim di {village.villageName} akan
+              tersimpan di sini dan bisa diunduh sebagai gambar atau PDF.
             </p>
           </div>
           <div className="pt-1">
@@ -275,7 +309,7 @@ export function HistoryView({
 
           <div className="border border-[#DFDDD6] rounded-md bg-white divide-y divide-[#DFDDD6]">
             {reports.map((item) => {
-              const isPrivate = item.privacy === 'private_restricted';
+              const isPrivate = item.privacy === 'private_restricted' || item.mode === 'privat';
               const isQueued = item.deliveryMode === 'queued_offline';
               const isRetrying = retryingIds.includes(item.id);
               const mapsUrl = buildGoogleMapsUrl(item.location.lat, item.location.lng);
@@ -289,15 +323,16 @@ export function HistoryView({
                         <span className="font-mono-tabular text-xs text-[#5C5B57]">
                           {item.id}
                         </span>
-                        <span className="text-xs text-[#5C5B57]">
-                          · {item.mode === 'aduan' ? 'Aduan' : 'Darurat'}
-                        </span>
                         {isPrivate ? (
                           <span className="inline-flex items-center gap-1 text-xs font-bold text-[#B91C1C]">
                             <LockSimple size={12} weight="bold" />
                             Rahasia
                           </span>
-                        ) : null}
+                        ) : (
+                          <span className="text-xs text-[#5C5B57]">
+                            · {item.isUrgent ? 'Umum · Mendesak' : 'Umum'}
+                          </span>
+                        )}
                       </div>
                       <h3 className="text-[15px] font-bold text-[#111111] mt-1">
                         {item.categoryLabel}
@@ -412,6 +447,27 @@ export function HistoryView({
                       Kirim WA
                       <ArrowUpRight size={12} weight="bold" />
                     </a>
+                  </div>
+
+                  {/* Cadangan Bukti (Unduh Gambar PNG / PDF) */}
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      disabled={exportingId === item.id}
+                      onClick={() => handleDownloadImage(item)}
+                      className="pressable cursor-pointer min-h-[44px] px-3 rounded-md border border-[#DFDDD6] bg-[#F7F6F3] hover:border-[#111111] text-xs font-bold text-[#111111] inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
+                    >
+                      <DownloadSimple size={14} weight="bold" />
+                      {exportingId === item.id ? 'Menyiapkan...' : 'Simpan Gambar'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadPdf(item)}
+                      className="pressable cursor-pointer min-h-[44px] px-3 rounded-md border border-[#DFDDD6] bg-white hover:border-[#111111] text-xs font-bold text-[#111111] inline-flex items-center justify-center gap-1.5"
+                    >
+                      <FilePdf size={14} weight="bold" />
+                      Simpan PDF
+                    </button>
                   </div>
                 </article>
               );

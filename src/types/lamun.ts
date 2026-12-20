@@ -1,5 +1,6 @@
-export type ReportMode = 'darurat' | 'aduan';
+export type ReportMode = 'umum' | 'privat';
 export type RoutingPrivacy = 'public_alert' | 'private_restricted';
+export type CategoryGroup = 'mendesak' | 'lingkungan' | 'privat';
 
 export type CategoryIconKey =
   | 'landslide'
@@ -8,6 +9,7 @@ export type CategoryIconKey =
   | 'wildlife'
   | 'crime'
   | 'domestic'
+  | 'social'
   | 'storm'
   | 'infrastructure'
   | 'lightbulb'
@@ -31,6 +33,8 @@ export interface EmergencyContact {
 export interface IncidentCategory {
   id: string;
   mode: ReportMode;
+  group?: CategoryGroup;
+  isUrgent?: boolean;
   label: string;
   shortHint: string;
   icon: CategoryIconKey;
@@ -96,6 +100,7 @@ export interface ReportRecord {
   id: string;
   villageId: string;
   mode: ReportMode;
+  isUrgent?: boolean;
   createdAt: string;
   categoryId: string;
   categoryLabel: string;
