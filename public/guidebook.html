@@ -6,14 +6,14 @@
     <title>Buku Panduan Warga — LAMUN (Lapor Muncang)</title>
     <meta
       name="description"
-      content="Panduan mudah untuk warga dan pendatang Desa Muncang: cara pasang LAMUN di HP, cara melapor dalam 3 langkah, dan cara cek status laporan."
+      content="Panduan bergambar untuk warga dan pendatang Desa Muncang: cara pasang LAMUN di HP, cara melapor dalam 3 langkah lengkap dengan petunjuk tombol, dan cara cek status."
     />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="Buku Panduan Warga — LAMUN (Lapor Muncang)" />
     <meta
       property="og:description"
-      content="Panduan praktis siap cetak A4/PDF untuk warga Desa Muncang: cara pasang di HP dan cara melapor darurat atau aduan dalam 3 langkah."
+      content="Panduan bergambar siap cetak A4/PDF untuk warga Desa Muncang: lengkap dengan tangkapan layar HP asli dan petunjuk tombol yang harus diketuk."
     />
     <meta property="og:image" content="https://lamun.vedora.my.id/icons/icon-512.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -45,8 +45,8 @@
         background: var(--bg);
         color: var(--ink);
         font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-        line-height: 1.7;
-        font-size: 15px;
+        line-height: 1.68;
+        font-size: 14.5px;
       }
 
       .mono {
@@ -58,7 +58,7 @@
       .toolbar {
         position: sticky;
         top: 0;
-        z-index: 10;
+        z-index: 20;
         background: rgba(247, 246, 243, 0.96);
         backdrop-filter: blur(6px);
         border-bottom: 1px solid var(--line);
@@ -66,7 +66,7 @@
       }
 
       .toolbar-inner {
-        max-width: 820px;
+        max-width: 840px;
         margin: 0 auto;
         display: flex;
         align-items: center;
@@ -116,12 +116,12 @@
 
       /* Document Container */
       .sheet {
-        max-width: 820px;
+        max-width: 840px;
         margin: 28px auto 64px;
         background: var(--paper);
         border: 1px solid var(--line);
         border-radius: 6px;
-        padding: 46px 50px;
+        padding: 44px 48px;
       }
 
       /* Header */
@@ -288,25 +288,109 @@
         margin: 0;
       }
 
-      /* Step list */
-      .steps {
-        margin: 12px 0 0;
-        padding: 0;
-        list-style: none;
+      /* Visual Step Row: Phone Screenshot + Clear Instructions */
+      .visual-step {
+        display: grid;
+        grid-template-columns: 248px 1fr;
+        gap: 22px;
+        align-items: start;
+        padding: 18px;
+        margin-top: 14px;
         border: 1px solid var(--line);
         border-radius: 6px;
+        background: var(--paper);
       }
 
-      .steps li {
-        display: grid;
-        grid-template-columns: 38px 1fr;
+      .phone-bezel {
+        background: #1b1b19;
+        padding: 8px;
+        border-radius: 14px;
+        border: 1px solid #111111;
+      }
+
+      .phone-notch {
+        width: 48px;
+        height: 4px;
+        border-radius: 4px;
+        background: #3a3a36;
+        margin: 0 auto 6px;
+      }
+
+      .shot-stage {
+        position: relative;
+        width: 100%;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #f7f6f3;
+        border: 1px solid #dfddd6;
+        line-height: 0;
+      }
+
+      .shot-stage img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      /* Red Target Box Overlay on Real Screenshot */
+      .hl-box {
+        position: absolute;
+        border: 2.2px solid #b91c1c;
+        background: rgba(185, 28, 28, 0.08);
+        border-radius: 6px;
+        pointer-events: none;
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+      }
+
+      .hl-box-dashed {
+        position: absolute;
+        border: 2px dashed #111111;
+        background: rgba(17, 17, 17, 0.05);
+        border-radius: 6px;
+        pointer-events: none;
+      }
+
+      /* Numbered Callout Pin (A, B, C or 1, 2, 3) */
+      .pin {
+        position: absolute;
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        background: #b91c1c;
+        color: #ffffff;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid #ffffff;
+        box-shadow: 0 2px 6px rgba(17, 17, 17, 0.32);
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        z-index: 3;
+      }
+
+      .pin-dark {
+        background: #111111;
+      }
+
+      /* Vector Tapping Finger Hand Icon (Fingertip anchored at x=16, y=10 of 44x48 viewBox) */
+      .tap-hand {
+        position: absolute;
+        width: 40px;
+        height: 44px;
+        transform: translate(-36%, -20%);
+        pointer-events: none;
+        z-index: 4;
+        filter: drop-shadow(0 3px 5px rgba(17, 17, 17, 0.34));
+      }
+
+      .step-head {
+        display: flex;
+        align-items: center;
         gap: 10px;
-        padding: 15px 16px;
-        border-bottom: 1px solid var(--line);
-      }
-
-      .steps li:last-child {
-        border-bottom: 0;
+        margin-bottom: 10px;
       }
 
       .step-num {
@@ -315,33 +399,75 @@
         font-weight: 700;
         color: #ffffff;
         background: var(--ink);
-        width: 28px;
+        min-width: 28px;
         height: 28px;
+        padding: 0 7px;
         border-radius: 6px;
-        display: flex;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
-        margin-top: 2px;
+        flex-shrink: 0;
       }
 
       .step-title {
         font-weight: 800;
         color: var(--ink);
-        margin-bottom: 4px;
-        font-size: 14.5px;
+        font-size: 15.5px;
+        line-height: 1.25;
+      }
+
+      .callout-list {
+        margin: 10px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .callout-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        margin-bottom: 9px;
+        font-size: 13.5px;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .callout-list li:last-child {
+        margin-bottom: 0;
+      }
+
+      .legend-dot {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 999px;
+        background: #b91c1c;
+        color: #ffffff;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10.5px;
+        font-weight: 700;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+
+      .legend-dot-dark {
+        background: #111111;
       }
 
       .tip-line {
-        margin: 8px 0 0;
+        margin: 12px 0 0;
         padding: 10px 12px;
         border-radius: 6px;
         background: var(--soft);
+        border: 1px solid var(--line);
         font-size: 12.5px;
         color: var(--muted);
         line-height: 1.55;
       }
 
-      /* Visual Wireframe Diagrams */
+      /* Visual Wireframe Diagrams for PWA Install */
       .diagram-grid {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
@@ -467,8 +593,13 @@
         }
         .two-col,
         .flow-grid,
-        .diagram-grid {
+        .diagram-grid,
+        .visual-step {
           grid-template-columns: 1fr;
+        }
+        .phone-bezel {
+          max-width: 268px;
+          margin: 0 auto;
         }
         .switch-banner {
           flex-direction: column;
@@ -479,12 +610,14 @@
       @media print {
         @page {
           size: A4;
-          margin: 14mm 14mm;
+          margin: 12mm 13mm;
         }
         body {
           background: #ffffff;
-          font-size: 10.5pt;
-          line-height: 1.55;
+          font-size: 10pt;
+          line-height: 1.5;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
         }
         .toolbar,
         .no-print {
@@ -496,10 +629,36 @@
           border: 0;
           max-width: none;
         }
+        .visual-step {
+          grid-template-columns: 205px 1fr;
+          gap: 16px;
+          padding: 12px;
+        }
       }
     </style>
   </head>
   <body>
+    <!-- Shared SVG Symbol: Clean Pointing Finger Hand Icon -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <g id="icon-tap-hand">
+          <circle cx="16" cy="10" r="9.5" fill="#B91C1C" fill-opacity="0.2" stroke="#B91C1C" stroke-width="1.6" />
+          <circle cx="16" cy="10" r="3.2" fill="#B91C1C" />
+          <path
+            d="M14 11.5 C14 9.7 18.2 9.7 18.2 11.5 V21.2 C18.8 20.1 20.1 19.6 21.3 19.8 C22.5 20 23.3 20.8 23.5 21.8 C24.2 20.9 25.4 20.6 26.5 20.9 C27.6 21.2 28.4 22.1 28.5 23.2 C29.3 22.5 30.6 22.5 31.6 23.2 C32.5 23.8 33 24.9 33 26.2 V31.5 C33 36.2 29.6 39.8 24.8 39.8 H19.2 C16.6 39.8 14.3 38.6 12.7 36.6 L8.1 30.4 C7 28.9 7.3 26.9 8.8 25.9 C10.1 25 11.9 25.3 12.9 26.5 L14 27.9 V11.5 Z"
+            fill="#FFFFFF"
+            stroke="#111111"
+            stroke-width="2"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <line x1="18.2" y1="21.5" x2="18.2" y2="26.5" stroke="#111111" stroke-width="1.5" stroke-linecap="round" />
+          <line x1="23.5" y1="22" x2="23.5" y2="27" stroke="#111111" stroke-width="1.5" stroke-linecap="round" />
+          <line x1="28.5" y1="23.5" x2="28.5" y2="27.5" stroke="#111111" stroke-width="1.5" stroke-linecap="round" />
+        </g>
+      </defs>
+    </svg>
+
     <div class="toolbar">
       <div class="toolbar-inner">
         <div class="toolbar-title">Buku Panduan Warga — LAMUN</div>
@@ -527,13 +686,13 @@
                 <circle cx="12" cy="9.5" r="2.6" fill="#B91C1C" />
               </svg>
             </div>
-            <div class="doc-kicker">Buku Panduan Untuk Warga &amp; Pendatang</div>
+            <div class="doc-kicker">Panduan Bergambar Untuk Warga &amp; Pendatang</div>
           </div>
           <h1>Cara Pakai &amp; Pasang LAMUN di HP</h1>
           <p class="lead">
             <strong>LAMUN (Lapor Muncang)</strong> adalah layanan lapor cepat milik Desa Muncang.
-            Tidak perlu bikin akun, tidak perlu ingat kata sandi, tidak perlu unduh dari Play
-            Store, dan gratis dipakai siapa saja.
+            Tidak perlu bikin akun, tidak perlu kata sandi, tidak perlu unduh dari Play Store, dan
+            gratis dipakai siapa saja. Cukup ikuti tanda jari di gambar!
           </p>
         </div>
         <div class="meta-box">
@@ -548,10 +707,9 @@
       <section>
         <h2>1. Untuk Apa LAMUN Dipakai?</h2>
         <p>
-          Saat melihat tebing longsor, kebakaran, ular masuk rumah, atau jalan rusak, warga sering
-          bingung harus menghubungi siapa dulu dan repot menjelaskan lokasi tepatnya. Dengan LAMUN,
-          Bapak/Ibu cukup memotret dari HP, titik petanya otomatis terbaca, lalu laporannya langsung
-          masuk ke WhatsApp perangkat desa dan tercatat di arsip desa.
+          Saat melihat tebing longsor, kebakaran, ular masuk rumah, atau jalan rusak, warga tidak
+          perlu bingung menghubungi siapa dulu. Cukup potret dari HP lewat LAMUN — titik peta lokasi
+          otomatis ikut terkirim ke WhatsApp perangkat desa dan tercatat rapi di arsip desa.
         </p>
 
         <div class="flow-grid keep-together">
@@ -559,7 +717,7 @@
             <div class="flow-num">TAHAP 1</div>
             <div class="flow-title">Warga Foto di HP</div>
             <p class="flow-desc">
-              Buka LAMUN, potret kejadiannya, lalu tulis cerita singkat. Titik peta otomatis ikut
+              Buka LAMUN, ketuk tombol kamera, lalu tulis cerita singkat. Titik peta otomatis ikut
               terbawa.
             </p>
           </div>
@@ -567,16 +725,15 @@
             <div class="flow-num">TAHAP 2</div>
             <div class="flow-title">Masuk WA Perangkat</div>
             <p class="flow-desc">
-              Foto dan peta langsung masuk ke WhatsApp Kades, Sekdes, RPB, Kesra, atau Kadus
+              Foto dan link peta langsung masuk ke WhatsApp Kades, Sekdes, RPB, Kesra, atau Kadus
               sesuai jenis kejadian.
             </p>
           </div>
           <div class="flow-card">
             <div class="flow-num">TAHAP 3</div>
-            <div class="flow-title">Bisa Dipantau Statusnya</div>
+            <div class="flow-title">Status Bisa Dicek</div>
             <p class="flow-desc">
-              Laporan tercatat di buku catatan desa. Warga bisa mengecek apakah laporan sedang
-              ditangani atau sudah selesai.
+              Warga bisa mengecek langsung di HP apakah laporan sedang ditangani atau sudah selesai.
             </p>
           </div>
         </div>
@@ -584,20 +741,20 @@
         <div class="two-col" style="margin-top: 14px">
           <div class="box-accent keep-together">
             <h3>Tombol Merah: Lapor Darurat</h3>
-            <p class="muted" style="font-size: 13.5px; margin-bottom: 6px">
-              Dipakai kalau kejadiannya <strong>gawat dan butuh bantuan cepat</strong>:
+            <p class="muted" style="font-size: 13px; margin-bottom: 6px">
+              Dipakai kalau kejadiannya <strong>gawat dan butuh bantuan segera</strong>:
             </p>
             <ul class="clean-list">
               <li>Tanah longsor atau banjir</li>
               <li>Kebakaran rumah atau lahan</li>
               <li>Hewan buas (ular berbisa, babi hutan, dll.)</li>
               <li>Tindak kriminal atau kekerasan / KDRT <em>(otomatis rahasia)</em></li>
-              <li>Kejadian darurat lain (kecelakaan, pohon tumbang, orang hilang)</li>
+              <li>Darurat lain (kecelakaan, pohon tumbang, orang hilang)</li>
             </ul>
           </div>
           <div class="box keep-together">
             <h3>Tombol Hitam: Aduan Warga</h3>
-            <p class="muted" style="font-size: 13.5px; margin-bottom: 6px">
+            <p class="muted" style="font-size: 13px; margin-bottom: 6px">
               Dipakai untuk <strong>keluhan harian</strong> agar dijadwalkan perbaikannya:
             </p>
             <ul class="clean-list">
@@ -613,38 +770,37 @@
 
       <!-- BAGIAN 2: CARA PASANG DI LAYAR DEPAN HP -->
       <section>
-        <h2>2. Cara Pasang Ikon LAMUN di Layar Depan HP (Cukup Sekali)</h2>
+        <h2>2. Cara Pasang Ikon LAMUN di Layar Depan HP (Sekali Saja)</h2>
         <p>
-          Pemasangan ini tujuannya supaya ikon <strong>LAMUN</strong> muncul di layar depan HP
-          seperti WhatsApp. Jadi kalau suatu saat butuh cepat, Bapak/Ibu tinggal pencet ikonnya
-          tanpa harus mencari link lagi. Ukurannya sangat kecil (di bawah 1 MB), jadi
-          <strong>tidak membuat memori HP penuh</strong>.
+          Supaya lain kali tinggal pencet ikonnya seperti WhatsApp tanpa perlu cari link lagi.
+          Ukurannya di bawah 1 MB, jadi <strong>tidak membuat memori HP penuh</strong>.
         </p>
 
         <!-- ANDROID -->
         <div class="keep-together">
           <h3>A. Untuk HP Android (Samsung, Oppo, Vivo, Xiaomi, Realme, dll.)</h3>
           <div class="box-soft" style="font-size: 13px; margin-bottom: 10px">
-            <strong>Perhatian jika membuka dari grup WhatsApp:</strong> Kadang link terbuka di
-            layar dalam WhatsApp sehingga menu pemasangan belum muncul. Ketuk dulu
-            <strong>titik tiga</strong> di pojok kanan atas, lalu pilih
-            <strong>Buka di Chrome</strong>.
+            <strong>Perhatian jika membuka link dari grup WhatsApp:</strong> Ketuk dulu
+            <strong>titik tiga</strong> di pojok kanan atas layar WhatsApp lalu pilih
+            <strong>Buka di Chrome</strong> agar menu pemasangan muncul.
           </div>
 
           <div class="diagram-grid">
             <div class="diagram-card">
-              <svg viewBox="0 0 180 112" fill="none" aria-hidden="true">
-                <rect x="2" y="2" width="176" height="108" rx="8" fill="#FFFFFF" stroke="#C5C2B8" stroke-width="1.5" />
-                <line x1="2" y1="26" x2="178" y2="26" stroke="#DFDDD6" stroke-width="1.2" />
-                <rect x="14" y="9" width="114" height="10" rx="3" fill="#F3F2EE" />
-                <text x="20" y="17" font-family="monospace" font-size="7.5" fill="#111111">lamun.vedora.my.id</text>
-                <circle cx="158" cy="14" r="10" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.4" />
-                <circle cx="158" cy="10.5" r="1.3" fill="#111111" />
-                <circle cx="158" cy="14" r="1.3" fill="#111111" />
-                <circle cx="158" cy="17.5" r="1.3" fill="#111111" />
-                <rect x="18" y="38" width="144" height="24" rx="4" fill="#F7F6F3" stroke="#DFDDD6" />
-                <rect x="18" y="70" width="68" height="26" rx="4" fill="#111111" />
-                <rect x="94" y="70" width="68" height="26" rx="4" fill="#FFFFFF" stroke="#DFDDD6" />
+              <svg viewBox="0 0 180 116" fill="none" aria-hidden="true">
+                <rect x="2" y="2" width="176" height="112" rx="8" fill="#FFFFFF" stroke="#C5C2B8" stroke-width="1.5" />
+                <line x1="2" y1="28" x2="178" y2="28" stroke="#DFDDD6" stroke-width="1.2" />
+                <rect x="14" y="10" width="114" height="10" rx="3" fill="#F3F2EE" />
+                <text x="20" y="18" font-family="monospace" font-size="7.5" fill="#111111">lamun.vedora.my.id</text>
+                <circle cx="156" cy="15" r="10" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.4" />
+                <circle cx="156" cy="11.5" r="1.3" fill="#111111" />
+                <circle cx="156" cy="15" r="1.3" fill="#111111" />
+                <circle cx="156" cy="18.5" r="1.3" fill="#111111" />
+                <rect x="18" y="40" width="144" height="24" rx="4" fill="#F7F6F3" stroke="#DFDDD6" />
+                <rect x="18" y="72" width="68" height="26" rx="4" fill="#111111" />
+                <rect x="94" y="72" width="68" height="26" rx="4" fill="#FFFFFF" stroke="#DFDDD6" />
+                <!-- Hand tapping three dots -->
+                <use href="#icon-tap-hand" transform="translate(141, 7) scale(0.95)" />
               </svg>
               <div class="diagram-caption">
                 <span class="diagram-step">LANGKAH 1</span>
@@ -654,78 +810,79 @@
             </div>
 
             <div class="diagram-card">
-              <svg viewBox="0 0 180 112" fill="none" aria-hidden="true">
-                <rect x="2" y="2" width="176" height="108" rx="8" fill="#F3F2EE" stroke="#C5C2B8" stroke-width="1.5" />
-                <rect x="52" y="10" width="118" height="92" rx="6" fill="#FFFFFF" stroke="#111111" stroke-width="1.4" />
-                <line x1="64" y1="28" x2="122" y2="28" stroke="#DFDDD6" stroke-width="3" stroke-linecap="round" />
-                <line x1="64" y1="44" x2="132" y2="44" stroke="#DFDDD6" stroke-width="3" stroke-linecap="round" />
-                <rect x="58" y="55" width="106" height="22" rx="4" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.2" />
-                <text x="64" y="69" font-family="sans-serif" font-size="7.2" font-weight="700" fill="#111111">Tambahkan ke layar utama</text>
-                <line x1="64" y1="90" x2="116" y2="90" stroke="#DFDDD6" stroke-width="3" stroke-linecap="round" />
+              <svg viewBox="0 0 180 116" fill="none" aria-hidden="true">
+                <rect x="2" y="2" width="176" height="112" rx="8" fill="#F3F2EE" stroke="#C5C2B8" stroke-width="1.5" />
+                <rect x="44" y="10" width="126" height="94" rx="6" fill="#FFFFFF" stroke="#111111" stroke-width="1.4" />
+                <line x1="56" y1="28" x2="118" y2="28" stroke="#DFDDD6" stroke-width="3" stroke-linecap="round" />
+                <line x1="56" y1="43" x2="128" y2="43" stroke="#DFDDD6" stroke-width="3" stroke-linecap="round" />
+                <rect x="50" y="53" width="114" height="24" rx="4" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.3" />
+                <text x="56" y="68" font-family="sans-serif" font-size="7.2" font-weight="700" fill="#111111">Tambahkan ke layar utama</text>
+                <line x1="56" y1="90" x2="110" y2="90" stroke="#DFDDD6" stroke-width="3" stroke-linecap="round" />
+                <!-- Hand tapping menu item -->
+                <use href="#icon-tap-hand" transform="translate(124, 58) scale(0.95)" />
               </svg>
               <div class="diagram-caption">
                 <span class="diagram-step">LANGKAH 2</span>
-                Pilih tulisan <strong>Tambahkan ke layar utama</strong> (di sebagian HP tulisannya
+                Ketuk <strong>Tambahkan ke layar utama</strong> (di sebagian HP tulisannya
                 <strong>Instal aplikasi</strong>).
               </div>
             </div>
 
             <div class="diagram-card">
-              <svg viewBox="0 0 180 112" fill="none" aria-hidden="true">
-                <rect x="2" y="2" width="176" height="108" rx="8" fill="#FFFFFF" stroke="#C5C2B8" stroke-width="1.5" />
-                <rect x="22" y="20" width="30" height="30" rx="7" fill="#EFEEE9" />
-                <rect x="75" y="20" width="30" height="30" rx="7" fill="#111111" />
-                <path d="M90 27C87.2 27 85 29.2 85 32C85 35.6 90 41 90 41C90 41 95 35.6 95 32C95 29.2 92.8 27 90 27Z" fill="#FFFFFF" />
-                <circle cx="90" cy="32" r="2" fill="#B91C1C" />
-                <text x="90" y="61" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#111111">LAMUN</text>
-                <rect x="128" y="20" width="30" height="30" rx="7" fill="#EFEEE9" />
-                <rect x="22" y="70" width="30" height="24" rx="6" fill="#F3F2EE" />
-                <rect x="75" y="70" width="30" height="24" rx="6" fill="#F3F2EE" />
-                <rect x="128" y="70" width="30" height="24" rx="6" fill="#F3F2EE" />
+              <svg viewBox="0 0 180 116" fill="none" aria-hidden="true">
+                <rect x="2" y="2" width="176" height="112" rx="8" fill="#FFFFFF" stroke="#C5C2B8" stroke-width="1.5" />
+                <rect x="22" y="22" width="30" height="30" rx="7" fill="#EFEEE9" />
+                <rect x="75" y="22" width="30" height="30" rx="7" fill="#111111" />
+                <path d="M90 29C87.2 29 85 31.2 85 34C85 37.6 90 43 90 43C90 43 95 37.6 95 34C95 31.2 92.8 29 90 29Z" fill="#FFFFFF" />
+                <circle cx="90" cy="34" r="2" fill="#B91C1C" />
+                <text x="90" y="63" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#111111">LAMUN</text>
+                <rect x="128" y="22" width="30" height="30" rx="7" fill="#EFEEE9" />
+                <rect x="22" y="74" width="30" height="24" rx="6" fill="#F3F2EE" />
+                <rect x="75" y="74" width="30" height="24" rx="6" fill="#F3F2EE" />
+                <rect x="128" y="74" width="30" height="24" rx="6" fill="#F3F2EE" />
+                <circle cx="104" cy="24" r="7" fill="#166534" />
+                <path d="M101 24L103.2 26.2L107.2 21.8" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
               <div class="diagram-caption">
                 <span class="diagram-step">LANGKAH 3</span>
-                Ketuk <strong>Instal / Tambahkan</strong>. Tunggu 3 detik, ikon hitam
-                <strong>LAMUN</strong> langsung muncul di layar depan HP.
+                Ketuk <strong>Instal / Tambahkan</strong>. Ikon hitam <strong>LAMUN</strong>
+                langsung muncul di layar depan HP Anda.
               </div>
             </div>
           </div>
-          <p class="muted" style="font-size: 13px">
-            <strong>Cara lebih singkat:</strong> Buka menu <strong>Panduan</strong> di bagian bawah
-            layar LAMUN, lalu tekan tombol hitam <strong>Pasang LAMUN Sekarang</strong> bila
-            tombolnya muncul.
-          </p>
         </div>
 
         <!-- IPHONE -->
-        <div class="keep-together" style="margin-top: 20px">
+        <div class="keep-together" style="margin-top: 18px">
           <h3>B. Untuk HP iPhone (Wajib Pakai Aplikasi Safari)</h3>
           <div class="diagram-grid">
             <div class="diagram-card">
-              <svg viewBox="0 0 180 112" fill="none" aria-hidden="true">
-                <rect x="2" y="2" width="176" height="108" rx="8" fill="#FFFFFF" stroke="#C5C2B8" stroke-width="1.5" />
+              <svg viewBox="0 0 180 116" fill="none" aria-hidden="true">
+                <rect x="2" y="2" width="176" height="112" rx="8" fill="#FFFFFF" stroke="#C5C2B8" stroke-width="1.5" />
                 <line x1="2" y1="80" x2="178" y2="80" stroke="#DFDDD6" stroke-width="1.2" />
                 <rect x="18" y="16" width="144" height="50" rx="4" fill="#F7F6F3" stroke="#DFDDD6" />
-                <circle cx="90" cy="95" r="11" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.4" />
-                <rect x="85.5" y="93" width="9" height="8" rx="1" stroke="#111111" stroke-width="1.3" />
-                <path d="M90 95V88M90 88L87 91M90 88L93 91" stroke="#111111" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="90" cy="96" r="11" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.4" />
+                <rect x="85.5" y="94" width="9" height="8" rx="1" stroke="#111111" stroke-width="1.3" />
+                <path d="M90 96V89M90 89L87 92M90 89L93 92" stroke="#111111" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                <use href="#icon-tap-hand" transform="translate(80, 74) scale(0.9)" />
               </svg>
               <div class="diagram-caption">
                 <span class="diagram-step">LANGKAH 1</span>
                 Buka <span class="mono">lamun.vedora.my.id</span> di <strong>Safari</strong>, lalu
-                ketuk ikon <strong>Bagikan</strong> (kotak panah ke atas) di bawah tengah.
+                ketuk ikon <strong>Bagikan</strong> di bawah tengah.
               </div>
             </div>
 
             <div class="diagram-card">
-              <svg viewBox="0 0 180 112" fill="none" aria-hidden="true">
-                <rect x="2" y="2" width="176" height="108" rx="8" fill="#F3F2EE" stroke="#C5C2B8" stroke-width="1.5" />
-                <rect x="14" y="24" width="152" height="78" rx="6" fill="#FFFFFF" stroke="#111111" stroke-width="1.4" />
-                <line x1="26" y1="42" x2="108" y2="42" stroke="#DFDDD6" stroke-width="3" stroke-linecap="round" />
-                <rect x="22" y="54" width="136" height="24" rx="4" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.2" />
-                <text x="30" y="69" font-family="sans-serif" font-size="8" font-weight="700" fill="#111111">Tambah ke Layar Utama</text>
-                <rect x="140" y="61" width="10" height="10" rx="2" stroke="#111111" stroke-width="1.2" />
-                <path d="M145 63.5V68.5M142.5 66H147.5" stroke="#111111" stroke-width="1.2" stroke-linecap="round" />
+              <svg viewBox="0 0 180 116" fill="none" aria-hidden="true">
+                <rect x="2" y="2" width="176" height="112" rx="8" fill="#F3F2EE" stroke="#C5C2B8" stroke-width="1.5" />
+                <rect x="14" y="22" width="152" height="80" rx="6" fill="#FFFFFF" stroke="#111111" stroke-width="1.4" />
+                <line x1="26" y1="40" x2="108" y2="40" stroke="#DFDDD6" stroke-width="3" stroke-linecap="round" />
+                <rect x="22" y="52" width="136" height="24" rx="4" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.3" />
+                <text x="30" y="67" font-family="sans-serif" font-size="8" font-weight="700" fill="#111111">Tambah ke Layar Utama</text>
+                <rect x="140" y="59" width="10" height="10" rx="2" stroke="#111111" stroke-width="1.2" />
+                <path d="M145 61.5V66.5M142.5 64H147.5" stroke="#111111" stroke-width="1.2" stroke-linecap="round" />
+                <use href="#icon-tap-hand" transform="translate(115, 58) scale(0.95)" />
               </svg>
               <div class="diagram-caption">
                 <span class="diagram-step">LANGKAH 2</span>
@@ -735,17 +892,18 @@
             </div>
 
             <div class="diagram-card">
-              <svg viewBox="0 0 180 112" fill="none" aria-hidden="true">
-                <rect x="2" y="2" width="176" height="108" rx="8" fill="#FFFFFF" stroke="#C5C2B8" stroke-width="1.5" />
+              <svg viewBox="0 0 180 116" fill="none" aria-hidden="true">
+                <rect x="2" y="2" width="176" height="112" rx="8" fill="#FFFFFF" stroke="#C5C2B8" stroke-width="1.5" />
                 <line x1="2" y1="28" x2="178" y2="28" stroke="#DFDDD6" stroke-width="1.2" />
                 <text x="14" y="18" font-family="sans-serif" font-size="8" fill="#555450">Batal</text>
-                <rect x="126" y="7" width="42" height="16" rx="4" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.2" />
-                <text x="147" y="18" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#111111">Tambah</text>
-                <rect x="20" y="44" width="34" height="34" rx="7" fill="#111111" />
-                <path d="M37 51C33.8 51 31.2 53.6 31.2 56.8C31.2 61 37 67 37 67C37 67 42.8 61 42.8 56.8C42.8 53.6 40.2 51 37 51Z" fill="#FFFFFF" />
-                <circle cx="37" cy="56.8" r="2.2" fill="#B91C1C" />
-                <text x="66" y="59" font-family="sans-serif" font-size="10" font-weight="700" fill="#111111">LAMUN</text>
-                <text x="66" y="72" font-family="monospace" font-size="7.5" fill="#555450">lamun.vedora.my.id</text>
+                <rect x="122" y="7" width="46" height="16" rx="4" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.3" />
+                <text x="145" y="18" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#111111">Tambah</text>
+                <rect x="20" y="46" width="34" height="34" rx="7" fill="#111111" />
+                <path d="M37 53C33.8 53 31.2 55.6 31.2 58.8C31.2 63 37 69 37 69C37 69 42.8 63 42.8 58.8C42.8 55.6 40.2 53 37 53Z" fill="#FFFFFF" />
+                <circle cx="37" cy="58.8" r="2.2" fill="#B91C1C" />
+                <text x="66" y="61" font-family="sans-serif" font-size="10" font-weight="700" fill="#111111">LAMUN</text>
+                <text x="66" y="74" font-family="monospace" font-size="7.5" fill="#555450">lamun.vedora.my.id</text>
+                <use href="#icon-tap-hand" transform="translate(132, 11) scale(0.9)" />
               </svg>
               <div class="diagram-caption">
                 <span class="diagram-step">LANGKAH 3</span>
@@ -757,132 +915,328 @@
         </div>
       </section>
 
-      <!-- BAGIAN 3: CARA MELAPOR DALAM 3 LANGKAH -->
+      <!-- BAGIAN 3: CARA MELAPOR DENGAN TANGKAPAN LAYAR ASLI + TANDA JARI -->
       <section class="page-break">
-        <h2>3. Cara Mengirim Laporan (Cukup 3 Langkah)</h2>
+        <h2>3. Cara Mengirim Laporan (Ikuti Tanda Jari di Gambar)</h2>
         <p>
-          Saat membuka LAMUN, di bagian paling atas pilih dulu tombol <strong>Lapor Darurat</strong>
-          (merah) atau <strong>Aduan Warga</strong> (hitam). Setelah itu ikuti 3 langkah bernomor
-          yang tampil di layar:
+          Semua gambar di bawah ini adalah <strong>tampilan asli layar HP aplikasi LAMUN</strong>.
+          Perhatikan <strong>kotak merah</strong> dan <strong>ikon jari</strong> yang menunjukkan
+          tombol mana yang perlu diketuk:
         </p>
 
-        <ol class="steps">
-          <li class="keep-together">
-            <div class="step-num">1</div>
-            <div>
-              <div class="step-title">Foto &amp; Lokasi Kejadian</div>
-              <p class="muted" style="margin: 0">
-                Ketuk kotak besar <strong>Potret Kejadian Sekarang</strong> untuk memotret langsung
-                (atau tekan <strong>Pilih dari Galeri</strong> bila fotonya sudah ada di HP).
-                Saat HP bertanya izin lokasi, tekan <strong>Izinkan</strong> supaya muncul tulisan
-                <em>Lokasi HP Terkunci</em>.
-              </p>
-              <div class="tip-line">
-                <strong>Kalau lokasi HP tidak terbaca:</strong> tarik layar atas HP Anda, pastikan
-                tombol <strong>Lokasi / GPS</strong> menyala, lalu ketuk <strong>Coba Lagi</strong>.
-                Jika masih gagal di dalam rumah, ketuk <strong>Titik Desa Muncang</strong> lalu
-                tulis patokan alamat di langkah ke-3.
-              </div>
+        <!-- LANGKAH 1 -->
+        <div class="visual-step keep-together">
+          <div class="phone-bezel">
+            <div class="phone-notch"></div>
+            <div class="shot-stage">
+              <img src="/guide-assets/warga-step1.webp" alt="Tampilan asli langkah 1 LAMUN: pilih jalur, tombol Potret Kejadian Sekarang, dan Lokasi HP Terkunci" />
+              <!-- 1: Tab Darurat / Aduan -->
+              <div class="hl-box" style="left: 3.5%; top: 13.4%; width: 93%; height: 9.6%"></div>
+              <span class="pin" style="left: 5%; top: 13.4%">1</span>
+              <!-- 2: Tombol Potret Kejadian Sekarang + Jari Menekan -->
+              <div class="hl-box" style="left: 7.5%; top: 32.3%; width: 85%; height: 23.4%"></div>
+              <span class="pin" style="left: 9%; top: 32.3%">2</span>
+              <svg class="tap-hand" viewBox="0 0 44 48" style="left: 68%; top: 50.5%" aria-hidden="true">
+                <use href="#icon-tap-hand" />
+              </svg>
+              <!-- 3: Lokasi HP Terkunci -->
+              <div class="hl-box-dashed" style="left: 6.5%; top: 67.5%; width: 87%; height: 18%"></div>
+              <span class="pin pin-dark" style="left: 8%; top: 67.5%">3</span>
             </div>
-          </li>
-
-          <li class="keep-together">
-            <div class="step-num">2</div>
-            <div>
-              <div class="step-title">Pilih Kejadian, Nama Dusun, &amp; Pihak Tujuan</div>
-              <p class="muted" style="margin: 0">
-                Ketuk kotak jenis kejadian yang sesuai. Jika kejadiannya belum ada di daftar, ketuk
-                <strong>Kejadian Lainnya (Tulis Sendiri)</strong> atau
-                <strong>Aduan Lainnya (Tulis Sendiri)</strong>. Lalu pilih nama
-                <strong>Dusun</strong> tempat kejadian (kalau sedang melintas dan tidak hafal, pilih
-                <strong>Tidak tahu / Pendatang</strong>).
-              </p>
-              <div class="tip-line">
-                Di bagian <strong>Otomatis Dikirim Ke</strong>, pihak desa yang berwenang sudah
-                terpilih otomatis (Pemerintah Desa, RPB, Kepala Dusun, Bidang Kesra, Sekdes). Jika
-                ingin menambah atau melepas pilihan, ketuk tombol <strong>Ubah</strong>.
-              </div>
-            </div>
-          </li>
-
-          <li class="keep-together">
-            <div class="step-num">3</div>
-            <div>
-              <div class="step-title">Ceritakan Singkat &amp; Tekan Tombol Kirim</div>
-              <p class="muted" style="margin: 0">
-                Kalau sedang panik atau malas mengetik panjang, cukup ketuk tombol pilihan cepat di
-                atas kolom cerita (misalnya <em>+ Jalan tertutup total</em> — bisa diketuk ulang
-                bila salah pilih), lalu tambahkan patokan terdekat seperti
-                <em>&ldquo;dekat masjid&rdquo;</em> atau <em>&ldquo;depan jembatan&rdquo;</em>.
-                Nama dan nomor WA <strong>boleh dikosongkan</strong>. Terakhir, tekan tombol
-                <strong>Kirim Laporan</strong> di paling bawah.
-              </p>
-              <div class="tip-line">
-                <strong>Bingung kenapa tombol Kirim tidak lanjut?</strong> Lihat 3 kotak kecil tepat
-                di atas tombol Kirim (<strong>1. Foto</strong>, <strong>2. Lokasi</strong>,
-                <strong>3. Cerita</strong>). Kotak yang belum dicentang bisa langsung diketuk agar
-                layar mengarah ke bagian yang masih kosong.
-              </div>
-            </div>
-          </li>
-        </ol>
-
-        <div class="two-col" style="margin-top: 16px">
-          <div class="box-accent keep-together">
-            <h3>Laporan Rahasia (Kriminal &amp; KDRT)</h3>
-            <p class="muted" style="font-size: 13px; margin-bottom: 0">
-              Begitu Anda memilih <strong>Tindak Kriminal</strong> atau
-              <strong>Kekerasan / KDRT</strong>, tombol <strong>Rahasiakan Nama Saya</strong>
-              langsung menyala otomatis dan grup umum disembunyikan. Laporan hanya dikirim ke jalur
-              tertutup <strong>Bidang Kesra (Privat)</strong> dan
-              <strong>Kepala Dusun (Privat)</strong>, serta fotonya dikunci tidak untuk umum.
-            </p>
           </div>
-          <div class="box keep-together">
-            <h3>Sinyal Mati Total Saat Melapor?</h3>
-            <p class="muted" style="font-size: 13px; margin-bottom: 0">
-              Tetap foto dan tekan <strong>Kirim</strong>. Laporan tidak akan hilang, melainkan
-              tersimpan aman di HP sebagai <strong>Antrean Offline</strong>. Begitu dapat sinyal,
-              buka menu <strong>Riwayat</strong> di bawah lalu tekan <strong>Kirim Ulang</strong>.
+
+          <div>
+            <div class="step-head">
+              <span class="step-num">1</span>
+              <div class="step-title">Pilih Jalur, Potret Kejadian, &amp; Izinkan Lokasi</div>
+            </div>
+            <ul class="callout-list">
+              <li>
+                <span class="legend-dot">1</span>
+                <span>
+                  Di paling atas, ketuk <strong>Lapor Darurat</strong> (tombol merah) untuk kejadian
+                  gawat, atau ketuk <strong>Aduan Warga</strong> (sebelah kanan) untuk keluhan
+                  harian.
+                </span>
+              </li>
+              <li>
+                <span class="legend-dot">2</span>
+                <span>
+                  Ketuk kotak besar <strong>Potret Kejadian Sekarang</strong> (lihat tanda jari)
+                  untuk membuka kamera HP. Jika fotonya sudah ada di HP, ketuk tombol
+                  <strong>Pilih dari Galeri</strong> di bawahnya.
+                </span>
+              </li>
+              <li>
+                <span class="legend-dot legend-dot-dark">3</span>
+                <span>
+                  Bila HP bertanya <em>&ldquo;Izinkan akses lokasi?&rdquo;</em>, tekan
+                  <strong>Izinkan</strong> agar muncul tulisan <strong>Lokasi HP Terkunci</strong>.
+                </span>
+              </li>
+            </ul>
+            <div class="tip-line">
+              <strong>Kalau lokasi gagal terbaca:</strong> tarik layar atas HP Anda, pastikan tombol
+              <strong>Lokasi / GPS</strong> menyala, lalu ketuk <strong>Coba Lagi</strong>. Jika
+              masih gagal di dalam ruangan, ketuk <strong>Titik Desa Muncang</strong> lalu tulis
+              patokan alamat di langkah ke-3.
+            </div>
+          </div>
+        </div>
+
+        <!-- LANGKAH 2A: JENIS KEJADIAN -->
+        <div class="visual-step keep-together">
+          <div class="phone-bezel">
+            <div class="phone-notch"></div>
+            <div class="shot-stage">
+              <img src="/guide-assets/warga-step2.webp" alt="Tampilan asli langkah 2 LAMUN: memilih kotak jenis kejadian seperti Tanah Longsor atau Kejadian Lainnya" />
+              <!-- 1: Ketuk Tanah Longsor + Jari -->
+              <div class="hl-box" style="left: 3.8%; top: 17.6%; width: 46.5%; height: 19.8%"></div>
+              <span class="pin" style="left: 5.5%; top: 17.6%">1</span>
+              <svg class="tap-hand" viewBox="0 0 44 48" style="left: 36%; top: 30%" aria-hidden="true">
+                <use href="#icon-tap-hand" />
+              </svg>
+              <!-- 2: Kejadian Lainnya -->
+              <div class="hl-box-dashed" style="left: 3.8%; top: 74.2%; width: 92.4%; height: 15.6%"></div>
+              <span class="pin pin-dark" style="left: 5.5%; top: 74.2%">2</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="step-head">
+              <span class="step-num">2A</span>
+              <div class="step-title">Ketuk Jenis Kejadian yang Sedang Terjadi</div>
+            </div>
+            <ul class="callout-list">
+              <li>
+                <span class="legend-dot">1</span>
+                <span>
+                  Ketuk satu kotak kejadian yang paling cocok (contoh di gambar:
+                  <strong>Tanah Longsor</strong> akan berubah warna jadi gelap saat terpilih).
+                </span>
+              </li>
+              <li>
+                <span class="legend-dot legend-dot-dark">2</span>
+                <span>
+                  Kejadiannya tidak ada di pilihan kotak atas (misalnya kecelakaan motor, pohon
+                  tumbang, kabel putus, atau orang hilang)? Ketuk kotak paling bawah
+                  <strong>Kejadian Lainnya (Tulis Sendiri)</strong> lalu ketik sendiri judulnya.
+                </span>
+              </li>
+            </ul>
+            <div class="tip-line">
+              Untuk laporan <strong>Tindak Kriminal</strong> dan <strong>Kekerasan / KDRT</strong>
+              yang bertanda gembok merah <em>Rahasia</em>, jalur pengiriman otomatis dikunci tertutup
+              (lihat penjelasan di bagian bawah).
+            </div>
+          </div>
+        </div>
+
+        <!-- LANGKAH 2B: DUSUN & PIHAK TUJUAN -->
+        <div class="visual-step keep-together">
+          <div class="phone-bezel">
+            <div class="phone-notch"></div>
+            <div class="shot-stage">
+              <img src="/guide-assets/warga-step2-dusun.webp" alt="Tampilan asli memilih nama Dusun dan daftar centang pihak penerima laporan" />
+              <!-- 1: Pilih Dusun + Jari -->
+              <div class="hl-box" style="left: 3.5%; top: 18.2%; width: 93%; height: 10.6%"></div>
+              <span class="pin" style="left: 5.5%; top: 18.2%">1</span>
+              <svg class="tap-hand" viewBox="0 0 44 48" style="left: 78%; top: 24.5%" aria-hidden="true">
+                <use href="#icon-tap-hand" />
+              </svg>
+              <!-- 2: Daftar Centang Penerima -->
+              <div class="hl-box-dashed" style="left: 6%; top: 59.5%; width: 88%; height: 29%"></div>
+              <span class="pin pin-dark" style="left: 8%; top: 59.5%">2</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="step-head">
+              <span class="step-num">2B</span>
+              <div class="step-title">Pilih Nama Dusun &amp; Cek Pihak Penerima</div>
+            </div>
+            <ul class="callout-list">
+              <li>
+                <span class="legend-dot">1</span>
+                <span>
+                  Ketuk kotak <strong>Di Dusun Mana Kejadiannya?</strong> lalu pilih dusun setempat.
+                  Kalau Anda sedang lewat dan tidak hafal nama dusunnya, pilih paling bawah:
+                  <strong>Tidak tahu / Pendatang</strong>.
+                </span>
+              </li>
+              <li>
+                <span class="legend-dot legend-dot-dark">2</span>
+                <span>
+                  Di kotak <strong>Otomatis Dikirim Ke</strong>, pihak desa yang berwenang sudah
+                  tercentang otomatis (Pemerintah Desa, RPB, Kepala Dusun, Bidang Kesra, Sekdes).
+                  Jika ingin menambah atau melepas centangnya, ketuk tombol <strong>Ubah</strong>.
+                </span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- LANGKAH 3: CERITAKAN & KIRIM -->
+        <div class="visual-step keep-together page-break">
+          <div class="phone-bezel">
+            <div class="phone-notch"></div>
+            <div class="shot-stage">
+              <img src="/guide-assets/warga-step3.webp" alt="Tampilan asli langkah 3 LAMUN: tombol pilihan cepat, kolom cerita, sakelar Rahasiakan Nama, dan tombol Kirim Laporan Darurat" />
+              <!-- 1: Pilihan teks cepat -->
+              <div class="hl-box" style="left: 3.5%; top: 17.2%; width: 44%; height: 7.4%"></div>
+              <span class="pin" style="left: 5.5%; top: 17.2%">1</span>
+              <!-- 2: Sakelar Rahasiakan Nama -->
+              <div class="hl-box-dashed" style="left: 3.8%; top: 49.6%; width: 92.4%; height: 11.8%"></div>
+              <span class="pin pin-dark" style="left: 5.5%; top: 49.6%">2</span>
+              <!-- 3: Tombol Kirim Laporan Darurat + Jari Menekan -->
+              <div class="hl-box" style="left: 3.5%; top: 78.8%; width: 93%; height: 9.4%"></div>
+              <span class="pin" style="left: 5.5%; top: 78.8%">3</span>
+              <svg class="tap-hand" viewBox="0 0 44 48" style="left: 72%; top: 84.5%" aria-hidden="true">
+                <use href="#icon-tap-hand" />
+              </svg>
+            </div>
+          </div>
+
+          <div>
+            <div class="step-head">
+              <span class="step-num">3</span>
+              <div class="step-title">Ceritakan Singkat &amp; Ketuk Tombol Kirim</div>
+            </div>
+            <ul class="callout-list">
+              <li>
+                <span class="legend-dot">1</span>
+                <span>
+                  Malas mengetik panjang? Ketuk saja tombol pilihan cepat di atas kotak cerita
+                  (contoh: <strong>Jalan tertutup total</strong> — bisa diketuk ulang bila salah
+                  pilih). Lalu tambahkan patokan dekat mana kejadiannya (misal <em>dekat masjid</em>
+                  atau <em>jembatan</em>).
+                </span>
+              </li>
+              <li>
+                <span class="legend-dot legend-dot-dark">2</span>
+                <span>
+                  Nama dan nomor WA <strong>boleh dikosongkan</strong>. Kalau ingin nama tidak
+                  dicantumkan sama sekali, geser tombol <strong>Rahasiakan Nama Saya</strong>.
+                </span>
+              </li>
+              <li>
+                <span class="legend-dot">3</span>
+                <span>
+                  Pastikan 3 kotak di atas tombol sudah bertanda centang
+                  (<strong>Foto · Lokasi · Cerita</strong>), lalu ketuk tombol besar
+                  <strong>Kirim Laporan Darurat</strong> (lihat tanda jari). Selesai!
+                </span>
+              </li>
+            </ul>
+            <div class="tip-line">
+              <strong>Sinyal mati total (0 bar) di lokasi?</strong> Tetap ketuk tombol Kirim.
+              Laporan disimpan aman di HP sebagai <em>Antrean Offline</em>, lalu tinggal ketuk
+              <strong>Kirim Ulang</strong> di menu <strong>Riwayat</strong> saat sinyal kembali.
               Bila mendesak sekali, ketuk tombol <strong>Telepon</strong> di pojok kanan atas untuk
-              menelepon langsung <strong>112</strong>, <strong>110</strong>, atau
-              <strong>113</strong>.
+              menelepon langsung <strong>112</strong>, <strong>110</strong>, atau <strong>113</strong>.
+            </div>
+          </div>
+        </div>
+
+        <!-- KHUSUS LAPORAN RAHASIA -->
+        <div class="visual-step keep-together">
+          <div class="phone-bezel">
+            <div class="phone-notch"></div>
+            <div class="shot-stage">
+              <img src="/guide-assets/warga-privat.webp" alt="Tampilan jalur rahasia LAMUN: hanya dikirim ke Bidang Kesra Privat dan Kepala Dusun Privat" />
+              <div class="hl-box" style="left: 4%; top: 40.5%; width: 92%; height: 41.5%"></div>
+              <span class="pin" style="left: 6%; top: 40.5%">!</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="step-head">
+              <span class="step-num" style="background: #b91c1c">!</span>
+              <div class="step-title">Khusus Laporan Rahasia (Kriminal &amp; KDRT)</div>
+            </div>
+            <p class="muted" style="font-size: 13.5px">
+              Jika Bapak/Ibu memilih <strong>Tindak Kriminal</strong> atau
+              <strong>Kekerasan / KDRT</strong>, tampilan kotak tujuan langsung berubah merah
+              seperti gambar di samping:
             </p>
+            <ul class="clean-list">
+              <li>Tombol <strong>Rahasiakan Nama Saya</strong> langsung menyala otomatis.</li>
+              <li>Semua grup umum disembunyikan sehingga tetangga atau warga lain tidak tahu.</li>
+              <li>
+                Laporan hanya masuk ke jalur tertutup <strong>Bidang Kesra (Privat)</strong> dan
+                <strong>Kepala Dusun (Privat)</strong>, serta file fotonya dikunci tidak untuk umum.
+              </li>
+            </ul>
           </div>
         </div>
       </section>
 
       <!-- BAGIAN 4: CARA CEK STATUS & PERTANYAAN UMUM -->
-      <section>
-        <h2>4. Cara Cek Status Laporan &amp; Pertanyaan yang Sering Ditanyakan</h2>
+      <section class="page-break">
+        <h2>4. Cara Cek Status Laporan &amp; Pertanyaan Umum</h2>
         <p>
-          Setiap laporan yang berhasil dikirim akan mendapat <strong>Nomor ID</strong> (contoh:
-          <span class="mono">LAMUN-261220-143015-AB</span>). Untuk mengecek apakah perangkat desa
-          sudah menindaklanjuti laporan Anda:
+          Setelah laporan terkirim, Bapak/Ibu bisa memantau apakah perangkat desa sudah menuju lokasi
+          atau sudah selesai menangani laporan:
         </p>
 
-        <div class="box-soft keep-together" style="font-size: 13.5px; margin-bottom: 14px">
-          1. Ketuk menu <strong>Riwayat</strong> di bagian bawah layar HP.<br />
-          2. Ketuk tombol <strong>Cek Status</strong> di kartu laporan Anda (atau ketik nomor ID di
-          kotak <strong>Lacak Status Laporan</strong>).<br />
-          3. Akan tampil status terbaru dari desa: <strong>Menunggu</strong>,
-          <strong>Ditangani</strong>, atau <strong>Selesai</strong>, beserta catatan petugas.
+        <div class="visual-step keep-together">
+          <div class="phone-bezel">
+            <div class="phone-notch"></div>
+            <div class="shot-stage">
+              <img src="/guide-assets/warga-riwayat.webp" alt="Tampilan asli menu Riwayat LAMUN dengan tombol Periksa ID dan tombol Cek Status pada kartu laporan" />
+              <!-- 1: Tab Riwayat di bawah -->
+              <div class="hl-box" style="left: 33.5%; top: 90.6%; width: 33%; height: 9%"></div>
+              <span class="pin" style="left: 66%; top: 91%">1</span>
+              <!-- 2: Tombol Cek Status di kartu + Jari Menekan -->
+              <div class="hl-box" style="left: 7.5%; top: 84.2%; width: 42.5%; height: 8%"></div>
+              <span class="pin" style="left: 9%; top: 84.2%">2</span>
+              <svg class="tap-hand" viewBox="0 0 44 48" style="left: 35%; top: 88.5%" aria-hidden="true">
+                <use href="#icon-tap-hand" />
+              </svg>
+              <!-- 3: Tombol Periksa lewat nomor ID -->
+              <div class="hl-box-dashed" style="left: 66.5%; top: 25.6%; width: 25.8%; height: 8.2%"></div>
+              <span class="pin pin-dark" style="left: 67.5%; top: 25.6%">3</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="step-head">
+              <span class="step-num">4</span>
+              <div class="step-title">Cara Melihat Balasan &amp; Status dari Desa</div>
+            </div>
+            <ul class="callout-list">
+              <li>
+                <span class="legend-dot">1</span>
+                <span>
+                  Ketuk menu <strong>Riwayat</strong> di bagian bawah tengah layar HP.
+                </span>
+              </li>
+              <li>
+                <span class="legend-dot">2</span>
+                <span>
+                  Pada kartu laporan Anda, ketuk tombol hitam <strong>Cek Status</strong> (lihat
+                  tanda jari). Status terbaru (<em>Menunggu</em>, <em>Ditangani</em>, atau
+                  <em>Selesai</em>) dan kotak <strong>Catatan petugas</strong> langsung tampil.
+                </span>
+              </li>
+              <li>
+                <span class="legend-dot legend-dot-dark">3</span>
+                <span>
+                  Mau mengecek laporan memakai HP lain? Ketik nomor ID laporan (contoh:
+                  <span class="mono">LAMUN-261220-091522-K4</span>) di kotak atas lalu ketuk tombol
+                  <strong>Periksa</strong>.
+                </span>
+              </li>
+            </ul>
+          </div>
         </div>
 
+        <h3 style="margin-top: 24px">Pertanyaan yang Sering Ditanyakan</h3>
         <div class="faq-item keep-together">
           <div class="faq-q">Apakah pakai LAMUN bayar atau bikin kuota cepat habis?</div>
           <p class="muted" style="margin: 0">
             <strong>Gratis.</strong> Setiap foto otomatis diperkecil di HP sebelum dikirim (sekitar
             200 KB), jadi kuota yang terpakai sangat kecil, setara mengirim 1 foto biasa di WhatsApp.
-          </p>
-        </div>
-
-        <div class="faq-item keep-together">
-          <div class="faq-q">Bolehkah melapor tanpa menuliskan nama dan nomor HP?</div>
-          <p class="muted" style="margin: 0">
-            <strong>Boleh.</strong> Nama dan nomor WA bersifat pilihan. Anda juga bisa mengaktifkan
-            tombol <strong>Rahasiakan Nama Saya</strong> agar nama Anda tercatat sebagai
-            <em>Anonim</em>.
           </p>
         </div>
 
@@ -900,8 +1254,7 @@
           <p class="muted" style="margin: 0">
             Lewat LAMUN, satu kali kirim langsung mengantar <strong>foto + titik Google Maps</strong>
             ke beberapa pihak terkait sekaligus dan langsung masuk ke buku arsip desa agar tidak
-            tenggelam di tumpukan chat. Setelah terkirim pun tetap tersedia tombol untuk meneruskan
-            ringkasan ke WhatsApp piket desa.
+            tenggelam di tumpukan chat.
           </p>
         </div>
 
@@ -911,8 +1264,8 @@
               Anda Perangkat Desa atau Pengelola LAMUN?
             </div>
             <div class="muted" style="font-size: 12.5px">
-              Buka buku panduan khusus admin: cara ubah status di Google Sheets, ganti nomor WA
-              pejabat, jaga Wablas tetap aktif, dan lembar serah terima.
+              Buka buku panduan bergambar khusus admin desa: cara baca WA laporan, ubah status di
+              Google Sheets, ganti nomor WA pejabat, jaga Wablas tetap aktif, dan lembar serah terima.
             </div>
           </div>
           <a href="/guidebook-admin.html" class="btn btn-primary" style="flex-shrink: 0">
