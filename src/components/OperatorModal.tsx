@@ -99,7 +99,7 @@ export function OperatorModal({
               >
                 {isLive
                   ? API_ENDPOINT
-                  : 'Setel VITE_API_ENDPOINT di .env.local atau Vercel untuk mengirim langsung ke Drive, Sheets, dan Telegram.'}
+                  : 'Setel VITE_API_ENDPOINT di .env.local atau Vercel untuk mengirim langsung ke WhatsApp, Google Drive, dan Google Sheets.'}
               </p>
             </div>
           </div>
@@ -167,7 +167,7 @@ export function OperatorModal({
             </span>
           </button>
 
-          {/* Latest Payload Preview (Telegram & Sheets structure) */}
+          {/* Latest Payload Preview (WhatsApp & Sheets structure) */}
           {latestReport ? (
             <div className="pt-3 border-t border-[#DFDDD6] space-y-1.5">
               <div className="font-mono-tabular text-[10px] font-bold uppercase tracking-wider text-[#5C5B57]">
@@ -179,7 +179,8 @@ export function OperatorModal({
     id: latestReport.id,
     sheet: village.sheetName,
     drivePath: latestReport.drivePath,
-    telegramTarget: latestReport.telegramTarget,
+    recipients: latestReport.recipients,
+    waGatewaySent: latestReport.waGatewaySent,
     privacy: latestReport.privacy,
     coords: `${latestReport.location.lat}, ${latestReport.location.lng}`,
     deliveryMode: latestReport.deliveryMode,
