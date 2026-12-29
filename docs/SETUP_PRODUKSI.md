@@ -41,7 +41,7 @@ Jangan pakai akun Google pribadi mahasiswa KKN agar serah terima bersih.
 | `WA_TARGETS_PRIVATE` | `62851xxx` *(fallback privat — tidak pernah bocor ke umum)* | Ya |
 | `WA_TARGETS_ADUAN` | `62831xxx` *(opsional, khusus Aduan Warga)* | Opsional |
 | `WA_TARGET_DESA` | `62831xxx` *(Kades / Pemerintah Desa)* | Opsional |
-| `WA_TARGET_RPB` | `62878xxx` *(RPB — Rencana Penanggulangan Bencana)* | Opsional |
+| `WA_TARGET_RPB` | `62878xxx` *(RPB — Relawan Penanggulangan Bencana)* | Opsional |
 | `WA_TARGET_KADUS` | `628...` *(Kepala Dusun — publik)* | Opsional |
 | `WA_TARGET_KESRA` | `62851xxx` *(Bidang Kesra — publik)* | Opsional |
 | `WA_TARGET_SEKDES` | `62819xxx` *(Sekretaris Desa / Sekdes)* | Opsional |

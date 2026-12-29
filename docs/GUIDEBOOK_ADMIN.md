@@ -41,7 +41,7 @@ Pengelolaan LAMUN cukup memakai 3 alat yang akrab sehari-hari:
 | Nama Properti Skrip | Pihak Penerima | Jenis Laporan |
 | :--- | :--- | :--- |
 | `WA_TARGET_DESA` | Kepala Desa / Pemerintah Desa | Laporan Umum |
-| `WA_TARGET_RPB` | Tim RPB (Rencana Penanggulangan Bencana) | Laporan Umum (Mendesak / Bencana) |
+| `WA_TARGET_RPB` | Tim RPB (Relawan Penanggulangan Bencana) | Laporan Umum (Mendesak / Bencana) |
 | `WA_TARGET_KADUS` | Kepala Dusun / Grup Kadus | Laporan Umum |
 | `WA_TARGET_KESRA` | Bidang Kesra (Kesejahteraan Rakyat) | Laporan Umum |
 | `WA_TARGET_SEKDES` | Sekretaris Desa (Sekdes) | Laporan Umum |

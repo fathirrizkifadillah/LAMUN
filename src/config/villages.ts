@@ -10,7 +10,7 @@ const MUNCANG_AGENCIES: AgencyOption[] = [
   { id: 'sekdes', label: 'Sekretaris Desa (Sekdes)', allowInPublic: true, allowInPrivate: false },
   { id: 'kadus', label: 'Kepala Dusun (Sesuai Dusun)', allowInPublic: true, allowInPrivate: false },
   { id: 'bidan', label: 'Bidan Desa', allowInPublic: true, allowInPrivate: false },
-  { id: 'rpb', label: 'RPB (Rencana Penanggulangan Bencana)', allowInPublic: true, allowInPrivate: false },
+  { id: 'rpb', label: 'RPB (Relawan Penanggulangan Bencana)', allowInPublic: true, allowInPrivate: false },
   { id: 'kesra', label: 'Bidang Kesra (Kesejahteraan Rakyat)', allowInPublic: true, allowInPrivate: false },
   { id: 'kesra_privat', label: 'Bidang Kesra (Privat)', allowInPublic: false, allowInPrivate: true },
   { id: 'bidan_privat', label: 'Bidan Desa (Privat)', allowInPublic: false, allowInPrivate: true },
