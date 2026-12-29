@@ -7,12 +7,14 @@ import type { AgencyOption, VillageConfig } from '../types/lamun';
  */
 const MUNCANG_AGENCIES: AgencyOption[] = [
   { id: 'desa', label: 'Pemerintah Desa', allowInPublic: true, allowInPrivate: false },
-  { id: 'rpb', label: 'RPB (Rencana Penanggulangan Bencana)', allowInPublic: true, allowInPrivate: false },
-  { id: 'kadus', label: 'Kepala Dusun', allowInPublic: true, allowInPrivate: false },
-  { id: 'kesra', label: 'Bidang Kesra (Kesejahteraan Rakyat)', allowInPublic: true, allowInPrivate: false },
   { id: 'sekdes', label: 'Sekretaris Desa (Sekdes)', allowInPublic: true, allowInPrivate: false },
+  { id: 'kadus', label: 'Kepala Dusun (Sesuai Dusun)', allowInPublic: true, allowInPrivate: false },
+  { id: 'bidan', label: 'Bidan Desa', allowInPublic: true, allowInPrivate: false },
+  { id: 'rpb', label: 'RPB (Rencana Penanggulangan Bencana)', allowInPublic: true, allowInPrivate: false },
+  { id: 'kesra', label: 'Bidang Kesra (Kesejahteraan Rakyat)', allowInPublic: true, allowInPrivate: false },
   { id: 'kesra_privat', label: 'Bidang Kesra (Privat)', allowInPublic: false, allowInPrivate: true },
-  { id: 'kadus_privat', label: 'Kepala Dusun (Privat)', allowInPublic: false, allowInPrivate: true },
+  { id: 'bidan_privat', label: 'Bidan Desa (Privat)', allowInPublic: false, allowInPrivate: true },
+  { id: 'kadus_privat', label: 'Kepala Dusun (Privat · Sesuai Dusun)', allowInPublic: false, allowInPrivate: true },
 ];
 
 const STANDARD_AGENCIES: AgencyOption[] = [
@@ -83,7 +85,7 @@ export const VILLAGES: Record<string, VillageConfig> = {
         shortHint: 'Tebing runtuh, jalan tertutup',
         icon: 'landslide',
         privacy: 'public_alert',
-        defaultAgencyIds: ['desa', 'rpb', 'kadus', 'kesra', 'sekdes'],
+        defaultAgencyIds: ['desa', 'rpb', 'kadus', 'kesra', 'sekdes', 'bidan'],
         quickTags: ['Jalan tertutup total', 'Mengancam rumah', 'Tiang listrik miring'],
       },
       {
@@ -95,7 +97,7 @@ export const VILLAGES: Record<string, VillageConfig> = {
         shortHint: 'Sungai meluap, genangan tinggi',
         icon: 'flood',
         privacy: 'public_alert',
-        defaultAgencyIds: ['desa', 'rpb', 'kadus', 'kesra', 'sekdes'],
+        defaultAgencyIds: ['desa', 'rpb', 'kadus', 'kesra', 'sekdes', 'bidan'],
         quickTags: ['Air masuk rumah', 'Jembatan terputus', 'Butuh evakuasi'],
       },
       {
@@ -107,7 +109,7 @@ export const VILLAGES: Record<string, VillageConfig> = {
         shortHint: 'Rumah, lahan, atau korsleting',
         icon: 'fire',
         privacy: 'public_alert',
-        defaultAgencyIds: ['desa', 'rpb', 'kadus', 'kesra', 'sekdes'],
+        defaultAgencyIds: ['desa', 'rpb', 'kadus', 'kesra', 'sekdes', 'bidan'],
         quickTags: ['Api membesar cepat', 'Dekat pemukiman', 'Butuh pemadaman segera'],
       },
       {
@@ -119,7 +121,7 @@ export const VILLAGES: Record<string, VillageConfig> = {
         shortHint: 'Ular berbisa, babi hutan, dll.',
         icon: 'wildlife',
         privacy: 'public_alert',
-        defaultAgencyIds: ['desa', 'rpb', 'kadus', 'kesra', 'sekdes'],
+        defaultAgencyIds: ['desa', 'rpb', 'kadus', 'kesra', 'sekdes', 'bidan'],
         quickTags: ['Masuk pekarangan', 'Membahayakan warga', 'Butuh evakuasi'],
       },
       // === LAPORAN UMUM: LINGKUNGAN & FASILITAS ===
@@ -195,7 +197,7 @@ export const VILLAGES: Record<string, VillageConfig> = {
         shortHint: 'Pencurian, ancaman, perkelahian',
         icon: 'crime',
         privacy: 'private_restricted',
-        defaultAgencyIds: ['kesra_privat', 'kadus_privat'],
+        defaultAgencyIds: ['kesra_privat', 'bidan_privat', 'kadus_privat'],
         quickTags: ['Sedang berlangsung', 'Pelaku masih sekitar', 'Butuh penanganan segera'],
       },
       {
@@ -207,7 +209,7 @@ export const VILLAGES: Record<string, VillageConfig> = {
         shortHint: 'Butuh perlindungan, identitas aman',
         icon: 'domestic',
         privacy: 'private_restricted',
-        defaultAgencyIds: ['kesra_privat', 'kadus_privat'],
+        defaultAgencyIds: ['kesra_privat', 'bidan_privat', 'kadus_privat'],
         quickTags: ['Butuh perlindungan', 'Ada luka fisik', 'Hubungi secara rahasia'],
       },
       {
@@ -219,7 +221,7 @@ export const VILLAGES: Record<string, VillageConfig> = {
         shortHint: 'Konflik warga, pendampingan, bantuan',
         icon: 'social',
         privacy: 'private_restricted',
-        defaultAgencyIds: ['kesra_privat', 'kadus_privat'],
+        defaultAgencyIds: ['kesra_privat', 'bidan_privat', 'kadus_privat'],
         quickTags: ['Butuh pendampingan', 'Mohon ditangani tertutup', 'Warga butuh bantuan segera'],
       },
       {
@@ -232,7 +234,7 @@ export const VILLAGES: Record<string, VillageConfig> = {
         icon: 'custom',
         privacy: 'private_restricted',
         isCustom: true,
-        defaultAgencyIds: ['kesra_privat', 'kadus_privat'],
+        defaultAgencyIds: ['kesra_privat', 'bidan_privat', 'kadus_privat'],
         quickTags: ['Mohon dirahasiakan', 'Butuh tindak lanjut cepat', 'Hubungi secara pribadi'],
       },
     ],

@@ -21,21 +21,34 @@ var KNOWN_WA_KEYS_ = [
   'WA_TARGETS_PRIVATE',
   // Struktur resmi Desa Muncang (Publik)
   'WA_TARGET_DESA',
+  'WA_TARGET_KADES',
+  'WA_TARGET_TIM_IT',
   'WA_TARGET_RPB',
   'WA_TARGET_KADUS',
   'WA_TARGET_KESRA',
   'WA_TARGET_SEKDES',
+  'WA_TARGET_BIDAN',
+  // Routing otomatis 9 Kepala Dusun Desa Muncang (sesuai pilihan dusun di formulir)
+  'WA_TARGET_KADUS_CIPENDE',
+  'WA_TARGET_KADUS_MUNCANG',
+  'WA_TARGET_KADUS_SINDANGJAYA',
+  'WA_TARGET_KADUS_CIROYOM',
+  'WA_TARGET_KADUS_PARAKANTILU',
+  'WA_TARGET_KADUS_CININDA',
+  'WA_TARGET_KADUS_CIPICUNG',
+  'WA_TARGET_KADUS_NAGROG',
+  'WA_TARGET_KADUS_CIHASEUM',
   // Struktur resmi Desa Muncang (Privat)
   'WA_TARGET_KESRA_PRIVAT',
   'WA_TARGET_KADUS_PRIVAT',
+  'WA_TARGET_BIDAN_PRIVAT',
+  'WA_TARGET_KADES_PRIVAT',
   // Kunci kompatibel desa mitra
   'WA_TARGET_DUSUN',
   'WA_TARGET_BPBD',
   'WA_TARGET_DAMKAR',
   'WA_TARGET_POLSEK',
   'WA_TARGET_POLSEK_PRIVAT',
-  'WA_TARGET_BIDAN',
-  'WA_TARGET_KADES_PRIVAT',
   'WA_TARGET_SATGAS_PPA',
 ];
 
@@ -194,12 +207,10 @@ function doPost(e) {
 }
 
 /**
- * Jalankan fungsi ini 1 kali di editor Apps Script untuk:
- * 1. Memastikan tab Log_Umum, Log_Aduan, Log_Privat + dropdown & warna Status terpasang
- * 2. Memastikan folder Google Drive arsip siap
- * 3. Mengirim pesan tes WhatsApp (Wablas v2) ke semua nomor/grup tujuan yang terdaftar
+ * Inisialisasi Spreadsheet (Log_Umum & Log_Privat + dropdown warna Status) & Drive arsip
+ * TANPA mengirim pesan tes WA massal ke seluruh perangkat desa (aman dijalankan kapan saja).
  */
-function testSetup() {
+function initSheetAndDrive() {
   var props = PropertiesService.getScriptProperties();
   var ss = getSpreadsheet_(props);
   applyStatusFormatting_(ensureTabWithHeader_(ss, 'Log_Umum'));
@@ -207,7 +218,82 @@ function testSetup() {
   var root = getOrCreateRootFolder_(props, props.getProperty('APP_SHORT_NAME') || 'LAMUN');
   Logger.log('Spreadsheet OK (Log_Umum & Log_Privat + dropdown Status aktif): ' + ss.getUrl());
   Logger.log('Drive Folder OK: ' + root.getUrl());
+  testRoutingPerDusun();
+}
 
+/**
+ * Simulasi (dry-run, TIDAK kirim WA) untuk mengecek nomor tujuan yang akan menerima
+ * laporan di tiap dusun (9 Dusun + Pendatang) untuk jalur Umum & Privat.
+ */
+function testRoutingPerDusun() {
+  var props = PropertiesService.getScriptProperties();
+  var dusuns = [
+    'Dusun Cipende',
+    'Dusun Muncang',
+    'Dusun Sindangjaya',
+    'Dusun Ciroyom',
+    'Dusun Parakantilu',
+    'Dusun Cininda',
+    'Dusun Cipicung',
+    'Dusun Nagrog',
+    'Dusun Cihaseum',
+    'Tidak tahu / Pendatang',
+  ];
+  for (var i = 0; i < dusuns.length; i++) {
+    var pubTargets = resolveWaTargets_(props, {
+      isPrivate: false,
+      mode: 'umum',
+      hamlet: dusuns[i],
+      recipientIds: ['desa', 'sekdes', 'kadus', 'bidan'],
+    });
+    var privTargets = resolveWaTargets_(props, {
+      isPrivate: true,
+      mode: 'privat',
+      hamlet: dusuns[i],
+      recipientIds: ['kesra_privat', 'bidan_privat', 'kadus_privat'],
+    });
+    Logger.log(
+      dusuns[i] +
+        ' | UMUM -> [' +
+        pubTargets.join(', ') +
+        '] | PRIVAT -> [' +
+        privTargets.join(', ') +
+        ']'
+    );
+  }
+}
+
+/**
+ * Mengetes koneksi Wablas HANYA ke Tim IT / Sekdes (tidak spam ke Kepala Desa & 9 Kadus).
+ */
+function testWaAdminOnly() {
+  var props = PropertiesService.getScriptProperties();
+  var targets = [];
+  addUniqueItems_(targets, trimProp_(props, 'WA_TARGET_TIM_IT'));
+  if (targets.length === 0) {
+    addUniqueItems_(targets, trimProp_(props, 'WA_TARGET_SEKDES'));
+  }
+  if (targets.length === 0) {
+    throw new Error('Isi WA_TARGET_TIM_IT atau WA_TARGET_SEKDES di Properti Skrip terlebih dahulu.');
+  }
+  var villageName = trimProp_(props, 'VILLAGE_NAME') || 'Desa Muncang';
+  var text =
+    '*[TES KONEKSI ADMIN LAMUN]*\n' +
+    'Sistem LAMUN ' +
+    villageName +
+    ' (routing 9 Kepala Dusun aktif) berhasil terhubung ke WhatsApp Gateway.';
+  var ok = sendViaWablasV2_(props, targets, text, '');
+  Logger.log('Hasil testWaAdminOnly ke ' + targets.join(', ') + ': ' + ok);
+}
+
+/**
+ * Jalankan fungsi ini 1 kali di editor Apps Script untuk:
+ * 1. Memastikan tab Log_Umum, Log_Privat + dropdown & warna Status terpasang
+ * 2. Memastikan folder Google Drive arsip siap
+ * 3. Mengirim pesan tes WhatsApp (Wablas v2) ke semua nomor/grup tujuan yang terdaftar
+ */
+function testSetup() {
+  initSheetAndDrive();
   testWaSetup();
 }
 
@@ -519,22 +605,60 @@ function normalizeWablasDomain_(rawDomain) {
 }
 
 /**
- * Menentukan daftar nomor/grup WA tujuan berdasarkan pilihan pihak (recipientIds).
- * - Laporan privat HANYA dikirim ke WA_TARGET_*_PRIVAT / WA_TARGETS_PRIVATE (tidak pernah bocor ke publik).
+ * Mengubah nama dusun dari formulir (misal "Dusun Ciroyom") menjadi suffix kunci Properti Skrip ("CIROYOM").
+ * Mengembalikan "" bila warga memilih "Tidak tahu / Pendatang" atau kosong.
+ */
+function hamletToKeySuffix_(rawHamlet) {
+  var s = String(rawHamlet || '').trim().toLowerCase();
+  if (!s || s.indexOf('tidak tahu') !== -1 || s.indexOf('pendatang') !== -1 || s.indexOf('tidak disebutkan') !== -1) {
+    return '';
+  }
+  s = s.replace(/^dusun\s+/i, '').trim();
+  s = s.replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').toUpperCase();
+  return s;
+}
+
+/**
+ * Mencari nomor WA Kepala Dusun spesifik sesuai dusun yang dipilih pelapor:
+ * - Contoh: "Dusun Ciroyom" -> WA_TARGET_KADUS_CIROYOM (hanya Kadus Ciroyom, bukan 8 Kadus lain!)
+ * - Untuk jalur privat: cek WA_TARGET_KADUS_PRIVAT_<DUSUN> dulu, lalu WA_TARGET_KADUS_<DUSUN>.
+ * - Bila pelapor memilih "Tidak tahu / Pendatang" atau dusun belum disetel -> fallback ke WA_TARGET_KADUS / WA_TARGET_KADUS_PRIVAT.
+ */
+function resolveKadusTarget_(props, hamlet, isPrivate) {
+  var suffix = hamletToKeySuffix_(hamlet);
+  if (suffix) {
+    if (isPrivate) {
+      var privSpecific = trimProp_(props, 'WA_TARGET_KADUS_PRIVAT_' + suffix);
+      if (privSpecific) return privSpecific;
+    }
+    var dusunSpecific = trimProp_(props, 'WA_TARGET_KADUS_' + suffix);
+    if (dusunSpecific) return dusunSpecific;
+  }
+  if (isPrivate) {
+    return trimProp_(props, 'WA_TARGET_KADUS_PRIVAT') || trimProp_(props, 'WA_TARGET_KADUS');
+  }
+  return trimProp_(props, 'WA_TARGET_KADUS') || trimProp_(props, 'WA_TARGET_DUSUN');
+}
+
+/**
+ * Menentukan daftar nomor/grup WA tujuan berdasarkan pilihan pihak (recipientIds) & dusun kejadian (hamlet).
+ * - Kepala Dusun otomatis diarahkan ke nomor Kadus sesuai dusun yang dipilih (WA_TARGET_KADUS_<NAMA_DUSUN>).
+ * - Laporan privat HANYA dikirim ke WA_TARGET_*_PRIVAT / Kadus dusun terkait / WA_TARGETS_PRIVATE.
  */
 function resolveWaTargets_(props, data) {
   var recipientIds = Array.isArray(data.recipientIds) ? data.recipientIds : [];
+  var hamlet = data.hamlet || '';
   var defaultPublic = trimProp_(props, 'WA_TARGETS_PUBLIC');
   var defaultAduan = trimProp_(props, 'WA_TARGETS_ADUAN') || defaultPublic;
   var defaultPrivate = trimProp_(props, 'WA_TARGETS_PRIVATE');
 
   var publicMap = {
     desa: ['WA_TARGET_DESA'],
+    kades: ['WA_TARGET_KADES'],
+    tim_it: ['WA_TARGET_TIM_IT'],
     rpb: ['WA_TARGET_RPB', 'WA_TARGET_BPBD'],
-    kadus: ['WA_TARGET_KADUS', 'WA_TARGET_DUSUN'],
     kesra: ['WA_TARGET_KESRA'],
     sekdes: ['WA_TARGET_SEKDES'],
-    dusun: ['WA_TARGET_DUSUN', 'WA_TARGET_KADUS'],
     bpbd: ['WA_TARGET_BPBD', 'WA_TARGET_RPB'],
     damkar: ['WA_TARGET_DAMKAR'],
     polsek: ['WA_TARGET_POLSEK'],
@@ -543,8 +667,9 @@ function resolveWaTargets_(props, data) {
 
   var privateMap = {
     kesra_privat: ['WA_TARGET_KESRA_PRIVAT'],
-    kadus_privat: ['WA_TARGET_KADUS_PRIVAT'],
-    kades_privat: ['WA_TARGET_KADES_PRIVAT'],
+    bidan_privat: ['WA_TARGET_BIDAN_PRIVAT', 'WA_TARGET_BIDAN'],
+    bidan: ['WA_TARGET_BIDAN_PRIVAT', 'WA_TARGET_BIDAN'],
+    kades_privat: ['WA_TARGET_KADES_PRIVAT', 'WA_TARGET_KADES'],
     polsek: ['WA_TARGET_POLSEK_PRIVAT', 'WA_TARGET_POLSEK'],
     satgas_ppa: ['WA_TARGET_SATGAS_PPA'],
   };
@@ -557,7 +682,17 @@ function resolveWaTargets_(props, data) {
       needsFallback = true;
     } else {
       for (var i = 0; i < recipientIds.length; i++) {
-        var privKeys = privateMap[recipientIds[i]];
+        var ridPriv = recipientIds[i];
+        if (ridPriv === 'kadus_privat' || ridPriv === 'kadus' || ridPriv === 'dusun') {
+          var kp = resolveKadusTarget_(props, hamlet, true);
+          if (kp) {
+            addUniqueItems_(targets, kp);
+          } else {
+            needsFallback = true;
+          }
+          continue;
+        }
+        var privKeys = privateMap[ridPriv];
         var foundPriv = '';
         if (privKeys) {
           for (var k = 0; k < privKeys.length; k++) {
@@ -584,7 +719,17 @@ function resolveWaTargets_(props, data) {
       needsFallback = true;
     } else {
       for (var j = 0; j < recipientIds.length; j++) {
-        var pubKeys = publicMap[recipientIds[j]];
+        var ridPub = recipientIds[j];
+        if (ridPub === 'kadus' || ridPub === 'dusun') {
+          var kpub = resolveKadusTarget_(props, hamlet, false);
+          if (kpub) {
+            addUniqueItems_(targets, kpub);
+          } else {
+            needsFallback = true;
+          }
+          continue;
+        }
+        var pubKeys = publicMap[ridPub];
         var foundPub = '';
         if (pubKeys) {
           for (var m = 0; m < pubKeys.length; m++) {
